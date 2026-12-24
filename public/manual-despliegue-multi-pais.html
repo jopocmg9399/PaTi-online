@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de Instalación y Despliegue Multi-País — PaTí</title>
+  <style>
+    :root { --navy:#0f172a; --blue:#0f4c81; --amber:#b45309; --bg:#f8fafc; --ink:#111827; --muted:#475569; --border:#cbd5e1; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+    .toolbar { position:sticky; top:0; z-index:20; background:var(--navy); color:#fff; padding:12px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+    .toolbar .brand { font-weight:800; font-size:14px; letter-spacing:.2px; }
+    .toolbar .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; font-size:13px; font-weight:700; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+    .btn-primary { background:#f59e0b; color:#0f172a; }
+    .btn-outline { background:transparent; color:#fff; border-color:rgba(255,255,255,.35); }
+    .container { max-width:920px; margin:24px auto 60px; background:#fff; padding:34px 38px; border-radius:18px; border:1px solid #e2e8f0; box-shadow:0 10px 30px rgba(15,23,42,.05); }
+    h1 { color:var(--navy); font-size:28px; margin:0 0 6px; line-height:1.2; }
+    h2 { color:var(--blue); font-size:20px; margin:28px 0 10px; padding-bottom:6px; border-bottom:2px solid #e2e8f0; }
+    h3 { color:var(--navy); font-size:16px; margin:18px 0 6px; }
+    p { margin:8px 0; font-size:14.5px; }
+    blockquote { margin:14px 0; padding:12px 16px; background:#fffbeb; border-left:4px solid #f59e0b; border-radius:8px; font-size:14px; }
+    pre { background:#0f172a; color:#f8fafc; padding:14px 16px; border-radius:10px; overflow-x:auto; font-size:12.5px; line-height:1.45; }
+    code { background:#f1f5f9; color:#0f172a; padding:2px 5px; border-radius:5px; font-size:12.8px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre code { background:transparent; color:inherit; padding:0; }
+    .table-wrap { overflow-x:auto; margin:14px 0; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border:1px solid #e2e8f0; padding:8px 10px; text-align:left; vertical-align:top; }
+    th { background:var(--navy); color:#fff; font-weight:700; }
+    tr:nth-child(even) td { background:#f8fafc; }
+    ul, ol { padding-left:22px; margin:8px 0; }
+    li { margin:4px 0; font-size:14px; }
+    ul.checklist { list-style:none; padding-left:4px; }
+    ul.checklist li { display:flex; align-items:flex-start; gap:8px; }
+    ul.checklist input { margin-top:4px; width:15px; height:15px; accent-color:#059669; }
+    hr { border:none; border-top:1px solid #e2e8f0; margin:22px 0; }
+    a { color:var(--blue); }
+    @media print {
+      .toolbar { display:none !important; }
+      body { background:#fff; }
+      .container { max-width:none; margin:0; padding:0; border:none; box-shadow:none; }
+    }
+    @media (max-width:640px) {
+      .container { margin:12px; padding:20px 16px; border-radius:12px; }
+      h1 { font-size:22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="brand">PaTí Plaza Digital · Manual Multi-País (v1.1)</div>
+    <div class="actions">
+      <a class="btn btn-primary" href="/manual-despliegue-multi-pais.pdf" download="Manual-Despliegue-Multi-Pais-PaTi-v1.1.pdf">Descargar PDF</a>
+      <button class="btn btn-outline" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+  <main class="container">
+    <h1>Manual Completo de Instalación y Despliegue Multi-País</h1>
+<h2 id="github-render-firebase-patí-plaza-digital">GitHub + Render + Firebase (PaTí Plaza Digital)</h2>
+<p><strong>Versión:</strong> 1.1</p>
+<p><strong>Objetivo:</strong> Guiar paso a paso, sin errores ni mezcla de datos, la creación, almacenamiento en <strong>GitHub</strong>, configuración de <strong>Firebase</strong> y despliegue en <strong>Render</strong> de una instancia independiente de <strong>PaTí</strong> para <strong>cualquier país</strong>, incluyendo <strong>Accionistas</strong>, <strong>tasas USD/EUR</strong>, <strong>cuenta USD del administrador</strong> y <strong>moneda base dinámica</strong>, manteniendo intacta la aplicación original de <strong>PaTí Cuba</strong>.</p>
+<hr />
+<h2 id="índice">Índice</h2>
+<ol>
+<li><a href="#1-regla-de-oro-de-seguridad">Regla de Oro de Seguridad (Evitar Mezclar Datos con Cuba)</a></li>
+<li><a href="#2-paso-0-probar-un-país-antes-de-clonar">Paso 0: Probar un País Antes de Clonar (Modo Simulación Local)</a></li>
+<li><a href="#3-tabla-de-países-y-perfiles-preconfigurados">Tabla de Países y Perfiles Preconfigurados</a></li>
+<li><a href="#4-paso-1-crear-el-clon-independiente-remix">Paso 1: Crear el Clon Independiente (Remix en AI Studio)</a></li>
+<li><a href="#5-paso-2-crear-y-separar-firebase">Paso 2: Crear y Separar Firebase (Base de Datos y Login)</a></li>
+<li><a href="#6-paso-3-ajustar-marca-logos-bandera-y-archivos-clave">Paso 3: Ajustar Marca, Logos, Bandera y Archivos Clave</a></li>
+<li><a href="#7-paso-4-almacenamiento-y-versionado-en-github">Paso 4: Almacenamiento y Versionado en GitHub</a></li>
+<li><a href="#8-paso-5-despliegue-en-render">Paso 5: Despliegue en Render (Sin Fallos)</a></li>
+<li><a href="#9-paso-6-configuración-obligatoria-post-despliegue">Paso 6: Configuración Obligatoria Post-Despliegue</a></li>
+<li><a href="#10-paso-7-configuración-final-dentro-del-panel-patí">Paso 7: Configuración Final Dentro del Panel PaTí</a></li>
+<li><a href="#11-paso-8-pruebas-de-aceptación-antes-de-abrir-al-público">Paso 8: Pruebas de Aceptación Antes de Abrir al Público</a></li>
+<li><a href="#12-solución-de-problemas-frecuentes">Solución de Problemas Frecuentes</a></li>
+<li><a href="#13-checklist-completo-de-lanzamiento-por-país">Checklist Completo de Lanzamiento por País</a></li>
+</ol>
+<hr />
+<h2 id="1-regla-de-oro-de-seguridad">1. Regla de Oro de Seguridad</h2>
+<p>Para que un país <strong>nunca</strong> afecte a otro, aplica siempre esta regla <strong>1 a 1</strong>:</p>
+<blockquote><strong>1 País = 1 Clon (Remix) + 1 Proyecto/Base Firebase + 1 Repositorio GitHub + 1 Servicio Web en Render</strong></blockquote>
+<p>Ejemplo recomendado de nombres:</p>
+<div class="table-wrap"><table><thead><tr><th>País</th><th>Proyecto Firebase</th><th>Repositorio GitHub</th><th>Servicio Render</th></tr></thead><tbody>
+<tr><td>Cuba (Original — NO TOCAR)</td><td><code>woven-stacker-3cf5x</code></td><td><code>pati-cuba</code></td><td><code>pati-plaza-cuba</code></td></tr>
+<tr><td>República Dominicana</td><td><code>pati-rd-prod</code> <em>(nuevo)</em></td><td><code>pati-rd</code></td><td><code>pati-plaza-rd</code></td></tr>
+<tr><td>Uruguay</td><td><code>pati-uy-prod</code> <em>(nuevo)</em></td><td><code>pati-uy</code></td><td><code>pati-plaza-uy</code></td></tr>
+<tr><td>México</td><td><code>pati-mx-prod</code> <em>(nuevo)</em></td><td><code>pati-mx</code></td><td><code>pati-plaza-mx</code></td></tr>
+</tbody></table></div>
+<p><strong>Datos de la app original de Cuba (NO sobrescribir ni reutilizar para otros países):</strong></p>
+<ul>
+<li><code>projectId</code>: <code>woven-stacker-3cf5x</code></li>
+<li><code>firestoreDatabaseId</code>: <code>ai-studio-patonline-5a9d96a3-e8da-44b7-b522-384c2bcd43e0</code></li>
+</ul>
+<hr />
+<h2 id="2-paso-0-probar-un-país-antes-de-clonar">2. Paso 0: Probar un País Antes de Clonar</h2>
+<p>Antes de crear un clon, repositorio o servicio nuevo, puedes revisar cómo se verán los textos, moneda, bandera, regiones, mapa y métodos de pago <strong>sin tocar la base de datos real de Cuba</strong> usando el <strong>Modo Prueba Local</strong>.</p>
+<p>Agrega <code>?previewCountry=CODIGO</code> al final de la dirección de la app:</p>
+<ul>
+<li><strong>República Dominicana:</strong> <code>https://TU-URL/?previewCountry=DO</code></li>
+<li><strong>Uruguay:</strong> <code>https://TU-URL/?previewCountry=UY</code></li>
+<li><strong>México:</strong> <code>https://TU-URL/?previewCountry=MX</code></li>
+<li><strong>Colombia:</strong> <code>https://TU-URL/?previewCountry=CO</code></li>
+<li><strong>España:</strong> <code>https://TU-URL/?previewCountry=ES</code></li>
+<li><strong>Panamá:</strong> <code>https://TU-URL/?previewCountry=PA</code></li>
+<li><strong>Argentina:</strong> <code>https://TU-URL/?previewCountry=AR</code></li>
+<li><strong>Personalizado:</strong> <code>https://TU-URL/?previewCountry=CUSTOM</code></li>
+<li><strong>Salir y volver a Cuba real:</strong> <code>https://TU-URL/?previewCountry=off</code> (o pulsa <strong>Salir</strong> en la barra inferior)</li>
+</ul>
+<p>Qué ocurre en este modo:</p>
+<ul>
+<li>Se guarda <strong>únicamente</strong> en tu navegador (<code>localStorage</code>, clave <code>pati_country_preview_override</code>).</li>
+<li>Aparece una barra inferior indicando <strong>"Modo Prueba: [País] · Sin afectar Cuba"</strong>.</li>
+<li>Nunca escribe en Firestore ni modifica las tiendas reales de Cuba.</li>
+</ul>
+<hr />
+<h2 id="3-tabla-de-países-y-perfiles-preconfigurados">3. Tabla de Países y Perfiles Preconfigurados</h2>
+<p>Todos estos perfiles ya vienen incluidos dentro del código (<code>src/config/countryProfiles.ts</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Código</th><th>País</th><th>Moneda Principal</th><th>Símbolo</th><th>Prefijo Tel.</th><th>Longitud Local</th><th>División Regional</th><th>Pagos Locales por Defecto</th></tr></thead><tbody>
+<tr><td><code>CU</code></td><td>Cuba <em>(default estricto)</em></td><td><code>CUP</code></td><td><code>$</code></td><td><code>+53</code></td><td>8</td><td>Provincia / Municipio</td><td>Transfermóvil, EnZona, Zelle, Efectivo <em>(MLC visible)</em></td></tr>
+<tr><td><code>DO</code></td><td>República Dominicana</td><td><code>DOP</code></td><td><code>RD$</code></td><td><code>+1</code> <em>(809/829/849)</em></td><td>10</td><td>Provincia / Municipio / Sector</td><td>Popular, BHD, Banreservas, Tarjeta/Zelle, Efectivo</td></tr>
+<tr><td><code>UY</code></td><td>Uruguay</td><td><code>UYU</code></td><td><code>$U</code></td><td><code>+598</code></td><td>8</td><td>Departamento / Ciudad / Barrio</td><td>BROU, Itaú, Santander, Mercado Pago / Prex, Efectivo</td></tr>
+<tr><td><code>MX</code></td><td>México</td><td><code>MXN</code></td><td><code>MX$</code></td><td><code>+52</code></td><td>10</td><td>Estado / Municipio / Alcaldía</td><td>SPEI, Mercado Pago / CoDi, Efectivo</td></tr>
+<tr><td><code>CO</code></td><td>Colombia</td><td><code>COP</code></td><td><code>COL$</code></td><td><code>+57</code></td><td>10</td><td>Departamento / Ciudad / Municipio</td><td>Nequi, Daviplata, Bancolombia, PSE/Wompi, Efectivo</td></tr>
+<tr><td><code>ES</code></td><td>España</td><td><code>EUR</code></td><td><code>€</code></td><td><code>+34</code></td><td>9</td><td>Provincia / Ciudad / Distrito</td><td>Bizum, SEPA, Tarjeta, Efectivo</td></tr>
+<tr><td><code>PA</code></td><td>Panamá</td><td><code>USD</code></td><td><code>$</code></td><td><code>+507</code></td><td>8</td><td>Provincia / Distrito / Corregimiento</td><td>Yappy, ACH, Tarjeta, Efectivo</td></tr>
+<tr><td><code>AR</code></td><td>Argentina</td><td><code>ARS</code></td><td><code>AR$</code></td><td><code>+54</code></td><td>10</td><td>Provincia / Ciudad / Barrio</td><td>Alias/CBU, Mercado Pago, Efectivo</td></tr>
+<tr><td><code>CUSTOM</code></td><td>Personalizado</td><td><code>USD</code> <em>(editable)</em></td><td><code>$</code></td><td><code>+1</code> <em>(editable)</em></td><td>10</td><td>Región / Estado / Ciudad</td><td>Transferencia, Pago Digital, Efectivo</td></tr>
+</tbody></table></div>
+<p>En todos los países distintos de <code>CU</code>:</p>
+<ul>
+<li>Los rieles exclusivos de Cuba (<strong>Transfermóvil</strong>, <strong>EnZona</strong>) se ocultan por defecto.</li>
+<li>La moneda <strong>MLC</strong> se oculta por defecto.</li>
+</ul>
+<hr />
+<h2 id="4-paso-1-crear-el-clon-independiente-remix">4. Paso 1: Crear el Clon Independiente (Remix)</h2>
+<ol>
+<li>Abre la app original de <strong>PaTí online</strong> en AI Studio.</li>
+<li>Haz clic en <strong>Remix</strong> para duplicar el proyecto completo en una app nueva.</li>
+<li>Cambia inmediatamente el nombre del proyecto clonado (ej. <code>PaTí RD</code>, <code>PaTí Uruguay</code>) para no confundirlo con Cuba.</li>
+<li><strong>Detente aquí antes de crear tiendas o usuarios de prueba:</strong> primero completa el <strong>Paso 2 (Separar Firebase)</strong>.</li>
+</ol>
+<hr />
+<h2 id="5-paso-2-crear-y-separar-firebase">5. Paso 2: Crear y Separar Firebase</h2>
+<blockquote><strong>Obligatorio:</strong> Al hacer Remix, el clon hereda <code>firebase-applet-config.json</code> apuntando a PaTí Cuba. Si guardas datos sin separarlo antes, alterarás la base real de Cuba.</blockquote>
+<h3>Opción A — Desde AI Studio (recomendada)</h3>
+<ol>
+<li>Dentro del <strong>clon</strong> (nunca en la app original de Cuba), solicita configurar un proyecto y base de datos <strong>Firebase nuevos</strong>.</li>
+<li>Acepta la creación en la ventana que muestra AI Studio.</li>
+<li>Esto actualizará automáticamente <code>firebase-applet-config.json</code> y preparará Firestore y Authentication.</li>
+</ol>
+<h3>Opción B — Manual desde Firebase Console</h3>
+<ol>
+<li>Ve a <strong>console.firebase.google.com</strong> y crea un proyecto nuevo (ej. <code>pati-rd-prod</code>).</li>
+<li>Activa <strong>Firestore Database</strong> (en modo producción, eligiendo una región cercana al país, ej. <code>us-east1</code> para el Caribe/RD o <code>southamerica-east1</code> para Uruguay/Argentina).</li>
+<li>Activa <strong>Authentication → Sign-in method → Google</strong> y selecciona el correo de soporte del proyecto.</li>
+<li>En <strong>Configuración del proyecto → Tus apps → Web</strong>, registra la app y copia los valores públicos al archivo <code>firebase-applet-config.json</code> del clon:</li>
+</ol>
+<pre><code>{
+  "projectId": "&lt;TU_PROJECT_ID&gt;",
+  "appId": "&lt;TU_APP_ID&gt;",
+  "apiKey": "&lt;TU_API_KEY_PUBLICA_FIREBASE&gt;",
+  "authDomain": "&lt;TU_PROJECT_ID&gt;.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "&lt;TU_PROJECT_ID&gt;.firebasestorage.app",
+  "messagingSenderId": "&lt;TU_MESSAGING_SENDER_ID&gt;",
+  "measurementId": "",
+  "oAuthClientId": "&lt;TU_OAUTH_CLIENT_ID_SI_APLICA&gt;",
+  "recaptchaSiteKey": ""
+}
+</code></pre>
+<blockquote><strong>Importante:</strong> Si creas una base con ID personalizado en lugar de <code>(default)</code>, coloca ese ID exacto en <code>firestoreDatabaseId</code>. Si usas la base estándar de Firebase Console, escribe <code>"(default)"</code>.</blockquote>
+<h3>Desplegar reglas de seguridad (<code>firestore.rules</code>)</h3>
+<ul>
+<li>Asegúrate de publicar el archivo <code>firestore.rules</code> en el <strong>nuevo</strong> proyecto de Firebase (desde Firebase Console → Firestore Database → Reglas, o vía CLI / despliegue automático de AI Studio).</li>
+<li>Si omites este paso, la app mostrará el error <code>Missing or insufficient permissions</code>.</li>
+</ul>
+<h3>Verificación de separación</h3>
+<p>Entra al panel del clon en <strong>Configuración → Configuración Multi-País y Clonado Seguro</strong>:</p>
+<ul>
+<li>Si ves la tarjeta en <strong>ámbar</strong> (<code>Base original de PaTí Cuba detectada</code>): <strong>NO guardes nada aún</strong>; revisa <code>firebase-applet-config.json</code>.</li>
+<li>Si ves la tarjeta en <strong>verde</strong> (<code>Base de datos independiente de PaTí Cuba</code>): <strong>listo para continuar</strong>.</li>
+</ul>
+<hr />
+<h2 id="6-paso-3-ajustar-marca-logos-bandera-y-archivos-clave">6. Paso 3: Ajustar Marca, Logos, Bandera y Archivos Clave</h2>
+<p>Revisa estos archivos <strong>solo en el clon del nuevo país</strong> antes de subir a GitHub:</p>
+<ol>
+<li><strong><code>render.yaml</code></strong></li>
+</ol>
+<ul>
+<li>Cambia <code>name: pati-plaza-cuba</code> por un nombre único para ese país (ej. <code>name: pati-plaza-rd</code>, <code>name: pati-plaza-uy</code>).</li>
+</ul>
+<ol>
+<li><strong><code>metadata.json</code></strong></li>
+</ol>
+<ul>
+<li>Actualiza <code>"name"</code> y <code>"description"</code> (ej. <code>PaTí RD</code> y descripción local).</li>
+</ul>
+<ol>
+<li><strong><code>index.html</code></strong></li>
+</ol>
+<ul>
+<li>Actualiza <code>&lt;title&gt;</code>, <code>&lt;meta name="description"&gt;</code>, <code>og:title</code> y <code>og:description</code> con el nombre y país del clon.</li>
+</ul>
+<ol>
+<li><strong>Logos oficiales ya integrados:</strong></li>
+</ol>
+<ul>
+<li><strong>Logo de la plataforma</strong> (desplazado hacia abajo, con espacio superior reservado para la bandera del país):</li>
+</ul>
+<p><code>/assets/aistudio/1797951043091_6f677889.png</code></p>
+<ul>
+<li><strong>Logo del carrito de las tiendas</strong> (centrado verticalmente, sin bandera):</li>
+</ul>
+<p><code>/assets/aistudio/1797950412923_a3d9010f.jpg</code></p>
+<ul>
+<li>En el panel (<strong>Configuración Multi-País</strong>), puedes activar o desactivar <strong>"Mostrar bandera sobre el logo"</strong> (<code>showFlagOnLogo</code>) o cargar una URL de bandera personalizada (<code>flagUrl</code>).</li>
+<li>Las banderas integradas (<code>CU</code>, <code>DO</code>, <code>UY</code>, <code>MX</code>, <code>CO</code>, <code>ES</code>, <code>PA</code>, <code>AR</code>, <code>CUSTOM</code>) son SVG en línea, por lo que se ven nítidas en cualquier navegador y sistema operativo (Windows, Linux, macOS, Android, iOS).</li>
+</ul>
+<hr />
+<h2 id="7-paso-4-almacenamiento-y-versionado-en-github">7. Paso 4: Almacenamiento y Versionado en GitHub</h2>
+<h3>Paso 4.1 — Crear el repositorio privado</h3>
+<ol>
+<li>Inicia sesión en <strong>github.com</strong>.</li>
+<li>Crea un repositorio <strong>Private</strong> nuevo (ej. <code>pati-rd</code>).</li>
+<li><strong>No</strong> marques "Add README" ni ".gitignore" si vas a subir directamente desde AI Studio o Git.</li>
+</ol>
+<h3>Paso 4.2 — Conectar y subir desde AI Studio</h3>
+<ol>
+<li>Abre el clon en AI Studio.</li>
+<li>Usa el botón de <strong>GitHub</strong> (panel superior / acción de chat) para autorizar tu cuenta y vincular el repositorio nuevo (<code>pati-rd</code>).</li>
+<li>Realiza el primer commit/push.</li>
+</ol>
+<h3>Paso 4.3 — Qué archivos SÍ se suben y cuáles NO</h3>
+<p>Tu <code>.gitignore</code> ya está preparado para proteger secretos y evitar archivos basura:</p>
+<div class="table-wrap"><table><thead><tr><th>SÍ se sube a GitHub</th><th>NO se sube a GitHub (ignorado por <code>.gitignore</code>)</th></tr></thead><tbody>
+<tr><td><code>src/</code>, <code>components/</code>, <code>lib/</code>, <code>public/</code></td><td><code>node_modules/</code></td></tr>
+<tr><td><code>server.ts</code>, <code>serverDb.ts</code>, <code>serverAuth.ts</code>, <code>serverSeo.ts</code>, <code>serverAiCommerce.ts</code></td><td><code>dist/</code>, <code>build/</code></td></tr>
+<tr><td><code>package.json</code>, <code>package-lock.json</code>, <code>tsconfig.json</code>, <code>vite.config.ts</code></td><td><code>.env</code>, <code>.env.local</code>, <code>.env.production.local</code></td></tr>
+<tr><td><code>render.yaml</code>, <code>firestore.rules</code>, <code>firebase-blueprint.json</code></td><td><code><em>.log</code>, <code></em>.corrupted.bak</code></td></tr>
+<tr><td><code>firebase-applet-config.json</code> <em>(config pública del cliente Firebase)</em></td><td>Archivos del editor (<code>.vscode/</code>, <code>.idea/</code>, <code>.DS_Store</code>)</td></tr>
+</tbody></table></div>
+<blockquote><strong>Nunca subas</strong> claves privadas (<code>GEMINI_API_KEY</code>, tokens de Twilio, cuentas de servicio JSON) al repositorio. Esas van <strong>exclusivamente</strong> en las variables de entorno de Render.</blockquote>
+<h3>Paso 4.4 — Cómo actualizar la app en el futuro</h3>
+<ol>
+<li>Haz los cambios y pruébalos en el clon de AI Studio.</li>
+<li>Sincroniza (push) a la rama principal (<code>main</code>) de GitHub.</li>
+<li>Render detectará el cambio y desplegará la nueva versión automáticamente.</li>
+</ol>
+<hr />
+<h2 id="8-paso-5-despliegue-en-render">8. Paso 5: Despliegue en Render</h2>
+<h3>Opción A — Usando Blueprint (<code>render.yaml</code>, recomendada)</h3>
+<ol>
+<li>Asegúrate de haber cambiado <code>name:</code> en <code>render.yaml</code> para este país (ej. <code>pati-plaza-rd</code>).</li>
+<li>Entra a <strong>dashboard.render.com</strong>.</li>
+<li>Haz clic en <strong>New + → Blueprint</strong>.</li>
+<li>Conecta tu repositorio de GitHub (ej. <code>pati-rd</code>).</li>
+<li>Render leerá <code>render.yaml</code> y configurará automáticamente:</li>
+</ol>
+<ul>
+<li><strong>Runtime:</strong> <code>Node</code></li>
+<li><strong>Build Command:</strong> <code>npm install &amp;&amp; npm run build</code></li>
+<li><strong>Start Command:</strong> <code>npm start</code> <em>(ejecuta <code>node dist/server.cjs</code>)</em></li>
+<li><strong>Health Check Path:</strong> <code>/api/health</code></li>
+<li><strong>Variable automática:</strong> <code>NODE_ENV=production</code></li>
+</ul>
+<ol>
+<li>Render te pedirá completar <code>GEMINI_API_KEY</code> antes de iniciar el despliegue.</li>
+<li>Haz clic en <strong>Apply</strong> y espera a que el estado cambie a <strong>Live</strong>.</li>
+</ol>
+<h3>Opción B — Creando un Web Service manual</h3>
+<p>Si prefieres crearlo sin Blueprint:</p>
+<ol>
+<li><strong>New + → Web Service</strong> → selecciona el repositorio de GitHub del país.</li>
+<li>Configura exactamente:</li>
+</ol>
+<ul>
+<li><strong>Runtime:</strong> <code>Node</code></li>
+<li><strong>Branch:</strong> <code>main</code></li>
+<li><strong>Build Command:</strong> <code>npm install &amp;&amp; npm run build</code></li>
+<li><strong>Start Command:</strong> <code>npm start</code></li>
+<li><strong>Health Check Path:</strong> <code>/api/health</code></li>
+</ul>
+<ol>
+<li>Ve a <strong>Environment</strong> y carga las variables de la tabla siguiente.</li>
+</ol>
+<h3>Tabla completa de Variables de Entorno en Render</h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Obligatoria</th><th>Valor / Ejemplo</th><th>Para qué sirve</th></tr></thead><tbody>
+<tr><td><code>NODE_ENV</code></td><td><strong>Sí</strong></td><td><code>production</code></td><td>Activa el servidor compilado en modo producción</td></tr>
+<tr><td><code>GEMINI_API_KEY</code></td><td><strong>Sí</strong> <em>(si usas funciones de IA)</em></td><td>Clave de Google AI Studio</td><td>Asistencia de IA en servidor (<code>/api/*</code>)</td></tr>
+<tr><td><code>PLATFORM_ADMIN_EMAILS</code></td><td>Recomendada</td><td><code>correo1@dominio.com,correo2@dominio.com</code></td><td>Correos autorizados como super administradores de plataforma (separados por comas)</td></tr>
+<tr><td><code>TWILIO_ACCOUNT_SID</code></td><td>Opcional</td><td><code>AC...</code></td><td>Envío automático de alertas SMS/WhatsApp</td></tr>
+<tr><td><code>TWILIO_AUTH_TOKEN</code></td><td>Opcional</td><td>Token privado</td><td>Autenticación de Twilio</td></tr>
+<tr><td><code>TWILIO_FROM_NUMBER</code></td><td>Opcional</td><td><code>+1...</code></td><td>Número remitente SMS en Twilio</td></tr>
+<tr><td><code>TWILIO_WHATSAPP_FROM</code></td><td>Opcional</td><td><code>whatsapp:+1...</code></td><td>Número remitente WhatsApp en Twilio</td></tr>
+</tbody></table></div>
+<blockquote><strong>Puerto (<code>PORT</code>):</strong> No necesitas crear <code>PORT</code> manualmente. Render asigna <code>process.env.PORT</code> y <code>server.ts</code> escucha en <code>0.0.0.0:${PORT}</code> de forma automática.</blockquote>
+<blockquote><strong>Notas sobre el plan gratuito (<code>free</code>) de Render:</strong></blockquote>
+<blockquote>- El servicio se duerme tras <strong>15 minutos sin tráfico</strong> y la primera visita tarda ~30–60 segundos en despertar. Para operación comercial continua, considera pasar al plan <strong>Starter</strong> (sin suspensión).</blockquote>
+<blockquote>- El disco local es <strong>efímero</strong>: los archivos guardados en carpetas locales como <code>uploads/</code> o <code>data/</code> se borran en cada redeploy o reinicio. Todos los registros comerciales (tiendas, productos, pedidos, reseñas, configuración) deben mantenerse en <strong>Firestore</strong>.</blockquote>
+<hr />
+<h2 id="9-paso-6-configuración-obligatoria-post-despliegue">9. Paso 6: Configuración Obligatoria Post-Despliegue</h2>
+<h3>9.1 — Verificar que el servidor esté sano</h3>
+<p>Abre en tu navegador:</p>
+<pre><code>https://TU-SERVICIO.onrender.com/api/health
+</code></pre>
+<p>Debe responder correctamente en JSON (estado HTTP <code>200</code>).</p>
+<h3>9.2 — Autorizar el dominio en Firebase Authentication (OBLIGATORIO)</h3>
+<p>Sin este paso, el inicio de sesión con Google <strong>no funcionará</strong> en Render:</p>
+<ol>
+<li>Ve a <strong>Firebase Console</strong> (del <strong>nuevo</strong> proyecto del país).</li>
+<li>Entra a <strong>Authentication → Settings → Authorized domains</strong>.</li>
+<li>Haz clic en <strong>Add domain</strong> y agrega:</li>
+</ol>
+<ul>
+<li>El dominio que te dio Render (sin <code>https://</code>, ej. <code>pati-plaza-rd.onrender.com</code>).</li>
+<li>Tu dominio personalizado cuando lo conectes (ej. <code>patird.com</code> y <code>www.patird.com</code>).</li>
+</ul>
+<h3>9.3 — Conectar dominio propio (opcional)</h3>
+<ol>
+<li>En Render → tu servicio → <strong>Settings → Custom Domains → Add Custom Domain</strong>.</li>
+<li>Agrega el registro DNS (<code>CNAME</code> o <code>A</code>) que te muestre Render en tu proveedor de dominio (Cloudflare, Namecheap, GoDaddy, etc.).</li>
+<li>Espera a que Render emita el certificado SSL (<code>HTTPS</code>) automáticamente.</li>
+<li>No olvides agregar también ese dominio en <strong>Firebase Authorized domains</strong>.</li>
+</ol>
+<hr />
+<h2 id="10-paso-7-configuración-final-dentro-del-panel-patí">10. Paso 7: Configuración Final Dentro del Panel PaTí</h2>
+<ol>
+<li>Abre tu app desplegada en Render e inicia sesión con tu correo de administrador.</li>
+<li>Ve a <strong>Panel → Configuración (Modo Plaza)</strong>.</li>
+<li>En <strong>Configuración Multi-País y Clonado Seguro</strong>:</li>
+</ol>
+<ul>
+<li>Confirma que el indicador de Firebase esté en <strong>verde</strong> (<code>Base de datos independiente de PaTí Cuba</code>).</li>
+<li>Selecciona el país correspondiente (ej. <strong>República Dominicana (<code>DO</code>)</strong>).</li>
+<li>Verifica que estén activos:</li>
+<li><strong>Ocultar rieles exclusivos de Cuba</strong> <em>(oculta Transfermóvil y EnZona)</em>.</li>
+<li><strong>Ocultar moneda MLC</strong>.</li>
+<li>Ajusta la vista de logos: <strong>Mostrar bandera sobre el logo</strong> (<code>showFlagOnLogo</code>) o pega una <code>flagUrl</code> personalizada si aplica.</li>
+<li>Revisa y personaliza los <strong>Métodos de Pago Locales</strong> (títulos, subtítulos e instrucciones bancarias reales del país).</li>
+</ul>
+<ol>
+<li>En <strong>Marca Pública y Aviso Legal</strong>:</li>
+</ol>
+<ul>
+<li>Actualiza el nombre de la plaza (ej. <code>PaTí RD</code>), subtítulo y aviso legal local.</li>
+</ul>
+<ol>
+<li>En <strong>Página Nosotros y Contactos Oficiales</strong>:</li>
+</ol>
+<ul>
+<li>Cambia el WhatsApp, teléfono, correo, redes y dirección para no enviar clientes al contacto de Cuba (<code>+53 5466-1605</code>).</li>
+</ul>
+<ol>
+<li>En <strong>Planes y Cobros SaaS</strong>:</li>
+</ol>
+<ul>
+<li>Configura los precios en la moneda local (<code>DOP</code>, <code>UYU</code>, <code>MXN</code>, etc.) y las cuentas bancarias donde cobrarás las suscripciones de las tiendas.</li>
+</ul>
+<ol>
+<li>En <strong>Moneda Base y Tasas de Cambio (USD / EUR)</strong>:</li>
+</ol>
+<ul>
+<li>Revisa la moneda base detectada para el país (<code>CUP</code> en Cuba, <code>DOP</code> en RD, <code>UYU</code> en Uruguay, etc.).</li>
+<li>Define el tipo de cambio de referencia <strong>1 USD</strong> y <strong>1 EUR</strong> respecto a la moneda base.</li>
+<li>Todas las etiquetas visibles de la plataforma (precios, suscripciones, comisiones, cierres diarios, carrito, checkout y mensajes de WhatsApp) usarán automáticamente esta moneda base.</li>
+</ul>
+<ol>
+<li>En <strong>Cuenta USD Directa del Administrador (Ventas USD / Zelle)</strong>:</li>
+</ol>
+<ul>
+<li>Configura la cuenta donde las tiendas que venden en <strong>USD</strong> o <strong>Zelle</strong> pagan comisiones directamente al administrador (en Cuba se etiqueta por defecto como <strong>«Tarjeta CLÁSICA (USD)»</strong>).</li>
+<li>Selecciona en qué países será visible esta cuenta; no se mostrará en países no autorizados.</li>
+</ul>
+<ol>
+<li>En <strong>Panel → Accionistas</strong> <em>(si operas con socio local que aporta la cuenta bancaria)</em>:</li>
+</ol>
+<ul>
+<li>Registra al accionista (nombre, correo de acceso Google, país, datos bancarios completos y moneda de la cuenta).</li>
+<li>Define el porcentaje de reparto de ingresos (<strong>suscripciones</strong> y <strong>comisiones</strong>) y actívalo como cuenta recaudadora oficial.</li>
+<li>Registra cada pago externo enviado al administrador (fecha, monto, moneda, método, referencia y enlace o archivo de documento de respaldo).</li>
+<li>El accionista podrá entrar con su correo autorizado a su <strong>portal de solo lectura</strong> para ver estadísticas agregadas de la plataforma sin poder alterar configuraciones ni tiendas.</li>
+</ul>
+<ol>
+<li>Pulsa <strong>Guardar Cambios</strong>.</li>
+</ol>
+<hr />
+<h2 id="11-paso-8-pruebas-de-aceptación-antes-de-abrir-al-público">11. Paso 8: Pruebas de Aceptación Antes de Abrir al Público</h2>
+<p>Haz estas 6 pruebas rápidas sobre la URL real de Render:</p>
+<ol>
+<li><strong>Inicio de sesión con Google:</strong> Entra y sal al menos una vez; no debe mostrar errores de dominio ni bloqueos.</li>
+<li><strong>Logo y bandera:</strong> Verifica que la cabecera muestre el logo de la plataforma con la bandera correcta del país, y que el carrito de tiendas muestre el logo centrado <strong>sin</strong> bandera.</li>
+<li><strong>Ubicaciones y mapa:</strong> Comprueba que los filtros de regiones/ciudades y el centro del mapa correspondan al país.</li>
+<li><strong>Tienda y producto de prueba:</strong> Crea 1 tienda de prueba y 1 producto con precio en la moneda local.</li>
+<li><strong>Flujo de compra y WhatsApp:</strong> Agrega al carrito, pasa por Checkout y verifica que el enlace de WhatsApp use el <strong>prefijo telefónico local</strong> (<code>+1</code>, <code>+598</code>, <code>+52</code>, etc.), la moneda correcta y <strong>no</strong> mencione Transfermóvil, EnZona ni MLC (si no es Cuba).</li>
+<li><strong>Confirmación de aislamiento:</strong> Abre la app original de <strong>PaTí Cuba</strong> y confirma que la tienda de prueba <strong>no</strong> apareció allá.</li>
+</ol>
+<hr />
+<h2 id="12-solución-de-problemas-frecuentes">12. Solución de Problemas Frecuentes</h2>
+<div class="table-wrap"><table><thead><tr><th>Síntoma / Error</th><th>Causa más común</th><th>Solución</th></tr></thead><tbody>
+<tr><td><code>auth/unauthorized-domain</code> al entrar con Google</td><td>Falta agregar el dominio de Render en Firebase</td><td>En <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>, añade <code>tu-servicio.onrender.com</code> (sin <code>https://</code>)</td></tr>
+<tr><td><code>Missing or insufficient permissions</code> en consola</td><td>No se desplegó <code>firestore.rules</code> en el nuevo proyecto</td><td>Publica el archivo <code>firestore.rules</code> en la pestaña <strong>Reglas</strong> de Firestore del nuevo proyecto</td></tr>
+<tr><td><code>INTERNAL ASSERTION FAILED: Pending promise was never set</code></td><td>Doble clic o dos popups de Google simultáneos</td><td>Ya está corregido en <code>src/firebase.ts</code> con bloqueo único de popup; evita tocar el botón repetidamente mientras se abre la ventana</td></tr>
+<tr><td>Sigue mostrando Cuba después de cambiar el país</td><td>Modo prueba previo o caché local en el navegador</td><td>Abre <code>/?previewCountry=off</code>, limpia el <code>localStorage</code> del sitio o prueba en ventana de incógnito</td></tr>
+<tr><td>Funciones de IA devuelven error en Render</td><td>Falta <code>GEMINI_API_KEY</code> o está vacía</td><td>Agrégala en <strong>Render → Environment</strong> y ejecuta <strong>Manual Deploy → Deploy latest commit</strong></td></tr>
+<tr><td>El servicio falla en build en Render</td><td>Dependencias desactualizadas o error TypeScript</td><td>Revisa los <strong>Logs</strong> de Render y corre <code>npm run lint</code> + <code>npm run build</code> localmente / en AI Studio antes de hacer push</td></tr>
+<tr><td>Archivos en <code>uploads/</code> desaparecen al reiniciar</td><td>Plan gratuito / disco efímero de Render</td><td>Guarda imágenes definitivas en almacenamiento persistente o URLs externas; nunca confíes en el disco local de Render para archivos permanentes</td></tr>
+<tr><td>La primera carga tarda ~45 segundos</td><td>Suspensión por inactividad del plan <code>free</code></td><td>Normal en Render Free; actualiza al plan <strong>Starter</strong> para disponibilidad 24/7 sin espera</td></tr>
+<tr><td>Datos de prueba aparecen en PaTí Cuba</td><td>El clon aún usa <code>firebase-applet-config.json</code> de Cuba</td><td>Detente inmediatamente, verifica <code>projectId</code> y <code>firestoreDatabaseId</code>, reemplaza por el Firebase nuevo y elimina el registro de prueba en Cuba</td></tr>
+</tbody></table></div>
+<hr />
+<h2 id="13-checklist-completo-de-lanzamiento-por-país">13. Checklist Completo de Lanzamiento por País</h2>
+<p>Marca cada paso al completarlo para <strong>no olvidar nada</strong>:</p>
+<h3>Preparación y Aislamiento</h3>
+<ul class="checklist">
+<li><input type="checkbox" /> <span>País probado previamente con <code>?previewCountry=CODIGO</code>.</span></li>
+<li><input type="checkbox" /> <span>Clon independiente creado mediante <strong>Remix</strong> en AI Studio.</span></li>
+<li><input type="checkbox" /> <span>Proyecto Firebase <strong>nuevo</strong> creado (no es <code>woven-stacker-3cf5x</code>).</span></li>
+<li><input type="checkbox" /> <span><code>firestoreDatabaseId</code> actualizado en <code>firebase-applet-config.json</code>.</span></li>
+<li><input type="checkbox" /> <span>Firestore Database creado y <code>firestore.rules</code> desplegadas.</span></li>
+<li><input type="checkbox" /> <span>Authentication con proveedor <strong>Google</strong> habilitado.</span></li>
+<li><input type="checkbox" /> <span>Tarjeta en panel muestra <strong>verde</strong> (<code>Base de datos independiente de PaTí Cuba</code>).</span></li>
+</ul>
+<h3>Archivos de Identidad y GitHub</h3>
+<ul class="checklist">
+<li><input type="checkbox" /> <span><code>render.yaml</code> actualizado con nombre único (<code>pati-plaza-&lt;pais&gt;</code>).</span></li>
+<li><input type="checkbox" /> <span><code>metadata.json</code> actualizado con nombre y descripción local.</span></li>
+<li><input type="checkbox" /> <span><code>index.html</code> actualizado (<code>&lt;title&gt;</code>, meta descripción y OpenGraph).</span></li>
+<li><input type="checkbox" /> <span>Repositorio <strong>privado</strong> creado en GitHub (<code>pati-&lt;pais&gt;</code>).</span></li>
+<li><input type="checkbox" /> <span>Código subido a GitHub sin archivos <code>.env</code> ni claves privadas.</span></li>
+</ul>
+<h3>Render y Post-Despliegue</h3>
+<ul class="checklist">
+<li><input type="checkbox" /> <span>Servicio creado en Render (Blueprint o Web Service manual).</span></li>
+<li><input type="checkbox" /> <span><code>NODE_ENV=production</code> y <code>GEMINI_API_KEY</code> configurados.</span></li>
+<li><input type="checkbox" /> <span><code>PLATFORM_ADMIN_EMAILS</code> configurado con los correos admin.</span></li>
+<li><input type="checkbox" /> <span>Variables de Twilio cargadas <em>(solo si aplica SMS/WhatsApp automático)</em>.</span></li>
+<li><input type="checkbox" /> <span><code>/api/health</code> responde <code>200 OK</code>.</span></li>
+<li><input type="checkbox" /> <span>Dominio <code>*.onrender.com</code> agregado a <strong>Firebase Authorized domains</strong>.</span></li>
+<li><input type="checkbox" /> <span>Dominio propio conectado con HTTPS <em>(si aplica)</em> y también agregado a <strong>Authorized domains</strong>.</span></li>
+</ul>
+<h3>Configuración Comercial y Pruebas</h3>
+<ul class="checklist">
+<li><input type="checkbox" /> <span>País, moneda y prefijo telefónico guardados en el panel.</span></li>
+<li><input type="checkbox" /> <span>Rieles de Cuba (<code>Transfermóvil</code>, <code>EnZona</code>, <code>MLC</code>) ocultos si no es Cuba.</span></li>
+<li><input type="checkbox" /> <span>Métodos de pago locales y cuentas bancarias reales actualizados.</span></li>
+<li><input type="checkbox" /> <span>Logo de plataforma con bandera y logo centrado de carrito verificados.</span></li>
+<li><input type="checkbox" /> <span>Textos legales, marca pública, dirección y WhatsApp de soporte actualizados.</span></li>
+<li><input type="checkbox" /> <span>Precios SaaS ajustados a la moneda local.</span></li>
+<li><input type="checkbox" /> <span>Tasas de cambio <strong>USD</strong> y <strong>EUR</strong> configuradas respecto a la moneda base del país.</span></li>
+<li><input type="checkbox" /> <span>Cuenta USD del administrador configurada <em>(si aplica)</em> y restringida a los países autorizados.</span></li>
+<li><input type="checkbox" /> <span>Accionista local registrado <em>(si aplica)</em> con cuenta recaudadora, porcentajes de reparto y acceso de solo lectura verificado.</span></li>
+<li><input type="checkbox" /> <span>1 tienda, 1 producto y 1 pedido de prueba por WhatsApp completados.</span></li>
+<li><input type="checkbox" /> <span>Confirmado que <strong>PaTí Cuba</strong> no fue afectado.</span></li>
+</ul>
+
+  </main>
+</body>
+</html>

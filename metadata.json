@@ -1,0 +1,10 @@
+{
+  "name": "PaTí online",
+  "description": "Plataforma integral para gestión de mercados locales con catálogo público, carrito de compras y panel de administración.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
