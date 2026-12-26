@@ -101,6 +101,7 @@ export default function MasterControlPanel() {
   const [probingId, setProbingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshingAll, setRefreshingAll] = useState(false);
+  const [loadWarning, setLoadWarning] = useState<string | null>(null);
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -122,19 +123,35 @@ export default function MasterControlPanel() {
 
   const loadLocalAndRegistry = useCallback(async () => {
     setLoading(true);
+    setLoadWarning(null);
+    const readErrors: string[] = [];
+    const safeGetDocs = async (label: string, q: any) => {
+      try {
+        return await getDocs(q);
+      } catch (err: any) {
+        const msg = err?.code || err?.message || 'sin respuesta';
+        readErrors.push(`${label}: ${msg}`);
+        return null;
+      }
+    };
     try {
       const headers = await getAuthHeaders();
       const [apiSummaryRes, psRes, storesSnap, ordersSnap, commSnap, shSnap, payoutSnap, instSnap] =
         await Promise.all([
           fetch('/api/master/summary', { headers, cache: 'no-store' }).catch(() => null),
           fetch('/api/platform-settings', { cache: 'no-store' }).catch(() => null),
-          getDocs(query(collection(db, 'stores'), limit(250))).catch(() => null),
-          getDocs(query(collection(db, 'orders'), limit(500))).catch(() => null),
-          getDocs(query(collection(db, 'commission_payments'), limit(300))).catch(() => null),
-          getDocs(query(collection(db, 'shareholders'), limit(50))).catch(() => null),
-          getDocs(query(collection(db, 'shareholder_payouts'), limit(200))).catch(() => null),
-          getDocs(query(collection(db, 'master_instances'), limit(100))).catch(() => null),
+          safeGetDocs('stores', query(collection(db, 'stores'), limit(250))),
+          safeGetDocs('orders', query(collection(db, 'orders'), limit(500))),
+          safeGetDocs('commission_payments', query(collection(db, 'commission_payments'), limit(300))),
+          safeGetDocs('shareholders', query(collection(db, 'shareholders'), limit(50))),
+          safeGetDocs('shareholder_payouts', query(collection(db, 'shareholder_payouts'), limit(200))),
+          safeGetDocs('master_instances', query(collection(db, 'master_instances'), limit(100))),
         ]);
+      if (readErrors.length > 0) {
+        setLoadWarning(
+          `No se pudieron leer algunas colecciones de Firebase (${readErrors.slice(0, 2).join(' · ')}). Pulsa «Actualizar Todo» o revisa conexión/reglas de Firestore.`
+        );
+      }
 
       const apiSummary: MasterInstanceSummary | null =
         apiSummaryRes && apiSummaryRes.ok ? await apiSummaryRes.json().catch(() => null) : null;
@@ -627,6 +644,24 @@ export default function MasterControlPanel() {
               </Badge>
             </div>
           </div>
+
+          {loadWarning && (
+            <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                <span>{loadWarning}</span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={loadLocalAndRegistry}
+                className="h-7 rounded-lg text-[11px] font-bold shrink-0"
+              >
+                Reintentar
+              </Button>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-3 rounded-2xl bg-background/80 border border-border">

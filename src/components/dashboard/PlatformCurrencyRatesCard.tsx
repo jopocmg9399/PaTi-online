@@ -32,6 +32,31 @@ export default function PlatformCurrencyRatesCard({ formData, onChange }: Platfo
   );
 
   const base = rates.baseCurrency;
+  const activeUsdRate =
+    base === 'USD'
+      ? 1
+      : formData.platformExchangeRates?.baseCurrency === base
+      ? formData.platformExchangeRates?.usdRate ?? rates.usdRate
+      : rates.usdRate;
+  const activeEurRate =
+    base === 'EUR'
+      ? 1
+      : formData.platformExchangeRates?.baseCurrency === base
+      ? formData.platformExchangeRates?.eurRate ?? rates.eurRate
+      : rates.eurRate;
+
+  const [usdDraft, setUsdDraft] = React.useState(String(activeUsdRate));
+  const [eurDraft, setEurDraft] = React.useState(String(activeEurRate));
+  const [editingField, setEditingField] = React.useState<'usd' | 'eur' | null>(null);
+
+  React.useEffect(() => {
+    if (editingField !== 'usd') setUsdDraft(String(activeUsdRate));
+  }, [activeUsdRate, editingField]);
+
+  React.useEffect(() => {
+    if (editingField !== 'eur') setEurDraft(String(activeEurRate));
+  }, [activeEurRate, editingField]);
+
   const sampleAmount = base === 'CUP' || base === 'COP' || base === 'ARS' ? 10000 : base === 'DOP' || base === 'UYU' ? 5000 : 100;
   const sampleUsd = base === 'USD' ? sampleAmount : sampleAmount / rates.usdRate;
   const sampleEur = base === 'EUR' ? sampleAmount : (sampleAmount / rates.eurRate);
@@ -50,10 +75,14 @@ export default function PlatformCurrencyRatesCard({ formData, onChange }: Platfo
   };
 
   const resetDefaults = () => {
+    const nextUsd = DEFAULT_USD_RATE_BY_CURRENCY[base as Currency] || 1;
+    const nextEur = DEFAULT_EUR_RATE_BY_CURRENCY[base as Currency] || 1;
+    setUsdDraft(String(nextUsd));
+    setEurDraft(String(nextEur));
     updateRates({
       baseCurrency: base,
-      usdRate: DEFAULT_USD_RATE_BY_CURRENCY[base as Currency] || 1,
-      eurRate: DEFAULT_EUR_RATE_BY_CURRENCY[base as Currency] || 1,
+      usdRate: nextUsd,
+      eurRate: nextEur,
       notes: '',
     });
   };
@@ -109,10 +138,25 @@ export default function PlatformCurrencyRatesCard({ formData, onChange }: Platfo
             step="0.01"
             min="0.0001"
             disabled={base === 'USD'}
-            value={base === 'USD' ? 1 : formData.platformExchangeRates?.baseCurrency === base ? formData.platformExchangeRates?.usdRate ?? rates.usdRate : rates.usdRate}
+            value={base === 'USD' ? '1' : usdDraft}
+            onFocus={() => setEditingField('usd')}
+            onBlur={() => {
+              setEditingField(null);
+              const parsed = Number(usdDraft.replace(',', '.'));
+              if (Number.isFinite(parsed) && parsed > 0) {
+                setUsdDraft(String(parsed));
+                updateRates({ usdRate: parsed });
+              } else {
+                setUsdDraft(String(activeUsdRate));
+              }
+            }}
             onChange={(e) => {
-              const val = Number(e.target.value);
-              updateRates({ usdRate: Number.isFinite(val) && val > 0 ? val : 0.01 });
+              const raw = e.target.value;
+              setUsdDraft(raw);
+              const val = Number(raw.replace(',', '.'));
+              if (raw.trim() !== '' && Number.isFinite(val) && val > 0) {
+                updateRates({ usdRate: val });
+              }
             }}
             className="h-9 rounded-xl font-black text-sm tabular-nums bg-background"
           />
@@ -131,10 +175,25 @@ export default function PlatformCurrencyRatesCard({ formData, onChange }: Platfo
             step="0.01"
             min="0.0001"
             disabled={base === 'EUR'}
-            value={base === 'EUR' ? 1 : formData.platformExchangeRates?.baseCurrency === base ? formData.platformExchangeRates?.eurRate ?? rates.eurRate : rates.eurRate}
+            value={base === 'EUR' ? '1' : eurDraft}
+            onFocus={() => setEditingField('eur')}
+            onBlur={() => {
+              setEditingField(null);
+              const parsed = Number(eurDraft.replace(',', '.'));
+              if (Number.isFinite(parsed) && parsed > 0) {
+                setEurDraft(String(parsed));
+                updateRates({ eurRate: parsed });
+              } else {
+                setEurDraft(String(activeEurRate));
+              }
+            }}
             onChange={(e) => {
-              const val = Number(e.target.value);
-              updateRates({ eurRate: Number.isFinite(val) && val > 0 ? val : 0.01 });
+              const raw = e.target.value;
+              setEurDraft(raw);
+              const val = Number(raw.replace(',', '.'));
+              if (raw.trim() !== '' && Number.isFinite(val) && val > 0) {
+                updateRates({ eurRate: val });
+              }
             }}
             className="h-9 rounded-xl font-black text-sm tabular-nums bg-background"
           />

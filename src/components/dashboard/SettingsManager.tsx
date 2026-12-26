@@ -521,35 +521,65 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
           socialProfiles: normalizeSocialProfiles(formData.socialProfiles),
         };
 
+        const stripUndefinedDeep = (val: any): any => {
+          if (Array.isArray(val)) return val.map(stripUndefinedDeep).filter((v) => v !== undefined);
+          if (val && typeof val === 'object') {
+            const out: Record<string, any> = {};
+            for (const [k, v] of Object.entries(val)) {
+              if (v !== undefined) out[k] = stripUndefinedDeep(v);
+            }
+            return out;
+          }
+          return val;
+        };
+
+        const cleanPayload = stripUndefinedDeep(normalizedPayload);
+
         // 1. Guardar en localStorage y notificar componentes reactivos
         try {
-          localStorage.setItem('pati_platform_settings', JSON.stringify(normalizedPayload));
+          localStorage.setItem('pati_platform_settings', JSON.stringify(cleanPayload));
         } catch {}
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('pati_platform_settings_changed', { detail: normalizedPayload }));
+          window.dispatchEvent(new CustomEvent('pati_platform_settings_changed', { detail: cleanPayload }));
         }
 
         // 2. Guardar en servidor express
+        let serverOk = false;
         try {
           const authHeaders = await getAuthHeaders({ 'Content-Type': 'application/json' });
-          await fetch('/api/platform-settings', {
+          const res = await fetch('/api/platform-settings', {
             method: 'POST',
             headers: authHeaders,
-            body: JSON.stringify(normalizedPayload),
+            body: JSON.stringify(cleanPayload),
           });
-        } catch {}
+          serverOk = res.ok;
+          if (!res.ok) {
+            console.warn('Error guardando platform-settings en servidor:', res.status);
+          }
+        } catch (srvErr) {
+          console.warn('Error de red guardando platform-settings en servidor:', srvErr);
+        }
 
-        // 3. Guardar en Firestore con timeout (documento global consistente con toda la app)
+        // 3. Guardar en Firestore (sin valores undefined, documento global consistente con toda la app)
+        let firestoreOk = false;
         try {
-          await Promise.race([
-            setDoc(doc(db, 'platform_settings', 'global'), normalizedPayload, { merge: true }),
-            new Promise((resolve) => setTimeout(() => resolve('timeout'), 3500))
+          const result = await Promise.race([
+            setDoc(doc(db, 'platform_settings', 'global'), cleanPayload, { merge: true }).then(() => 'ok'),
+            new Promise((resolve) => setTimeout(() => resolve('timeout'), 6000))
           ]);
+          firestoreOk = result === 'ok';
+          if (result === 'timeout') {
+            console.warn('Guardado de platform_settings en Firestore tardó demasiado.');
+          }
         } catch (fsErr) {
           console.warn('Sincronización en la nube diferida:', fsErr);
         }
 
-        toast.success('¡Configuración y tarifas de la Plaza actualizadas con éxito!');
+        if (firestoreOk || serverOk) {
+          toast.success('¡Configuración y tarifas de la Plaza actualizadas con éxito!');
+        } else {
+          toast.error('No se pudo guardar en la nube. Revisa tu conexión o permisos e inténtalo de nuevo.');
+        }
       } else if (storeId) {
         const commRate = Number(formData.commissionRate) >= 0 ? Number(formData.commissionRate) : 5;
         const cached = getStoreFromOfflineCache(storeId);

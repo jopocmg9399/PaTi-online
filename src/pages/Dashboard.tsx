@@ -1591,7 +1591,7 @@ export default function Dashboard() {
       <div className={cn("flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-clip transition-all duration-300", isFullScreen ? "xl:pl-0" : "xl:pl-64")}>
         {/* Desktop Top Bar (xl+) - Clean & non-overflowing with 3-line drawer access */}
         <header className="hidden xl:flex h-16 items-center justify-between gap-3 px-6 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b dark:border-slate-800 sticky top-0 z-30 transition-colors">
-          <div id="tour-dashboard-store-info" className="flex items-center gap-2.5 min-w-0">
+          <div id="tour-dashboard-store-info" className="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto no-scrollbar py-1">
             <Button
               type="button"
               variant="outline"
@@ -1654,7 +1654,7 @@ export default function Dashboard() {
               variant="outline"
               size="sm"
               onClick={() => navigate('/Dashboard/products')}
-              className="hidden 2xl:inline-flex h-8 rounded-xl px-3 text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20 shadow-sm items-center gap-1.5 active:scale-95 transition-all shrink-0 whitespace-nowrap"
+              className="hidden min-[1720px]:inline-flex h-8 rounded-xl px-3 text-[9px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20 shadow-sm items-center gap-1.5 active:scale-95 transition-all shrink-0 whitespace-nowrap"
             >
               <Package className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
               <span>Catálogo</span>
@@ -1664,7 +1664,7 @@ export default function Dashboard() {
               variant="outline"
               size="sm"
               onClick={() => navigate('/Dashboard/pricing')}
-              className="hidden 2xl:inline-flex h-8 rounded-xl px-3 text-[9px] font-black uppercase tracking-widest bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20 shadow-sm items-center gap-1.5 active:scale-95 transition-all shrink-0 whitespace-nowrap"
+              className="hidden min-[1720px]:inline-flex h-8 rounded-xl px-3 text-[9px] font-black uppercase tracking-widest bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20 shadow-sm items-center gap-1.5 active:scale-95 transition-all shrink-0 whitespace-nowrap"
               title="Gestión de Precios, Costos y Margen Protegido"
             >
               <Calculator className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
@@ -1679,7 +1679,7 @@ export default function Dashboard() {
                 const slug = activeStore?.slug || activeStore?.id || '';
                 navigate(`/?province=${encodeURIComponent(prov)}&municipality=${encodeURIComponent(muni)}&highlightStore=${encodeURIComponent(slug)}&view=map`);
               }}
-              className="hidden 2xl:inline-flex h-8 rounded-xl px-3 text-[9px] font-black uppercase tracking-widest bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 shadow-sm items-center gap-1.5 active:scale-95 transition-all shrink-0 whitespace-nowrap"
+              className="hidden min-[1720px]:inline-flex h-8 rounded-xl px-3 text-[9px] font-black uppercase tracking-widest bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 shadow-sm items-center gap-1.5 active:scale-95 transition-all shrink-0 whitespace-nowrap"
               title="Ver el mapa de comercios de tu localidad en la Plaza Central"
             >
               <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -1687,7 +1687,7 @@ export default function Dashboard() {
             </Button>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden 2xl:inline-flex">
+            <div className="hidden min-[1720px]:inline-flex">
               <VpnStatusButton variant="header" />
             </div>
             <Button
@@ -1737,7 +1737,7 @@ export default function Dashboard() {
             </Button>
 
             <Badge 
-              className="hidden 2xl:inline-flex gap-1.5 rounded-full select-none cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-none font-black text-[9px] uppercase tracking-wider py-1.5 px-3 transition-colors active:scale-95 duration-200 whitespace-nowrap"
+              className="hidden min-[1720px]:inline-flex gap-1.5 rounded-full select-none cursor-pointer bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-none font-black text-[9px] uppercase tracking-wider py-1.5 px-3 transition-colors active:scale-95 duration-200 whitespace-nowrap"
               onClick={() => {
                 const latestRel = allReleases[0];
                 if (latestRel) {
