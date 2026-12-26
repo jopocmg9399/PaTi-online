@@ -16,6 +16,7 @@ import {
 import { Link } from 'react-router-dom';
 import { Product, Store } from '../types';
 import { cn, matchesSearchTokens } from '../lib/utils';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import { 
   getProductSuggestions, 
   highlightFuzzyMatch, 
@@ -354,7 +355,7 @@ export default function CatalogHeaderSearch({
                   onClick={() => onClearGeoFilter()}
                   className="text-[10px] font-bold text-primary hover:underline shrink-0 whitespace-nowrap cursor-pointer"
                 >
-                  Toda Cuba
+                  {isCubaProfile(getCachedActiveCountryProfile()) ? 'Toda Cuba' : `Todo ${getCachedActiveCountryProfile().name}`}
                 </button>
               )}
             </div>
@@ -406,7 +407,7 @@ export default function CatalogHeaderSearch({
                             <div className="text-[10px] text-muted-foreground flex items-center gap-1 truncate mt-0.5">
                               <MapPin className="w-2.5 h-2.5 text-primary shrink-0" />
                               <span className="truncate">
-                                {[st.location?.municipality, st.location?.province].filter(Boolean).join(', ') || 'Cuba'}
+                                {[st.location?.municipality, st.location?.province].filter(Boolean).join(', ') || getCachedActiveCountryProfile().name}
                               </span>
                             </div>
                           </div>
@@ -598,7 +599,7 @@ export default function CatalogHeaderSearch({
                     No encontramos resultados para "{searchQuery}"{geoLabel ? ` en ${geoLabel}` : ''}
                   </p>
                   <p className="text-[11px] text-muted-foreground max-w-xs mx-auto">
-                    Prueba buscando por sinónimos, tienda, categoría (ej. <em>arroz, aceite, cerveza</em>){geoLabel ? ' o amplía el filtro geográfico a toda Cuba' : ''}.
+                    Prueba buscando por sinónimos, tienda, categoría (ej. <em>arroz, aceite, cerveza</em>){geoLabel ? (isCubaProfile(getCachedActiveCountryProfile()) ? ' o amplía el filtro geográfico a toda Cuba' : ` o amplía el filtro geográfico a todo ${getCachedActiveCountryProfile().name}`) : ''}.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                     {geoLabel && onClearGeoFilter && (
@@ -607,7 +608,7 @@ export default function CatalogHeaderSearch({
                         onClick={() => onClearGeoFilter()}
                         className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold transition-colors cursor-pointer"
                       >
-                        Buscar en toda Cuba
+                        {isCubaProfile(getCachedActiveCountryProfile()) ? 'Buscar en toda Cuba' : `Buscar en todo ${getCachedActiveCountryProfile().name}`}
                       </button>
                     )}
                     {fallbackMarketplaceUrl && (

@@ -71,7 +71,7 @@ export const MARKETPLACE_TOUR_STEPS: StepItem[] = [
     id: 'gps-nearby',
     badge: 'Mercados Cercanos',
     title: 'Encuentra Tiendas Cerca de Ti (GPS)',
-    text: 'Pulsa "Usar mi ubicación GPS" para detectar tu zona y ordenar automáticamente los comercios por cercanía, o filtra manualmente por Occidente, Centro, Oriente o tu provincia.',
+    text: 'Pulsa "Usar mi ubicación GPS" para detectar tu zona y ordenar automáticamente los comercios por cercanía, o filtra manualmente por tu región, provincia o departamento local.',
     tip: 'Comprar en tiendas cercanas reduce el tiempo y el costo del envío.',
     attachTo: {
       element: ['#tour-gps-near-me-btn', '#regional-filter'],
@@ -111,7 +111,7 @@ export const CATALOG_TOUR_STEPS: StepItem[] = [
     id: 'catalog-welcome',
     badge: 'Tu Primer Pedido • Paso 1',
     title: 'Estás en el Catálogo de la Tienda',
-    text: 'Aquí puedes ver todos los productos disponibles en tiempo real con su inventario, promociones activas y precios al detalle o por mayor.',
+    text: 'Aquí puedes ver todos los productos disponibles en tiempo real, cambiar entre la moneda local y USD/EUR si la tienda los habilita, y ver promociones o precios al por mayor.',
     tip: 'No necesitas crear cuentas complicadas ni contraseñas para pedir.'
   },
   {

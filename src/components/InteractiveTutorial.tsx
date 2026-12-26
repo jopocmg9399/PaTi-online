@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from 'sonner';
 import { cn } from '../lib/utils';
 import { PaTiEmblem } from './PlatformLogo';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 interface InteractiveTutorialProps {
   isOpen: boolean;
@@ -57,9 +58,11 @@ export default function InteractiveTutorial({ isOpen, onClose }: InteractiveTuto
   const clientSteps = [
     {
       title: "Explora la Gran Plaza",
-      desc: "Navega entre decenas de tiendas locales de tu provincia en Cuba. Utiliza el buscador para localizar frutas, cárnicos, cervezas o combos elaborados de forma directa y sin filtros ocultos.",
+      desc: `Navega entre decenas de tiendas locales de tu ${getCachedActiveCountryProfile().regionLabel.toLowerCase()} en ${getCachedActiveCountryProfile().name}. Utiliza el buscador para localizar productos, bebidas o combos de forma directa y sin filtros ocultos.`,
       icon: Compass,
-      tip: "¡Oye asere, puedes filtrar por tu provincia y municipio para ahorrar en los envíos!"
+      tip: isCubaProfile(getCachedActiveCountryProfile())
+        ? '¡Oye asere, puedes filtrar por tu provincia y municipio para ahorrar en los envíos!'
+        : `¡Puedes filtrar por tu ${getCachedActiveCountryProfile().regionLabel.toLowerCase()} y ${getCachedActiveCountryProfile().cityLabel.toLowerCase()} para ahorrar en los envíos!`
     },
     {
       title: "Consigue el Precio de Mayorista (Wholesale)",
@@ -97,7 +100,9 @@ export default function InteractiveTutorial({ isOpen, onClose }: InteractiveTuto
     },
     {
       title: "Parámetros de Fidelidad y Finanzas",
-      desc: "Configura tus métodos de cobro detallando tus tarjetas CUP (Transfermóvil) o cuentas MLC/Zelle. Define los umbrales de fidelidad (VIP, Oro, Plata) para combatir la alta inflación y proteger tus escalas de clientes.",
+      desc: isCubaProfile(getCachedActiveCountryProfile())
+        ? "Configura tus métodos de cobro detallando tus tarjetas CUP (Transfermóvil) o cuentas MLC/Zelle. Define los umbrales de fidelidad (VIP, Oro, Plata) para combatir la alta inflación y proteger tus escalas de clientes."
+        : `Configura tus métodos de cobro en ${getCachedActiveCountryProfile().defaultCurrency}, USD o EUR. Define los umbrales de fidelidad (VIP, Oro, Plata) para premiar a tus clientes frecuentes.`,
       icon: DollarSign,
       tip: "¡Control total! Ajusta los valores de las categorías si ves que cumplen muy fácil."
     },

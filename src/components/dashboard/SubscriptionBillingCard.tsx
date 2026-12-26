@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { doc, getDoc, updateDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db, getAuthHeaders } from '../../firebase';
 import { Order, PlatformSettings, SaasPlanPricingOverrides, Store, StoreSubscriptionPaymentMethod } from '../../types';
-import { resolveActiveCountryProfile } from '../../config/countryProfiles';
+import { getCachedActiveCountryProfile, resolveActiveCountryProfile } from '../../config/countryProfiles';
 import {
   doesStoreOperateInUsdOrZelle,
   formatWithUsdEurEquivalents,
@@ -74,15 +74,18 @@ export default function SubscriptionBillingCard({ store, onStoreUpdated }: Subsc
   const [commNotes, setCommNotes] = useState('');
   const [submittingComm, setSubmittingComm] = useState(false);
 
-  const [platformAccounts, setPlatformAccounts] = useState({
-    transferCard: '',
-    transferPhone: '+53 5466-1605',
-    enzonaAccount: '',
-    zelleAccount: '',
-    billingWhatsapp: '+53 5466-1605',
-    defaultCommissionRate: 5,
-    defaultCommissionMaxDays: DEFAULT_COMMISSION_MAX_DAYS,
-    defaultCommissionAlertThresholdCUP: DEFAULT_COMMISSION_ALERT_THRESHOLD_CUP,
+  const [platformAccounts, setPlatformAccounts] = useState(() => {
+    const _initCp = getCachedActiveCountryProfile();
+    return {
+      transferCard: '',
+      transferPhone: _initCp.useCubaPaymentRails ? '+53 5466-1605' : _initCp.phonePlaceholder,
+      enzonaAccount: '',
+      zelleAccount: '',
+      billingWhatsapp: _initCp.useCubaPaymentRails ? '+53 5466-1605' : _initCp.phonePlaceholder,
+      defaultCommissionRate: 5,
+      defaultCommissionMaxDays: DEFAULT_COMMISSION_MAX_DAYS,
+      defaultCommissionAlertThresholdCUP: DEFAULT_COMMISSION_ALERT_THRESHOLD_CUP,
+    };
   });
 
   const [commissionStats, setCommissionStats] = useState<{
@@ -124,10 +127,10 @@ export default function SubscriptionBillingCard({ store, onStoreUpdated }: Subsc
             if (data.saasPlanPricing) setSaasPlanPricing(data.saasPlanPricing);
             setPlatformAccounts({
               transferCard: data.platformTransferCard || '',
-              transferPhone: data.platformTransferPhone || data.supportWhatsapp || data.whatsappNumber || '+53 5466-1605',
+              transferPhone: data.platformTransferPhone || data.supportWhatsapp || data.whatsappNumber || (activeProfile.useCubaPaymentRails ? '+53 5466-1605' : activeProfile.phonePlaceholder),
               enzonaAccount: data.platformEnzonaAccount || '',
               zelleAccount: data.platformZelleAccount || '',
-              billingWhatsapp: data.platformBillingWhatsapp || data.supportWhatsapp || data.whatsappNumber || '+53 5466-1605',
+              billingWhatsapp: data.platformBillingWhatsapp || data.supportWhatsapp || data.whatsappNumber || (activeProfile.useCubaPaymentRails ? '+53 5466-1605' : activeProfile.phonePlaceholder),
               defaultCommissionRate: Number(data.commissionRate) || 5,
               defaultCommissionMaxDays:
                 typeof data.defaultCommissionMaxDays === 'number'
@@ -351,9 +354,9 @@ export default function SubscriptionBillingCard({ store, onStoreUpdated }: Subsc
   };
 
   const handleSendWhatsAppProof = () => {
-    const cleanPhone = (platformAccounts.billingWhatsapp || activeProfile.phonePlaceholder || '+5354661605').replace(/\D/g, '');
-    const dialPrefix = (activeProfile.phoneCountryCode || '53').replace(/\D/g, '') || '53';
-    const targetPhone = cleanPhone.startsWith(dialPrefix) ? cleanPhone : `${dialPrefix}${cleanPhone}`;
+    const cleanPhone = (platformAccounts.billingWhatsapp || activeProfile.phonePlaceholder || '').replace(/\D/g, '');
+    const dialPrefix = (activeProfile.phoneCountryCode || '').replace(/\D/g, '');
+    const targetPhone = dialPrefix && !cleanPhone.startsWith(dialPrefix) ? `${dialPrefix}${cleanPhone}` : cleanPhone;
     const priceLabel =
       amountInfo.plan.primaryCurrency === 'USD'
         ? `$${amountInfo.priceUSD} USD`
@@ -443,9 +446,9 @@ export default function SubscriptionBillingCard({ store, onStoreUpdated }: Subsc
   };
 
   const handleSendCommissionWhatsAppProof = () => {
-    const cleanPhone = (platformAccounts.billingWhatsapp || activeProfile.phonePlaceholder || '+5354661605').replace(/\D/g, '');
-    const dialPrefix = (activeProfile.phoneCountryCode || '53').replace(/\D/g, '') || '53';
-    const targetPhone = cleanPhone.startsWith(dialPrefix) ? cleanPhone : `${dialPrefix}${cleanPhone}`;
+    const cleanPhone = (platformAccounts.billingWhatsapp || activeProfile.phonePlaceholder || '').replace(/\D/g, '');
+    const dialPrefix = (activeProfile.phoneCountryCode || '').replace(/\D/g, '');
+    const targetPhone = dialPrefix && !cleanPhone.startsWith(dialPrefix) ? `${dialPrefix}${cleanPhone}` : cleanPhone;
     const amt = Math.round(Number(commAmountCUP)) || pendingCommissionCUP;
     const refText = commReference.trim() || store?.commissionPaymentPending?.reference || '(Adjunto captura del pago)';
 
@@ -605,6 +608,18 @@ export default function SubscriptionBillingCard({ store, onStoreUpdated }: Subsc
                     Como comercio Fundador mantienes acceso prioritario con actualizaciones a <strong>tarifa de Plan Estándar</strong>.
                   </>
                 )}
+              </p>
+            </div>
+          </div>
+        ) : fundadorOffer.isUpcoming ? (
+          <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/35 flex items-start gap-3">
+            <Clock className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
+            <div className="space-y-1 text-xs">
+              <div className="font-black text-sky-800 dark:text-sky-300">
+                Próximo lanzamiento: {fundadorOffer.campaignName} · Inicia el {fundadorOffer.startsAtDateStr}
+              </div>
+              <p className="text-muted-foreground leading-relaxed">
+                Prueba gratis de <strong>{fundadorOffer.trialDays} días</strong> hasta el <strong>{fundadorOffer.trialEndsAtDateStr}</strong>, oferta <strong>Plan Fundador</strong> hasta el <strong>{fundadorOffer.endsAtDateStr}</strong> y bono de <strong>+{fundadorOffer.bonusMonths} meses Pro + IA</strong> a tarifa Estándar hasta el <strong>{fundadorOffer.bonusEndsAtDateStr}</strong>.
               </p>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MapPin, Navigation, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 interface DeliveryZone {
   name: string;
@@ -131,7 +132,11 @@ export default function CheckoutLocationValidator({
         <Input
           value={address}
           onChange={(e) => handleInputChange(e.target.value)}
-          placeholder="Ej: Calle 23 e/ L y M, Vedado, Plaza de la Revolución"
+          placeholder={
+            isCubaProfile(getCachedActiveCountryProfile())
+              ? 'Ej: Calle 23 e/ L y M, Vedado, Plaza de la Revolución'
+              : `Ej: Calle principal, ${getCachedActiveCountryProfile().defaultCity}`
+          }
           className="rounded-xl text-xs"
         />
       </div>

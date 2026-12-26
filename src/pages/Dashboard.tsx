@@ -118,7 +118,7 @@ import { getStoreLaunchState, updateStoreMarketVisibility } from '../utils/store
 import VpnStatusButton from '../components/VpnStatusButton';
 import PlatformLogo, { PaTiEmblem } from '../components/PlatformLogo';
 import { Sparkles as SparklesIcon, Check, Copy } from 'lucide-react';
-import { resolveActiveCountryProfile } from '../config/countryProfiles';
+import { getCachedActiveCountryProfile, isCubaProfile, resolveActiveCountryProfile } from '../config/countryProfiles';
 import { resolvePlatformBaseCurrency } from '../utils/platformCurrency';
 
 const CUBAN_PROVINCES_MUNICIPALITIES: Record<string, string[]> = {
@@ -276,8 +276,9 @@ export default function Dashboard() {
   const [createStoreSlug, setCreateStoreSlug] = useState('');
   const [createStoreDesc, setCreateStoreDesc] = useState('');
   const [createOwnerPhone, setCreateOwnerPhone] = useState('');
-  const [createProvince, setCreateProvince] = useState('La Habana');
-  const [createMunicipality, setCreateMunicipality] = useState('Plaza de la Revolución');
+  const _initCountry = getCachedActiveCountryProfile();
+  const [createProvince, setCreateProvince] = useState(_initCountry.defaultRegion);
+  const [createMunicipality, setCreateMunicipality] = useState(_initCountry.defaultCity);
   const [createLocality, setCreateLocality] = useState('');
   const [createStoreCoords, setCreateStoreCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [isDetectingCreateGps, setIsDetectingCreateGps] = useState(false);
@@ -362,7 +363,11 @@ export default function Dashboard() {
       }
 
       const now = Date.now();
-      const trialDurationDays = 14;
+      const configuredLaunch = platformSettings?.saasPlanPricing?.launchSchedule;
+      const trialDurationDays =
+        configuredLaunch?.enabled && typeof configuredLaunch.trialDays === 'number' && configuredLaunch.trialDays > 0
+          ? configuredLaunch.trialDays
+          : 14;
       const trialEndsAt = isTrialStoreType ? now + (trialDurationDays * 24 * 60 * 60 * 1000) : null;
       const newStoreId = 'store_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
 
@@ -387,13 +392,16 @@ export default function Dashboard() {
         ownerId: user?.uid || 'user_owner',
         ownerName: user?.displayName || 'Propietario',
         ownerPhone: createOwnerPhone.trim(),
-        location: {
-          province: createProvince.trim(),
-          municipality: createMunicipality.trim(),
-          locality: createLocality.trim(),
-          address: `${createLocality ? `${createLocality}, ` : ''}${createMunicipality}, ${createProvince}, Cuba`,
-          ...(resolvedCoords ? { coordinates: resolvedCoords } : {}),
-        },
+        location: (() => {
+          const ac = resolveActiveCountryProfile(platformSettings);
+          return {
+            province: createProvince.trim(),
+            municipality: createMunicipality.trim(),
+            locality: createLocality.trim(),
+            address: `${createLocality ? `${createLocality}, ` : ''}${createMunicipality}, ${createProvince}, ${ac.name}`,
+            ...(resolvedCoords ? { coordinates: resolvedCoords } : {}),
+          };
+        })(),
         commissionRate: 5,
         active: launchImmediatelyOnCreate,
         launchedAt: launchImmediatelyOnCreate ? now : null,
@@ -401,36 +409,43 @@ export default function Dashboard() {
         isTrial: isTrialStoreType,
         trialEndsAt: trialEndsAt,
         createdAt: now,
-        settings: {
-          name: createStoreName.trim(),
-          description: createStoreDesc.trim(),
-          logo: '/icon.svg',
-          banner: '/icon.svg',
-          storeImage: '/icon.svg',
-          phone: createOwnerPhone.trim(),
-          whatsappNumber: createOwnerPhone.replace(/\D/g, ''),
-          address: `${createLocality ? `${createLocality}, ` : ''}${createMunicipality}, ${createProvince}, Cuba`,
-          email: user?.email || '',
-          cupPaymentInstructions: 'Pagar via Transfermóvil',
-          mlcPaymentInstructions: 'Pagar via Transferencia MLC',
-          mainCurrency: 'CUP',
-          enabledCurrencies: ['CUP', 'MLC', 'USD', 'EUR', 'ZELLE'],
-          exchangeRates: { 'CUP': 1, 'MLC': 270, 'USD': 320, 'EUR': 340, 'ZELLE': 320 },
-          activePaymentMethods: ['transfer', 'cash', 'zelle'],
-          affiliateSystemEnabled: false,
-          affiliateMode: 'recommendation',
-          zelleInstructions: 'Transferir vía Zelle en USD al correo oficial de la tienda.',
-          homeDeliveryEnabled: true,
-          homeDeliveryPriceType: 'by_distance',
-          homeDeliveryBasePrice: 200,
-          homeDeliveryPricePerKm: 50,
-          homeDeliveryMaxDistance: 30,
-          homeDeliveryPrice: 200,
-          homeDeliveryPlaces: `${createMunicipality}, ${createProvince}`,
-          homeDeliveryZones: [],
-          thermalPaperWidth: '58mm',
-          thermalFooterMessage: 'Gracias por su compra en PaTí',
-        }
+        settings: (() => {
+          const ac = resolveActiveCountryProfile(platformSettings);
+          const isCu = ac.code === 'CU';
+          const baseCur = isCu ? 'CUP' : ac.defaultCurrency;
+          return {
+            name: createStoreName.trim(),
+            description: createStoreDesc.trim(),
+            logo: '/icon.svg',
+            banner: '/icon.svg',
+            storeImage: '/icon.svg',
+            phone: createOwnerPhone.trim(),
+            whatsappNumber: createOwnerPhone.replace(/\D/g, ''),
+            address: `${createLocality ? `${createLocality}, ` : ''}${createMunicipality}, ${createProvince}, ${ac.name}`,
+            email: user?.email || '',
+            cupPaymentInstructions: isCu ? 'Pagar via Transfermóvil' : `Transferencia bancaria en ${baseCur}`,
+            mlcPaymentInstructions: isCu ? 'Pagar via Transferencia MLC' : '',
+            mainCurrency: baseCur,
+            enabledCurrencies: isCu ? ['CUP', 'MLC', 'USD', 'EUR', 'ZELLE'] : [baseCur, 'USD', 'EUR'],
+            exchangeRates: isCu
+              ? { 'CUP': 1, 'MLC': 270, 'USD': 320, 'EUR': 340, 'ZELLE': 320 }
+              : { [baseCur]: 1, 'USD': 1, 'EUR': 1 },
+            activePaymentMethods: isCu ? ['transfer', 'cash', 'zelle'] : ['transfer', 'cash'],
+            affiliateSystemEnabled: false,
+            affiliateMode: 'recommendation',
+            zelleInstructions: isCu ? 'Transferir vía Zelle en USD al correo oficial de la tienda.' : '',
+            homeDeliveryEnabled: true,
+            homeDeliveryPriceType: 'by_distance',
+            homeDeliveryBasePrice: 200,
+            homeDeliveryPricePerKm: 50,
+            homeDeliveryMaxDistance: 30,
+            homeDeliveryPrice: 200,
+            homeDeliveryPlaces: `${createMunicipality}, ${createProvince}`,
+            homeDeliveryZones: [],
+            thermalPaperWidth: '58mm',
+            thermalFooterMessage: 'Gracias por su compra en PaTí',
+          };
+        })(),
       };
 
       // 1. SAVE LOCALLY IMMEDIATELY (0ms - guarantees store is never stuck!)
@@ -487,13 +502,27 @@ export default function Dashboard() {
           `¡Tienda "${createStoreName.trim()}" creada en Modo Preparación! Crea tus productos, ajusta la configuración y lánzala cuando estés listo.`
         );
       } else if (isTrialStoreType) {
-        toast.success(`¡Tienda de prueba "${createStoreName.trim()}" creada y lanzada con 14 días activos! 🇨🇺🚀`);
+        const isCuToast = isCubaProfile(resolveActiveCountryProfile(platformSettings));
+        toast.success(
+          isCuToast
+            ? `¡Tienda de prueba "${createStoreName.trim()}" creada y lanzada con 14 días activos! 🇨🇺🚀`
+            : `¡Tienda de prueba "${createStoreName.trim()}" creada y lanzada con 14 días activos! 🚀`
+        );
       } else {
-        toast.success('¡Qué clase de negocio, asere! Tu tienda "PaTí" fue creada y ya está en vivo en la Plaza.');
+        const isCuToast = isCubaProfile(resolveActiveCountryProfile(platformSettings));
+        toast.success(
+          isCuToast
+            ? '¡Qué clase de negocio, asere! Tu tienda "PaTí" fue creada y ya está en vivo en la Plaza.'
+            : '¡Felicidades! Tu tienda "PaTí" fue creada y ya está en vivo en la Plaza.'
+        );
       }
     } catch (error) {
       console.error(error);
-      toast.error('No se pudo registrar la tienda, asere.');
+      toast.error(
+        isCubaProfile(resolveActiveCountryProfile(platformSettings))
+          ? 'No se pudo registrar la tienda, asere.'
+          : 'No se pudo registrar la tienda.'
+      );
     } finally {
       setIsSubmittingStore(false);
     }
@@ -887,7 +916,7 @@ export default function Dashboard() {
               <StoreLucideIcon className="h-8 w-8 text-primary" />
             </div>
             <CardTitle className="text-3xl font-black uppercase italic tracking-tighter text-slate-900 dark:text-white">
-              Crea tu Tienda <span className="normal-case">PaTí</span> 🇨🇺
+              Crea tu Tienda <span className="normal-case">PaTí</span>{isCubaProfile(resolveActiveCountryProfile(platformSettings)) ? ' 🇨🇺' : ''}
             </CardTitle>
             <CardDescription className="text-slate-500 dark:text-slate-400 font-medium mt-2 text-sm max-w-md mx-auto">
               Diseña y lanza tu propia plaza digital de productos en minutos. Llena los datos básicos para configurar tu tienda personalizada.
@@ -921,7 +950,11 @@ export default function Dashboard() {
                   </Label>
                   <Input
                     required
-                    placeholder="e.g. Mi Combo Cubano, El Bodegón Criollo"
+                    placeholder={
+                      resolveActiveCountryProfile(platformSettings).code === 'CU'
+                        ? 'e.g. Mi Combo Cubano, El Bodegón Criollo'
+                        : 'Ej: Mi Tienda Local, Supermercado Central'
+                    }
                     className="h-12 bg-slate-50 dark:bg-slate-950 border-2 border-slate-150 rounded-2xl font-black text-slate-900 dark:text-white"
                     value={createStoreName}
                     onChange={(e) => setCreateStoreName(e.target.value)}
@@ -939,7 +972,11 @@ export default function Dashboard() {
                     </span>
                     <Input
                       required
-                      placeholder="mi-combo-cubano"
+                      placeholder={
+                        resolveActiveCountryProfile(platformSettings).code === 'CU'
+                          ? 'mi-combo-cubano'
+                          : 'mi-tienda-local'
+                      }
                       className="h-12 pl-16 bg-slate-50 dark:bg-slate-950 border-2 border-slate-150 rounded-2xl font-black text-slate-900 dark:text-white font-mono lowercase"
                       value={createStoreSlug}
                       onChange={(e) => {
@@ -2172,14 +2209,16 @@ export default function Dashboard() {
               </h2>
               
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium italic">
-                ¡Oye asere, mira las bondades de esta actualización! Diseñada con chispa cubana para que impulses las ventas y gestiones tu negocio como un reloj:
+                {resolveActiveCountryProfile(platformSettings).code === 'CU'
+                  ? '¡Oye asere, mira las bondades de esta actualización! Diseñada con chispa cubana para que impulses las ventas y gestiones tu negocio como un reloj:'
+                  : 'Descubre las novedades de esta actualización, diseñada para impulsar las ventas y facilitar la gestión diaria de tu negocio:'}
               </p>
 
               <div className="bg-slate-50 dark:bg-slate-950/60 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800/80 space-y-3 max-h-[220px] overflow-y-auto">
                 <ul className="space-y-3 font-medium text-xs text-slate-600 dark:text-slate-350 list-inside">
                   {Array.isArray(activeRelease.features) ? activeRelease.features.map((feat: string, idx: number) => (
                     <li key={idx} className="flex gap-2.5 items-start">
-                      <span className="text-primary mt-1 select-none font-bold">🇨🇺</span>
+                      <span className="text-primary mt-0.5 select-none font-bold">✦</span>
                       <span>{feat}</span>
                     </li>
                   )) : (

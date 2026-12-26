@@ -23,7 +23,7 @@ import {
   getDocFromServer,
   Firestore
 } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+import { activeFirebaseConfig as firebaseConfig } from './config/firebaseRuntime';
 import { toast } from 'sonner';
 
 // Initialize or retrieve Firebase App safely

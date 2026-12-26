@@ -11,6 +11,40 @@ export interface User {
   associatedStoreId?: string;
 }
 
+export interface SaasLaunchSchedule {
+  enabled?: boolean;
+  campaignName?: string;
+  /** Fecha inicial del lanzamiento / comienzo de la prueba gratis (YYYY-MM-DD) */
+  startDate?: string;
+  /** Duración de la prueba gratis inicial (por defecto 14 días) */
+  trialDays?: number;
+  /** Duración de la ventana para darse de alta en Plan Fundador después de la prueba (por defecto 30 días / 1 mes) */
+  founderWindowDays?: number;
+  /** Duración del primer periodo a tarifa Fundador (por defecto 1 mes) */
+  founderFirstPeriodMonths?: number;
+  /** Meses adicionales pagando tarifa Estándar conservando Pro + IA (por defecto 3 meses) */
+  founderBonusMonths?: number;
+  updatedAt?: number;
+}
+
+export interface SaasLaunchCampaign {
+  id: string;
+  name: string;
+  startDate: string;
+  trialDays: number;
+  founderWindowDays: number;
+  founderFirstPeriodMonths: number;
+  founderBonusMonths: number;
+  fundadorMonthlyPriceCUP?: number;
+  fundadorAnnualPriceCUP?: number;
+  estandarMonthlyPriceCUP?: number;
+  proMonthlyPriceCUP?: number;
+  diasporaMonthlyPriceUSD?: number;
+  status: 'scheduled' | 'active' | 'archived';
+  createdAt: number;
+  updatedAt?: number;
+}
+
 export interface SaasPlanPricingOverrides {
   fundador?: {
     monthlyPriceCUP?: number;
@@ -31,6 +65,8 @@ export interface SaasPlanPricingOverrides {
     monthlyPriceUSD?: number;
     annualPriceUSD?: number;
   };
+  launchSchedule?: SaasLaunchSchedule;
+  launchCampaigns?: SaasLaunchCampaign[];
 }
 
 export type CountryCode = 'CU' | 'DO' | 'UY' | 'MX' | 'CO' | 'ES' | 'PA' | 'AR' | 'CUSTOM';
@@ -106,6 +142,28 @@ export interface ActiveReceivingAccount {
   shareholderId?: string;
 }
 
+export type SocialNetworkId =
+  | 'facebook'
+  | 'instagram'
+  | 'tiktok'
+  | 'whatsapp_channel'
+  | 'telegram'
+  | 'youtube'
+  | 'podcast'
+  | 'x'
+  | 'linkedin'
+  | 'threads'
+  | 'website'
+  | 'other';
+
+export interface SocialProfileEntry {
+  id: string;
+  network: SocialNetworkId;
+  label?: string;
+  handleOrUrl: string;
+  notes?: string;
+}
+
 export interface ShareholderProfile {
   id: string;
   name: string;
@@ -125,6 +183,7 @@ export interface ShareholderProfile {
   adminCollectionMethod?: string; // External method for paying the admin (e.g., Zelle, Remesa, Transferencia internacional)
   agreementReference?: string;
   notes?: string;
+  socialProfiles?: SocialProfileEntry[];
   createdAt: number;
   updatedAt?: number;
 }
@@ -185,6 +244,8 @@ export interface PlatformSettings {
   // Shareholder receiving bank account (non-sensitive store-facing projection)
   shareholderModeEnabled?: boolean;
   activeReceivingAccount?: ActiveReceivingAccount | null;
+  // Admin / Platform selectable social profiles (used in launch scripts & daily product promoter)
+  socialProfiles?: SocialProfileEntry[];
 }
 
 export type StoreSubscriptionPlan = 'trial' | 'fundador' | 'estandar' | 'pro' | 'diaspora';

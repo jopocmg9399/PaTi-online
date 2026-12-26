@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import { SaasPlanPricingOverrides, Store } from '../../types';
 import {
   SaasFeatureKey,
@@ -32,7 +33,8 @@ export default function PlanFeatureGate({
 }: PlanFeatureGateProps) {
   const navigate = useNavigate();
   const [pricingOverrides, setPricingOverrides] = useState<SaasPlanPricingOverrides | null>(null);
-  const [supportPhone, setSupportPhone] = useState('+53 5466-1605');
+  const _cp = getCachedActiveCountryProfile();
+  const [supportPhone, setSupportPhone] = useState(isCubaProfile(_cp) ? '+53 5466-1605' : _cp.phonePlaceholder);
 
   const access = getPlanFeatureAccess(store, featureKey, isAdminBypass, pricingOverrides);
 

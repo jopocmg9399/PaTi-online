@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import firebaseConfig from './firebase-applet-config.json';
+import { serverFirebaseConfig as firebaseConfig } from './serverFirebaseConfig';
 import { Store, Product, Category, StoreReview } from './src/types';
 import {
   TRIAL_STORE_ID,

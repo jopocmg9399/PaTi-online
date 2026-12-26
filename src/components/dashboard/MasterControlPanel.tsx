@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  Copy,
   CreditCard,
   DollarSign,
   ExternalLink,
@@ -24,14 +25,16 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Store as StoreIcon,
   Trash2,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import firebaseConfig from '../../../firebase-applet-config.json';
+import { activeFirebaseConfig as firebaseConfig } from '../../config/firebaseRuntime';
 import { db, getAuthHeaders } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
+import { PLATFORM_DOCS_META } from '../../data/platformDocsMeta';
 import {
   CountryCode,
   MasterInstance,
@@ -70,6 +73,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import NewCountryWizardModal from './NewCountryWizardModal';
 
 const STATUS_META: Record<
   MasterInstanceStatus,
@@ -109,6 +113,8 @@ export default function MasterControlPanel() {
   const [formStatus, setFormStatus] = useState<MasterInstanceStatus>('preview');
   const [formShareholderName, setFormShareholderName] = useState('');
   const [formNotes, setFormNotes] = useState('');
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardCountry, setWizardCountry] = useState<CountryCode>('DO');
 
   const localProjectId = (firebaseConfig as any)?.projectId || '';
   const localDatabaseId = (firebaseConfig as any)?.firestoreDatabaseId || '(default)';
@@ -487,11 +493,24 @@ export default function MasterControlPanel() {
           <Button
             type="button"
             size="sm"
+            onClick={() => {
+              setWizardCountry('DO');
+              setWizardOpen(true);
+            }}
+            className="h-9 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Asistente Nuevo País
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
             onClick={() => openCreateModal()}
-            className="h-9 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-700 text-white gap-1.5"
+            className="h-9 rounded-xl text-xs font-bold gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            Registrar País
+            Registro Manual
           </Button>
         </div>
       </div>
@@ -658,8 +677,8 @@ export default function MasterControlPanel() {
             </div>
             <div className="flex items-center gap-2">
               <a
-                href="/manual-despliegue-multi-pais.pdf"
-                download="Manual-Despliegue-Multi-Pais-PaTi-v1.1.pdf"
+                href={PLATFORM_DOCS_META.multicountry.pdfPublicPath}
+                download={PLATFORM_DOCS_META.multicountry.pdfDownloadName}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -668,7 +687,7 @@ export default function MasterControlPanel() {
                   Manual PDF
                 </Button>
               </a>
-              <a href="/manual-despliegue-multi-pais.html" target="_blank" rel="noopener noreferrer">
+              <a href={PLATFORM_DOCS_META.multicountry.htmlPublicPath} target="_blank" rel="noopener noreferrer">
                 <Button variant="outline" size="sm" className="h-8 rounded-xl text-[11px] font-bold gap-1">
                   <BookOpen className="w-3.5 h-3.5 text-sky-600" />
                   Ver Manual
@@ -686,7 +705,7 @@ export default function MasterControlPanel() {
                     <div className="min-w-0">
                       <h3 className="text-sm font-black text-foreground truncate">{bp.name}</h3>
                       <p className="text-[11px] text-muted-foreground font-mono">
-                        Firebase: {bp.firebaseProjectId} · Repo: {bp.suggestedRepo} · Render: {bp.suggestedRenderService}
+                        Firebase: {bp.firebaseProjectId} · Rama: main (mismo repo) · Render: {bp.suggestedRenderService}
                       </p>
                     </div>
                   </div>
@@ -699,11 +718,24 @@ export default function MasterControlPanel() {
                   <Button
                     type="button"
                     size="sm"
+                    onClick={() => {
+                      setWizardCountry(bp.countryCode);
+                      setWizardOpen(true);
+                    }}
+                    className="h-8 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Preparar para Render
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
                     onClick={() => handleQuickAddBlueprint(bp)}
-                    className="h-8 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-700 text-white gap-1"
+                    className="h-8 rounded-xl text-xs font-bold gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Añadir al Panel Maestro
+                    Solo anotar
                   </Button>
                   <Button
                     type="button"
@@ -887,6 +919,52 @@ export default function MasterControlPanel() {
                       <Eye className="w-3.5 h-3.5" />
                       Simular
                     </Button>
+                    {!safeUrlCheck.url && (
+                      <>
+                        <a
+                          href="https://dashboard.render.com/web/new"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="h-8 rounded-xl text-xs font-black gap-1 bg-sky-600 hover:bg-sky-700 text-white"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Abrir Render
+                          </Button>
+                        </a>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            navigator.clipboard
+                              .writeText('https://dashboard.render.com/web/new')
+                              .then(() => toast.success('Enlace de Render copiado. Pégalo en Chrome.'))
+                              .catch(() => toast.error('Copia manualmente: https://dashboard.render.com/web/new'));
+                          }}
+                          className="h-8 rounded-xl text-xs font-bold gap-1"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          Copiar enlace Render
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setWizardCountry(inst.countryCode);
+                            setWizardOpen(true);
+                          }}
+                          className="h-8 rounded-xl text-xs font-bold gap-1"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                          Abrir Asistente
+                        </Button>
+                      </>
+                    )}
                     {safeUrlCheck.url && (
                       <a
                         href={`${safeUrlCheck.url}/Dashboard`}
@@ -1050,6 +1128,18 @@ export default function MasterControlPanel() {
           </Card>
         </div>
       )}
+
+      <NewCountryWizardModal
+        open={wizardOpen}
+        initialCountryCode={wizardCountry}
+        onClose={() => setWizardOpen(false)}
+        onRegistered={(created) => {
+          setInstances((prev) => {
+            const filtered = prev.filter((item) => item.id !== created.id);
+            return [created, ...filtered].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          });
+        }}
+      />
     </div>
   );
 }

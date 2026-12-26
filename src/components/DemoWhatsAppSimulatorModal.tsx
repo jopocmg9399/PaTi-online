@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import {
   Dialog,
   DialogContent,
@@ -40,19 +41,25 @@ function nowTime(): string {
 }
 
 function buildInitialAutoReply(payload: DemoWhatsAppPayload): string {
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
+  const _cur = _cu ? 'CUP' : _cp.defaultCurrency;
+  const _phone = payload.displayPhone || (_cu ? '+53 5234 5678' : _cp.phonePlaceholder);
   const isOrder = payload.kind === 'order' || Boolean(payload.orderNumber);
   if (isOrder) {
     const orderCode = payload.orderNumber || 'PATI-DEMO';
     const totalLine =
       payload.totalCUP && payload.totalCUP > 0
-        ? ` por $${payload.totalCUP.toLocaleString()} CUP`
-        : payload.totalMLC && payload.totalMLC > 0
+        ? ` por $${payload.totalCUP.toLocaleString()} ${_cur}`
+        : _cu && payload.totalMLC && payload.totalMLC > 0
         ? ` por $${payload.totalMLC.toLocaleString()} MLC`
         : '';
     const deliveryNote =
       payload.deliveryMethod === 'pickup'
         ? 'Prepararemos tu paquete para recogida en mostrador en unos 20 minutos.'
-        : 'Confirmado para envío local (tiempo estimado: 25 - 40 min en Vedado / Plaza).';
+        : _cu
+        ? 'Confirmado para envío local (tiempo estimado: 25 - 40 min en Vedado / Plaza).'
+        : `Confirmado para envío local en ${_cp.defaultCity} (tiempo estimado: 25 - 40 min).`;
 
     return (
       `¡Hola! Hemos recibido tu pedido de prueba #${orderCode}${totalLine} en ${payload.storeName}.\n\n` +
@@ -64,36 +71,38 @@ function buildInitialAutoReply(payload: DemoWhatsAppPayload): string {
   }
 
   return (
-    `¡Hola! Gracias por escribir a ${payload.storeName} (${payload.displayPhone || '+53 5234 5678'}).\n\n` +
+    `¡Hola! Gracias por escribir a ${payload.storeName} (${_phone}).\n\n` +
     `✅ Respuesta simulada automática (Demo):\n` +
-    `• Hoy tenemos entregas activas en La Habana y recogida en tienda.\n` +
+    `• Hoy tenemos entregas activas en ${_cu ? 'La Habana' : _cp.defaultCity} y recogida en tienda.\n` +
     `• Todos los productos muestran sus escalas de ahorro en dinero según unidades o cajas.\n` +
     `• Escríbeme aquí debajo o elige una consulta rápida para probar el flujo.`
   );
 }
 
 function resolveInteractiveDemoReply(question: string, storeName: string): string {
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
+  const _cur = _cu ? 'CUP' : _cp.defaultCurrency;
+  const _phone = _cu ? '+53 5234 5678' : _cp.phonePlaceholder;
   const q = question.toLowerCase();
   if (q.includes('entrega') || q.includes('domicilio') || q.includes('envio') || q.includes('envío')) {
-    return (
-      `[Demo ${storeName}] Realizamos entregas en Vedado ($200 CUP), Nuevo Vedado ($250 CUP), Centro Habana ($300 CUP) y Playa ($380 CUP). ` +
-      `Envío gratis desde $7,500 CUP. En una tienda real, el mensajero recibe tu ubicación exacta.`
-    );
+    return _cu
+      ? `[Demo ${storeName}] Realizamos entregas en Vedado ($200 CUP), Nuevo Vedado ($250 CUP), Centro Habana ($300 CUP) y Playa ($380 CUP). Envío gratis desde $7,500 CUP. En una tienda real, el mensajero recibe tu ubicación exacta.`
+      : `[Demo ${storeName}] Realizamos entregas a domicilio en ${_cp.defaultCity} y alrededores con tarifas por zona o distancia. En una tienda real, el mensajero recibe tu ubicación exacta.`;
   }
   if (q.includes('mayor') || q.includes('escala') || q.includes('descuento') || q.includes('caja')) {
     return (
-      `[Demo ${storeName}] Al elegir Cajas o subir unidades en el catálogo o ficha, ves cuánto dinero ahorras por unidad y en total (ej. -25 CUP p/u en 10+ u. = $250 CUP de ahorro). ` +
+      `[Demo ${storeName}] Al elegir Cajas o subir unidades en el catálogo o ficha, ves cuánto dinero ahorras por unidad y en total (ej. -25 ${_cur} p/u en 10+ u. = $250 ${_cur} de ahorro). ` +
       `El mismo precio por escala se mantiene exacto hasta el Checkout.`
     );
   }
   if (q.includes('pago') || q.includes('transfer') || q.includes('zelle') || q.includes('efectivo')) {
-    return (
-      `[Demo ${storeName}] Aceptamos Efectivo contra entrega, Transfermóvil / EnZona y Zelle. ` +
-      `En una tienda real recibirías aquí el número de tarjeta o cuenta Zelle verificada del comercio.`
-    );
+    return _cu
+      ? `[Demo ${storeName}] Aceptamos Efectivo contra entrega, Transfermóvil / EnZona y Zelle. En una tienda real recibirías aquí el número de tarjeta o cuenta Zelle verificada del comercio.`
+      : `[Demo ${storeName}] Aceptamos efectivo contra entrega, transferencia bancaria local y pago digital. En una tienda real recibirías aquí los datos de pago verificados del comercio.`;
   }
   return (
-    `[Demo ${storeName}] Mensaje recibido en el simulador (+53 5234 5678). ` +
+    `[Demo ${storeName}] Mensaje recibido en el simulador (${_phone}). ` +
     `En una Tienda REAL, este chat ocurriría directamente en WhatsApp con el dueño o gestor del negocio.`
   );
 }
@@ -209,7 +218,7 @@ export default function DemoWhatsAppSimulatorModal() {
                 </Badge>
               </div>
               <DialogDescription className="text-[11px] text-emerald-100 font-semibold mt-0.5 truncate">
-                {payload.displayPhone || '+53 5234 5678'} · Respuesta demostrativa en vivo
+                {payload.displayPhone || (isCubaProfile(getCachedActiveCountryProfile()) ? '+53 5234 5678' : getCachedActiveCountryProfile().phonePlaceholder)} · Respuesta demostrativa en vivo
               </DialogDescription>
             </div>
           </div>
@@ -232,7 +241,7 @@ export default function DemoWhatsAppSimulatorModal() {
                 {m.sender === 'store' && (
                   <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-400 flex items-center gap-1 mb-1">
                     <StoreIcon className="h-3 w-3" />
-                    {payload.storeName} ({payload.displayPhone || '+53 5234 5678'})
+                    {payload.storeName} ({payload.displayPhone || (isCubaProfile(getCachedActiveCountryProfile()) ? '+53 5234 5678' : getCachedActiveCountryProfile().phonePlaceholder)})
                   </span>
                 )}
                 <p>{m.text}</p>
@@ -259,7 +268,7 @@ export default function DemoWhatsAppSimulatorModal() {
         <div className="px-3.5 py-2 bg-muted/60 border-t border-border flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           <button
             type="button"
-            onClick={() => handleSendFollowUp('¿Hacen entrega hoy en Vedado?')}
+            onClick={() => handleSendFollowUp(isCubaProfile(getCachedActiveCountryProfile()) ? '¿Hacen entrega hoy en Vedado?' : `¿Hacen entrega hoy en ${getCachedActiveCountryProfile().defaultCity}?`)}
             className="text-[11px] font-bold whitespace-nowrap px-2.5 py-1 rounded-xl bg-background border border-border hover:border-emerald-500 transition-colors cursor-pointer"
           >
             🚚 ¿Entregan hoy?
@@ -310,7 +319,7 @@ export default function DemoWhatsAppSimulatorModal() {
           <Info className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <strong>Demo vs. Tienda REAL:</strong> En este Demo el número{' '}
-            <span className="font-mono font-bold">{payload.displayPhone || '+53 5234 5678'}</span> es
+            <span className="font-mono font-bold">{payload.displayPhone || (isCubaProfile(getCachedActiveCountryProfile()) ? '+53 5234 5678' : getCachedActiveCountryProfile().phonePlaceholder)}</span> es
             ficticio y responde aquí mismo sin cobrar ni enviar mensajes reales.{' '}
             <strong>En tu Tienda REAL:</strong> el botón abre WhatsApp directo al teléfono del dueño,
             descuenta inventario, guarda el pedido en tu Panel y activa el rastreo en tiempo real.

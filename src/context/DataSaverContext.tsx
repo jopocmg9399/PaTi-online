@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { getProxyImageUrl } from '../lib/utils';
+import { getCachedActiveCountryProfile } from '../config/countryProfiles';
 import { scoreProductFuzzy } from '../lib/fuzzySearch';
 import { sanitizeProductImageUrl } from '../utils/productImageSanitizer';
 import { db } from '../firebase';
@@ -453,7 +454,7 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               description: p.description || '',
               price: Number(p.price) || 0,
               cost: Number(p.cost) || 0,
-              currency: p.currency || (st.settings?.mainCurrency as any) || 'CUP',
+              currency: p.currency || (st.settings?.mainCurrency as any) || getCachedActiveCountryProfile().defaultCurrency,
               category: p.category || 'General',
               stock: Number(p.stock) || 0,
               image: p.image || p.imageUrl || '',
@@ -461,7 +462,7 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               storeName: st.name,
               storeSlug: st.slug || st.id,
               storePhone: (st as any).contactPhone || (st as any).phone || '',
-              province: st.location?.province || 'La Habana',
+              province: st.location?.province || getCachedActiveCountryProfile().defaultRegion,
               municipality: st.location?.municipality || '',
               stockType: p.stockType || 'own',
               packagingOptions: p.packagingOptions || [],
@@ -490,7 +491,7 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               description: p.description || '',
               price: Number(p.price) || 0,
               cost: Number(p.cost) || 0,
-              currency: p.currency || (st?.settings?.mainCurrency as any) || 'CUP',
+              currency: p.currency || (st?.settings?.mainCurrency as any) || getCachedActiveCountryProfile().defaultCurrency,
               category: p.category || 'General',
               stock: Number(p.stock) || 0,
               image: p.image || p.imageUrl || '',
@@ -498,7 +499,7 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               storeName: st.name || 'Tienda',
               storeSlug: st.slug || p.storeId,
               storePhone: st.settings?.whatsappNumber || st.settings?.phone || st.ownerPhone || '',
-              province: st.location?.province || 'La Habana',
+              province: st.location?.province || getCachedActiveCountryProfile().defaultRegion,
               municipality: st.location?.municipality || '',
               stockType: p.stockType || 'own',
               packagingOptions: p.packagingOptions || [],
@@ -788,7 +789,7 @@ export const DataSaverProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                     Caché y Navegación Offline
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Estrategia de resiliencia ante cortes o datos móviles lentos en Cuba
+                    Estrategia de resiliencia ante cortes o datos móviles lentos en {getCachedActiveCountryProfile().name}
                   </p>
                 </div>
               </div>

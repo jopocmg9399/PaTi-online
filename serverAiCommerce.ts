@@ -5,8 +5,10 @@ import {
   getServerProducts,
   getServerCategories,
   getServerReviews,
+  getServerPlatformSettings,
   syncServerDatabaseFromFirestore
 } from './serverDb';
+import { resolveActiveCountryProfile, isCubaProfile } from './src/config/countryProfiles';
 import { renderDynamicSitemapXml } from './serverSeo';
 import {
   buildAgentProductOffer,
@@ -127,8 +129,9 @@ function sendStoreResponse(
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.setHeader('X-Agent-Commerce', 'PaTi-UCP-WebMCP/1.0');
 
+  const activeCountry = resolveActiveCountryProfile(getServerPlatformSettings());
   if (format === 'markdown') {
-    const md = renderStoreCatalogMarkdown(store, products, baseUrl, filters);
+    const md = renderStoreCatalogMarkdown(store, products, baseUrl, filters, undefined, activeCountry);
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
     return res.send(md);
   }
@@ -136,7 +139,8 @@ function sendStoreResponse(
   if (format === 'jsonld') {
     const jsonld = buildStoreSchemaOrgGraph(store, products, baseUrl, {
       ratingAverage,
-      ratingCount: reviews.length
+      ratingCount: reviews.length,
+      countryProfile: activeCountry
     });
     res.setHeader('Content-Type', 'application/ld+json; charset=utf-8');
     return res.json(jsonld);
@@ -208,7 +212,8 @@ export function registerAiCommerceRoutes(app: Express) {
       await syncServerDatabaseFromFirestore(true);
       const baseUrl = resolveRequestBaseUrl(req);
       const { stores, productsByStore } = getAllActiveStoresWithProducts();
-      const content = renderLlmsTxt(stores, productsByStore, baseUrl);
+      const activeCountry = resolveActiveCountryProfile(getServerPlatformSettings());
+      const content = renderLlmsTxt(stores, productsByStore, baseUrl, activeCountry);
       res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       return res.send(content);
@@ -223,7 +228,8 @@ export function registerAiCommerceRoutes(app: Express) {
       await syncServerDatabaseFromFirestore(true);
       const baseUrl = resolveRequestBaseUrl(req);
       const { stores } = getAllActiveStoresWithProducts();
-      const manifest = renderUcpManifest(stores, baseUrl);
+      const activeCountry = resolveActiveCountryProfile(getServerPlatformSettings());
+      const manifest = renderUcpManifest(stores, baseUrl, activeCountry);
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       return res.json(manifest);
@@ -285,13 +291,20 @@ export function registerAiCommerceRoutes(app: Express) {
       res.setHeader('Vary', 'Accept');
       res.setHeader('X-Agent-Commerce', 'PaTi-UCP-WebMCP/1.0');
 
+      const activeCountry = resolveActiveCountryProfile(getServerPlatformSettings());
       if (format === 'markdown') {
-        const md = renderPlazaCatalogMarkdown(matchedStores, filteredProductsByStore, baseUrl, {
-          q,
-          province,
-          municipality,
-          category
-        });
+        const md = renderPlazaCatalogMarkdown(
+          matchedStores,
+          filteredProductsByStore,
+          baseUrl,
+          {
+            q,
+            province,
+            municipality,
+            category
+          },
+          activeCountry
+        );
         res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
         return res.send(md);
       }
@@ -306,7 +319,8 @@ export function registerAiCommerceRoutes(app: Express) {
             '@type': 'ListItem',
             position: idx + 1,
             item: buildStoreSchemaOrgGraph(st, filteredProductsByStore[st.id] || [], baseUrl, {
-              limitItems: 25
+              limitItems: 25,
+              countryProfile: activeCountry
             })['@graph'][0]
           }))
         };
@@ -405,7 +419,11 @@ export function registerAiCommerceRoutes(app: Express) {
       }
 
       const rawStoreProducts = getServerProducts(store.id).map(sanitizePublicAgentProduct);
-      const exchangeRates: Record<string, number> = store.settings?.exchangeRates || { CUP: 1, MLC: 320, USD: 330 };
+      const activeCountry = resolveActiveCountryProfile(getServerPlatformSettings());
+      const baseCurrency = activeCountry.defaultCurrency;
+      const exchangeRates: Record<string, number> =
+        store.settings?.exchangeRates ||
+        (isCubaProfile(activeCountry) ? { CUP: 1, MLC: 320, USD: 330 } : { [baseCurrency]: 1, USD: 1 });
 
       // Pre-calcular unidades acumuladas por producto para aplicar el motor unificado de mayoreo
       const unitsByProduct = new Map<string, number>();
@@ -482,9 +500,9 @@ export function registerAiCommerceRoutes(app: Express) {
           );
         }
 
-        const currency = p.currency || store.settings?.mainCurrency || 'CUP';
+        const currency = p.currency || store.settings?.mainCurrency || baseCurrency;
         totalsByCurrency[currency] = roundToExactCurrency((totalsByCurrency[currency] || 0) + calc.totalPrice);
-        const rate = currency === 'CUP' ? 1 : Number(exchangeRates[currency]) || 1;
+        const rate = currency === baseCurrency ? 1 : Number(exchangeRates[currency]) || 1;
         estimatedTotalCUP = roundToExactCurrency(estimatedTotalCUP + calc.totalPrice * rate);
         totalSavingsCUP = roundToExactCurrency(totalSavingsCUP + calc.totalSavings * rate);
 
@@ -608,9 +626,10 @@ export function registerAiCommerceRoutes(app: Express) {
       res.setHeader('Vary', 'Accept');
       res.setHeader('X-Agent-Commerce', 'PaTi-UCP-WebMCP/1.0');
 
+      const activeCountry = resolveActiveCountryProfile(getServerPlatformSettings());
       if (format === 'markdown') {
         res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-        return res.send(renderPlazaCatalogMarkdown(matchedStores, filteredMap, baseUrl, { q, province, municipality }));
+        return res.send(renderPlazaCatalogMarkdown(matchedStores, filteredMap, baseUrl, { q, province, municipality }, activeCountry));
       }
       if (format === 'jsonld') {
         res.setHeader('Content-Type', 'application/ld+json; charset=utf-8');
@@ -648,13 +667,14 @@ export function registerAiCommerceRoutes(app: Express) {
       res.setHeader('Vary', 'Accept');
       res.setHeader('X-Agent-Commerce', 'PaTi-UCP-WebMCP/1.0');
 
+      const prodCountry = resolveActiveCountryProfile(getServerPlatformSettings());
       if (format === 'markdown') {
         res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-        return res.send(renderStoreCatalogMarkdown(store, [product], baseUrl));
+        return res.send(renderStoreCatalogMarkdown(store, [product], baseUrl, undefined, undefined, prodCountry));
       }
       if (format === 'jsonld') {
         res.setHeader('Content-Type', 'application/ld+json; charset=utf-8');
-        return res.json(buildStoreSchemaOrgGraph(store, [product], baseUrl));
+        return res.json(buildStoreSchemaOrgGraph(store, [product], baseUrl, { countryProfile: prodCountry }));
       }
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       return res.json({

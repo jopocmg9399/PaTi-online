@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useDataSaver } from '../context/DataSaverContext';
 import ResponsiveLayoutWrapper from '../components/layout/ResponsiveLayoutWrapper';
 import SEO from '../components/SEO';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import OptimizedImage from '../components/OptimizedImage';
 import UserProfileDialog from '../components/UserProfileDialog';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -938,7 +939,7 @@ export default function ProductDetail() {
               </Button>
 
               <p className="text-[11px] text-muted-foreground text-center font-medium">
-                Precio oficial en <strong>{product.currency}</strong>. Si deseas pagar en otra moneda o vía Zelle/Transfermóvil, podrás elegir tu moneda de pago al finalizar en el Carrito.
+                Precio oficial en <strong>{product.currency}</strong>. Si deseas pagar en otra moneda{isCubaProfile(getCachedActiveCountryProfile()) ? ' o vía Zelle/Transfermóvil' : ' o transferencia local'}, podrás elegir tu moneda de pago al finalizar en el Carrito.
               </p>
             </Card>
 

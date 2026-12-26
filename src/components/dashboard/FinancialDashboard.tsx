@@ -218,6 +218,18 @@ export default function FinancialDashboard({
     return `${symbol}${val.toLocaleString('es-ES', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${getDisplayCurrency(curr)}`;
   };
 
+  const formatTripleCurrency = (valInSelected: number): string => {
+    const amountInBase =
+      selectedCurrency === 'USD'
+        ? valInSelected * (exchangeRates.USD || 1)
+        : selectedCurrency === 'EUR'
+        ? valInSelected * (exchangeRates.EUR || 1)
+        : valInSelected;
+    const usdVal = amountInBase / (exchangeRates.USD || 1);
+    const eurVal = amountInBase / (exchangeRates.EUR || 1);
+    return `${formatCurrency(amountInBase, 'CUP')} · ${formatCurrency(usdVal, 'USD')} · ${formatCurrency(eurVal, 'EUR')}`;
+  };
+
   // Helper to extract order timestamp as Date
   const getOrderDate = (ord: Order): Date => {
     if (typeof ord.createdAt === 'number') return new Date(ord.createdAt);
@@ -408,7 +420,7 @@ export default function FinancialDashboard({
         storeSlug: st.slug || '',
         ownerName: st.ownerName || 'Administrador',
         ownerPhone: st.ownerPhone || '',
-        province: st.location?.province || 'Cuba',
+        province: st.location?.province || activeCountry.name,
         municipality: st.location?.municipality || 'Local',
         commissionRate: st.commissionRate ?? 5,
         totalSales: 0,
@@ -994,6 +1006,9 @@ export default function FinancialDashboard({
               <CardTitle className="text-2xl font-black text-slate-900 dark:text-white font-mono tracking-tight pt-1">
                 {formatCurrency(financialMetrics.grossSales)}
               </CardTitle>
+              <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums pt-0.5">
+                {formatTripleCurrency(financialMetrics.grossSales)}
+              </p>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
@@ -1017,6 +1032,9 @@ export default function FinancialDashboard({
               <CardTitle className="text-2xl font-black text-slate-900 dark:text-white font-mono tracking-tight pt-1">
                 {formatCurrency(financialMetrics.cogs)}
               </CardTitle>
+              <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums pt-0.5">
+                {formatTripleCurrency(financialMetrics.cogs)}
+              </p>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
@@ -1042,6 +1060,9 @@ export default function FinancialDashboard({
               <CardTitle className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono tracking-tight pt-1">
                 {formatCurrency(financialMetrics.platformCommissions)}
               </CardTitle>
+              <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums pt-0.5">
+                {formatTripleCurrency(financialMetrics.platformCommissions)}
+              </p>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
@@ -1065,6 +1086,9 @@ export default function FinancialDashboard({
               <CardTitle className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono tracking-tight pt-1">
                 {formatCurrency(financialMetrics.netProfit)}
               </CardTitle>
+              <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums pt-0.5">
+                {formatTripleCurrency(financialMetrics.netProfit)}
+              </p>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-350 border-t border-emerald-100 dark:border-emerald-900/40 pt-2.5">
@@ -1103,6 +1127,9 @@ export default function FinancialDashboard({
                   <p className="text-lg font-black text-slate-900 dark:text-white font-mono">
                     {formatCurrency(financialMetrics.liquidityCash)}
                   </p>
+                  <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                    {formatTripleCurrency(financialMetrics.liquidityCash)}
+                  </p>
                 </div>
               </div>
               <Badge variant="outline" className="text-[10px] font-bold text-emerald-600 border-emerald-200">
@@ -1128,6 +1155,9 @@ export default function FinancialDashboard({
                   <p className="text-lg font-black text-slate-900 dark:text-white font-mono">
                     {formatCurrency(financialMetrics.liquidityDigital)}
                   </p>
+                  <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                    {formatTripleCurrency(financialMetrics.liquidityDigital)}
+                  </p>
                 </div>
               </div>
               <Badge variant="outline" className="text-[10px] font-bold text-blue-600 border-blue-200">
@@ -1152,6 +1182,9 @@ export default function FinancialDashboard({
                   <h3 className="text-xs font-bold uppercase text-slate-500">Divisas Fuertes & Remesas</h3>
                   <p className="text-lg font-black text-slate-900 dark:text-white font-mono">
                     {formatCurrency(financialMetrics.liquidityForeign)}
+                  </p>
+                  <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                    {formatTripleCurrency(financialMetrics.liquidityForeign)}
                   </p>
                 </div>
               </div>

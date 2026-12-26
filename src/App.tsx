@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -14,16 +14,18 @@ import DemoWhatsAppSimulatorModal from "./components/DemoWhatsAppSimulatorModal"
 import NavigationProgressBar from "./components/NavigationProgressBar";
 import CountryPreviewBanner from "./components/CountryPreviewBanner";
 
-const PlatformHome = lazy(() => import("./pages/PlatformHome"));
-const Catalog = lazy(() => import("./pages/Catalog"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
+import { lazyWithRetry } from "./utils/lazyWithRetry";
+import PatiPlusLanding from "./pages/PatiPlusLanding";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import TrackOrder from "./pages/TrackOrder";
-const StorePolicyPage = lazy(() => import("./pages/StorePolicyPage"));
-const PatiPlusLanding = lazy(() => import("./pages/PatiPlusLanding"));
-const AboutUs = lazy(() => import("./pages/AboutUs"));
+
+const PlatformHome = lazyWithRetry(() => import("./pages/PlatformHome"));
+const Catalog = lazyWithRetry(() => import("./pages/Catalog"));
+const ProductDetail = lazyWithRetry(() => import("./pages/ProductDetail"));
+const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
+const StorePolicyPage = lazyWithRetry(() => import("./pages/StorePolicyPage"));
+const AboutUs = lazyWithRetry(() => import("./pages/AboutUs"));
 
 function PageLoadingFallback() {
   return (

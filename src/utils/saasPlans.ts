@@ -1,4 +1,4 @@
-import { PlatformSettings, SaasPlanPricingOverrides, Store } from '../types';
+import { PlatformSettings, SaasLaunchCampaign, SaasLaunchSchedule, SaasPlanPricingOverrides, Store } from '../types';
 import { resolveActiveCountryProfile } from '../config/countryProfiles';
 import {
   localizeBaseCurrencyText,
@@ -46,12 +46,372 @@ export interface SaasPlanDefinition {
 
 export const DEFAULT_FUNDADOR_OFFER_ENDS_AT = new Date('2027-01-31T23:59:59-05:00').getTime();
 export const DEFAULT_FUNDADOR_BONUS_MONTHS = 3;
+export const DEFAULT_LAUNCH_TRIAL_DAYS = 14;
+export const DEFAULT_LAUNCH_FOUNDER_WINDOW_DAYS = 30;
+export const DEFAULT_LAUNCH_FOUNDER_FIRST_PERIOD_MONTHS = 1;
+
+export type LaunchPhase = 'scheduled' | 'trial_window' | 'founder_offer' | 'founder_bonus' | 'permanent';
+
+export interface LaunchTimelineStage {
+  id: 'trial' | 'founder_offer' | 'founder_bonus' | 'permanent';
+  label: string;
+  shortLabel: string;
+  startAt: number;
+  endAt: number | null;
+  startDateStr: string;
+  endDateStr: string | null;
+  durationLabel: string;
+  status: 'upcoming' | 'active' | 'completed';
+  summary: string;
+}
+
+export interface ComputedLaunchSchedule {
+  enabled: boolean;
+  campaignName: string;
+  startDate: string;
+  trialDays: number;
+  founderWindowDays: number;
+  founderFirstPeriodMonths: number;
+  founderBonusMonths: number;
+  launchStartAt: number;
+  trialStartsAt: number;
+  trialEndsAt: number;
+  founderOfferStartsAt: number;
+  founderOfferEndsAt: number;
+  founderFirstPeriodEndsAt: number;
+  founderBonusStartsAt: number;
+  founderBonusEndsAt: number;
+  permanentStartsAt: number;
+  phase: LaunchPhase;
+  isUpcoming: boolean;
+  isTrialWindowActive: boolean;
+  isFounderOfferActive: boolean;
+  isFounderBonusActive: boolean;
+  isPermanentPhase: boolean;
+  daysUntilStart: number;
+  daysUntilTrialEnds: number;
+  daysUntilOfferEnds: number;
+  daysUntilBonusEnds: number;
+  stages: LaunchTimelineStage[];
+}
 
 export function addCalendarMonths(baseTimestamp: number, months: number): number {
   const safeMonths = Math.max(0, Math.round(months));
   const d = new Date(baseTimestamp);
   d.setMonth(d.getMonth() + safeMonths);
   return d.getTime();
+}
+
+export function addCalendarDays(baseTimestamp: number, days: number): number {
+  const safeDays = Math.round(days);
+  const d = new Date(baseTimestamp);
+  d.setDate(d.getDate() + safeDays);
+  return d.getTime();
+}
+
+export function formatDateInputValue(ts: number): string {
+  const d = new Date(ts);
+  if (!Number.isFinite(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function parseLocalDateStart(dateStr?: string | null): number | null {
+  if (!dateStr || typeof dateStr !== 'string') return null;
+  const trimmed = dateStr.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) return null;
+  const d = new Date(year, month - 1, day, 0, 0, 0, 0);
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+  return d.getTime();
+}
+
+function endOfLocalDay(ts: number): number {
+  const d = new Date(ts);
+  d.setHours(23, 59, 59, 999);
+  return d.getTime();
+}
+
+function startOfLocalDay(ts: number): number {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+export function formatLaunchDateEs(ts: number, long = false): string {
+  try {
+    return new Date(ts).toLocaleDateString(
+      'es-ES',
+      long
+        ? { day: 'numeric', month: 'long', year: 'numeric' }
+        : { day: '2-digit', month: '2-digit', year: 'numeric' }
+    );
+  } catch {
+    return formatDateInputValue(ts);
+  }
+}
+
+function sanitizeIntRange(raw: unknown, min: number, max: number, fallback: number): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+export function normalizeLaunchSchedule(
+  raw?: SaasLaunchSchedule | null,
+  fallbackBonusMonths: number = DEFAULT_FUNDADOR_BONUS_MONTHS,
+  fallbackOfferEndsAt: number = DEFAULT_FUNDADOR_OFFER_ENDS_AT
+): Required<SaasLaunchSchedule> {
+  const parsedStart = parseLocalDateStart(raw?.startDate);
+  const trialDays = sanitizeIntRange(raw?.trialDays, 1, 180, DEFAULT_LAUNCH_TRIAL_DAYS);
+  const founderWindowDays = sanitizeIntRange(raw?.founderWindowDays, 1, 365, DEFAULT_LAUNCH_FOUNDER_WINDOW_DAYS);
+  const founderFirstPeriodMonths = sanitizeIntRange(
+    raw?.founderFirstPeriodMonths,
+    1,
+    12,
+    DEFAULT_LAUNCH_FOUNDER_FIRST_PERIOD_MONTHS
+  );
+  const founderBonusMonths = sanitizeIntRange(raw?.founderBonusMonths, 0, 24, fallbackBonusMonths);
+
+  // If no startDate is stored yet, derive a consistent start date backward from fallbackOfferEndsAt
+  const derivedStartTs =
+    parsedStart !== null
+      ? parsedStart
+      : startOfLocalDay(addCalendarDays(fallbackOfferEndsAt, -(trialDays + founderWindowDays - 1)));
+
+  const campaignName =
+    typeof raw?.campaignName === 'string' && raw.campaignName.trim()
+      ? raw.campaignName.trim().slice(0, 80)
+      : 'Lanzamiento Oficial';
+
+  return {
+    enabled: Boolean(raw?.enabled),
+    campaignName,
+    startDate: formatDateInputValue(derivedStartTs),
+    trialDays,
+    founderWindowDays,
+    founderFirstPeriodMonths,
+    founderBonusMonths,
+    updatedAt: typeof raw?.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now(),
+  };
+}
+
+export function normalizeLaunchCampaigns(raw?: SaasLaunchCampaign[] | null): SaasLaunchCampaign[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((c) => c && typeof c === 'object' && typeof c.id === 'string' && parseLocalDateStart(c.startDate) !== null)
+    .slice(0, 20)
+    .map((c) => ({
+      id: String(c.id).slice(0, 64),
+      name: String(c.name || 'Campaña de Lanzamiento').trim().slice(0, 80) || 'Campaña de Lanzamiento',
+      startDate: String(c.startDate).trim(),
+      trialDays: sanitizeIntRange(c.trialDays, 1, 180, DEFAULT_LAUNCH_TRIAL_DAYS),
+      founderWindowDays: sanitizeIntRange(c.founderWindowDays, 1, 365, DEFAULT_LAUNCH_FOUNDER_WINDOW_DAYS),
+      founderFirstPeriodMonths: sanitizeIntRange(
+        c.founderFirstPeriodMonths,
+        1,
+        12,
+        DEFAULT_LAUNCH_FOUNDER_FIRST_PERIOD_MONTHS
+      ),
+      founderBonusMonths: sanitizeIntRange(c.founderBonusMonths, 0, 24, DEFAULT_FUNDADOR_BONUS_MONTHS),
+      ...(typeof c.fundadorMonthlyPriceCUP === 'number' ? { fundadorMonthlyPriceCUP: Math.max(0, Math.round(c.fundadorMonthlyPriceCUP)) } : {}),
+      ...(typeof c.fundadorAnnualPriceCUP === 'number' ? { fundadorAnnualPriceCUP: Math.max(0, Math.round(c.fundadorAnnualPriceCUP)) } : {}),
+      ...(typeof c.estandarMonthlyPriceCUP === 'number' ? { estandarMonthlyPriceCUP: Math.max(0, Math.round(c.estandarMonthlyPriceCUP)) } : {}),
+      ...(typeof c.proMonthlyPriceCUP === 'number' ? { proMonthlyPriceCUP: Math.max(0, Math.round(c.proMonthlyPriceCUP)) } : {}),
+      ...(typeof c.diasporaMonthlyPriceUSD === 'number' ? { diasporaMonthlyPriceUSD: Math.max(0, Math.round(c.diasporaMonthlyPriceUSD)) } : {}),
+      status: c.status === 'active' || c.status === 'archived' ? c.status : 'scheduled',
+      createdAt: typeof c.createdAt === 'number' && Number.isFinite(c.createdAt) ? c.createdAt : Date.now(),
+      updatedAt: typeof c.updatedAt === 'number' && Number.isFinite(c.updatedAt) ? c.updatedAt : Date.now(),
+    }));
+}
+
+export function computeLaunchSchedule(
+  overrides?: SaasPlanPricingOverrides | null,
+  nowMs: number = Date.now()
+): ComputedLaunchSchedule {
+  const rawBonus =
+    overrides?.launchSchedule?.founderBonusMonths ??
+    overrides?.fundador?.bonusMonths ??
+    DEFAULT_FUNDADOR_BONUS_MONTHS;
+  const rawOfferEnd = overrides?.fundador?.offerEndsAt || DEFAULT_FUNDADOR_OFFER_ENDS_AT;
+  const sched = normalizeLaunchSchedule(overrides?.launchSchedule, rawBonus, rawOfferEnd);
+
+  const launchStartAt = parseLocalDateStart(sched.startDate) ?? startOfLocalDay(nowMs);
+  const trialStartsAt = launchStartAt;
+  const trialEndsAt = endOfLocalDay(addCalendarDays(trialStartsAt, sched.trialDays - 1));
+  const founderOfferStartsAt = startOfLocalDay(addCalendarDays(trialEndsAt, 1));
+  const founderOfferEndsAt = endOfLocalDay(addCalendarDays(founderOfferStartsAt, sched.founderWindowDays - 1));
+  const founderFirstPeriodEndsAt = endOfLocalDay(addCalendarMonths(founderOfferEndsAt, sched.founderFirstPeriodMonths));
+  const founderBonusStartsAt = startOfLocalDay(addCalendarDays(founderOfferEndsAt, 1));
+  const founderBonusEndsAt =
+    sched.founderBonusMonths > 0
+      ? endOfLocalDay(addCalendarMonths(founderOfferEndsAt, sched.founderBonusMonths))
+      : founderOfferEndsAt;
+  const permanentStartsAt = startOfLocalDay(addCalendarDays(founderBonusEndsAt, 1));
+
+  const dayMs = 1000 * 60 * 60 * 24;
+  const isUpcoming = nowMs < launchStartAt;
+  const isTrialWindowActive = nowMs >= trialStartsAt && nowMs <= trialEndsAt;
+  const isFounderOfferActive = nowMs > trialEndsAt && nowMs <= founderOfferEndsAt;
+  const isFounderBonusActive =
+    sched.founderBonusMonths > 0 && nowMs > founderOfferEndsAt && nowMs <= founderBonusEndsAt;
+  const isPermanentPhase = nowMs > founderBonusEndsAt;
+
+  const phase: LaunchPhase = isUpcoming
+    ? 'scheduled'
+    : isTrialWindowActive
+    ? 'trial_window'
+    : isFounderOfferActive
+    ? 'founder_offer'
+    : isFounderBonusActive
+    ? 'founder_bonus'
+    : 'permanent';
+
+  const stageStatus = (startAt: number, endAt: number | null): 'upcoming' | 'active' | 'completed' => {
+    if (nowMs < startAt) return 'upcoming';
+    if (endAt !== null && nowMs > endAt) return 'completed';
+    return 'active';
+  };
+
+  const stages: LaunchTimelineStage[] = [
+    {
+      id: 'trial',
+      label: `Prueba Gratis (${sched.trialDays} días)`,
+      shortLabel: `Prueba ${sched.trialDays}d`,
+      startAt: trialStartsAt,
+      endAt: trialEndsAt,
+      startDateStr: formatLaunchDateEs(trialStartsAt),
+      endDateStr: formatLaunchDateEs(trialEndsAt),
+      durationLabel: `${sched.trialDays} días`,
+      status: stageStatus(trialStartsAt, trialEndsAt),
+      summary: 'Alta libre para probar el catálogo, carrito y pedidos por WhatsApp sin tarjeta.',
+    },
+    {
+      id: 'founder_offer',
+      label: `Oferta Plan Fundador (${sched.founderWindowDays} días)`,
+      shortLabel: `Fundador ${sched.founderWindowDays}d`,
+      startAt: founderOfferStartsAt,
+      endAt: founderOfferEndsAt,
+      startDateStr: formatLaunchDateEs(founderOfferStartsAt),
+      endDateStr: formatLaunchDateEs(founderOfferEndsAt),
+      durationLabel: `${sched.founderWindowDays} días`,
+      status: stageStatus(founderOfferStartsAt, founderOfferEndsAt),
+      summary: `Inscripción a tarifa preferencial Fundador (${sched.founderFirstPeriodMonths} mes${sched.founderFirstPeriodMonths === 1 ? '' : 'es'} inicial con todo Pro + IA).`,
+    },
+    {
+      id: 'founder_bonus',
+      label: `Bono Pro + IA a tarifa Estándar (${sched.founderBonusMonths} meses)`,
+      shortLabel: `Bono +${sched.founderBonusMonths}m`,
+      startAt: founderBonusStartsAt,
+      endAt: founderBonusEndsAt,
+      startDateStr: formatLaunchDateEs(founderBonusStartsAt),
+      endDateStr: formatLaunchDateEs(founderBonusEndsAt),
+      durationLabel: `${sched.founderBonusMonths} meses`,
+      status: sched.founderBonusMonths > 0 ? stageStatus(founderBonusStartsAt, founderBonusEndsAt) : 'completed',
+      summary: 'Al cerrar el lanzamiento, los Fundadores pagan tarifa Estándar y conservan funciones Pro + IA.',
+    },
+    {
+      id: 'permanent',
+      label: 'Planes Permanentes',
+      shortLabel: 'Permanente',
+      startAt: permanentStartsAt,
+      endAt: null,
+      startDateStr: formatLaunchDateEs(permanentStartsAt),
+      endDateStr: null,
+      durationLabel: 'Indefinido',
+      status: stageStatus(permanentStartsAt, null),
+      summary: 'Cada comercio elige libremente Estándar, Pro + IA o Diáspora a tarifa regular.',
+    },
+  ];
+
+  return {
+    enabled: sched.enabled,
+    campaignName: sched.campaignName,
+    startDate: sched.startDate,
+    trialDays: sched.trialDays,
+    founderWindowDays: sched.founderWindowDays,
+    founderFirstPeriodMonths: sched.founderFirstPeriodMonths,
+    founderBonusMonths: sched.founderBonusMonths,
+    launchStartAt,
+    trialStartsAt,
+    trialEndsAt,
+    founderOfferStartsAt,
+    founderOfferEndsAt,
+    founderFirstPeriodEndsAt,
+    founderBonusStartsAt,
+    founderBonusEndsAt,
+    permanentStartsAt,
+    phase,
+    isUpcoming,
+    isTrialWindowActive,
+    isFounderOfferActive,
+    isFounderBonusActive,
+    isPermanentPhase,
+    daysUntilStart: isUpcoming ? Math.max(1, Math.ceil((launchStartAt - nowMs) / dayMs)) : 0,
+    daysUntilTrialEnds: nowMs <= trialEndsAt ? Math.max(0, Math.ceil((trialEndsAt - nowMs) / dayMs)) : 0,
+    daysUntilOfferEnds: nowMs <= founderOfferEndsAt ? Math.max(0, Math.ceil((founderOfferEndsAt - nowMs) / dayMs)) : 0,
+    daysUntilBonusEnds: nowMs <= founderBonusEndsAt ? Math.max(0, Math.ceil((founderBonusEndsAt - nowMs) / dayMs)) : 0,
+    stages,
+  };
+}
+
+export function applyLaunchScheduleToPricing(
+  overrides: SaasPlanPricingOverrides | null | undefined,
+  patch: Partial<SaasLaunchSchedule>
+): SaasPlanPricingOverrides {
+  const normalized = normalizeSaasPlanPricingOverrides(overrides);
+  const mergedSchedule = normalizeLaunchSchedule(
+    {
+      ...normalized.launchSchedule,
+      ...patch,
+      updatedAt: Date.now(),
+    },
+    patch.founderBonusMonths ?? normalized.launchSchedule.founderBonusMonths ?? normalized.fundador.bonusMonths,
+    normalized.fundador.offerEndsAt
+  );
+  const computed = computeLaunchSchedule({
+    ...normalized,
+    launchSchedule: mergedSchedule,
+  });
+
+  return {
+    ...normalized,
+    launchSchedule: mergedSchedule,
+    fundador: {
+      ...normalized.fundador,
+      offerEndsAt: mergedSchedule.enabled ? computed.founderOfferEndsAt : normalized.fundador.offerEndsAt,
+      bonusMonths: mergedSchedule.enabled ? mergedSchedule.founderBonusMonths : normalized.fundador.bonusMonths,
+    },
+  };
+}
+
+export function createLaunchCampaignSnapshot(
+  overrides: SaasPlanPricingOverrides | null | undefined,
+  name: string,
+  status: 'scheduled' | 'active' | 'archived' = 'scheduled'
+): SaasLaunchCampaign {
+  const norm = normalizeSaasPlanPricingOverrides(overrides);
+  const sched = norm.launchSchedule;
+  return {
+    id: `camp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    name: name.trim().slice(0, 80) || sched.campaignName || 'Nueva Campaña',
+    startDate: sched.startDate,
+    trialDays: sched.trialDays,
+    founderWindowDays: sched.founderWindowDays,
+    founderFirstPeriodMonths: sched.founderFirstPeriodMonths,
+    founderBonusMonths: sched.founderBonusMonths,
+    fundadorMonthlyPriceCUP: norm.fundador.monthlyPriceCUP,
+    fundadorAnnualPriceCUP: norm.fundador.annualPriceCUP,
+    estandarMonthlyPriceCUP: norm.estandar.monthlyPriceCUP,
+    proMonthlyPriceCUP: norm.pro.monthlyPriceCUP,
+    diasporaMonthlyPriceUSD: norm.diaspora.monthlyPriceUSD,
+    status,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
 }
 
 export const DEFAULT_SAAS_PLAN_PRICING: Required<{
@@ -203,7 +563,28 @@ export function normalizeSaasPlanPricingOverrides(
   estandar: { monthlyPriceCUP: number; annualPriceCUP: number };
   pro: { monthlyPriceCUP: number; annualPriceCUP: number };
   diaspora: { monthlyPriceUSD: number; annualPriceUSD: number };
+  launchSchedule: Required<SaasLaunchSchedule>;
+  launchCampaigns: SaasLaunchCampaign[];
 }> {
+  const bonusMonths = sanitizeBonusMonths(
+    overrides?.fundador?.bonusMonths,
+    DEFAULT_SAAS_PLAN_PRICING.fundador.bonusMonths
+  );
+  const rawOfferEndsAt = sanitizeOfferTimestamp(
+    overrides?.fundador?.offerEndsAt,
+    DEFAULT_SAAS_PLAN_PRICING.fundador.offerEndsAt
+  );
+  const launchSchedule = normalizeLaunchSchedule(overrides?.launchSchedule, bonusMonths, rawOfferEndsAt);
+
+  // When programmable schedule is enabled, keep fundador.offerEndsAt and bonusMonths synchronized automatically
+  const syncedOfferEndsAt = launchSchedule.enabled
+    ? computeLaunchSchedule({
+        fundador: { offerEndsAt: rawOfferEndsAt, bonusMonths: launchSchedule.founderBonusMonths },
+        launchSchedule,
+      }).founderOfferEndsAt
+    : rawOfferEndsAt;
+  const syncedBonusMonths = launchSchedule.enabled ? launchSchedule.founderBonusMonths : bonusMonths;
+
   return {
     fundador: {
       monthlyPriceCUP: sanitizePositivePrice(
@@ -215,14 +596,8 @@ export function normalizeSaasPlanPricingOverrides(
         DEFAULT_SAAS_PLAN_PRICING.fundador.annualPriceCUP
       ),
       offerEnabled: overrides?.fundador?.offerEnabled !== false,
-      offerEndsAt: sanitizeOfferTimestamp(
-        overrides?.fundador?.offerEndsAt,
-        DEFAULT_SAAS_PLAN_PRICING.fundador.offerEndsAt
-      ),
-      bonusMonths: sanitizeBonusMonths(
-        overrides?.fundador?.bonusMonths,
-        DEFAULT_SAAS_PLAN_PRICING.fundador.bonusMonths
-      ),
+      offerEndsAt: syncedOfferEndsAt,
+      bonusMonths: syncedBonusMonths,
     },
     estandar: {
       monthlyPriceCUP: sanitizePositivePrice(
@@ -254,31 +629,53 @@ export function normalizeSaasPlanPricingOverrides(
         DEFAULT_SAAS_PLAN_PRICING.diaspora.annualPriceUSD
       ),
     },
+    launchSchedule,
+    launchCampaigns: normalizeLaunchCampaigns(overrides?.launchCampaigns),
   };
 }
 
-export function getFundadorOfferStatus(overrides?: SaasPlanPricingOverrides | null) {
+export function getFundadorOfferStatus(
+  overrides?: SaasPlanPricingOverrides | null,
+  nowMs: number = Date.now()
+) {
   const norm = normalizeSaasPlanPricingOverrides(overrides);
-  const now = Date.now();
   const offerEnabled = norm.fundador.offerEnabled !== false;
-  const endsAt = norm.fundador.offerEndsAt || DEFAULT_FUNDADOR_OFFER_ENDS_AT;
-  const bonusMonths = norm.fundador.bonusMonths ?? DEFAULT_FUNDADOR_BONUS_MONTHS;
-  const bonusEndsAt = addCalendarMonths(endsAt, bonusMonths);
-  const isExpired = !offerEnabled || endsAt <= now;
-  const daysRemaining = isExpired
-    ? 0
-    : Math.max(0, Math.ceil((endsAt - now) / (1000 * 60 * 60 * 24)));
+  const schedule = computeLaunchSchedule(norm, nowMs);
+  const useSchedule = norm.launchSchedule.enabled;
+
+  const endsAt = useSchedule ? schedule.founderOfferEndsAt : norm.fundador.offerEndsAt || DEFAULT_FUNDADOR_OFFER_ENDS_AT;
+  const bonusMonths = useSchedule ? schedule.founderBonusMonths : norm.fundador.bonusMonths ?? DEFAULT_FUNDADOR_BONUS_MONTHS;
+  const bonusEndsAt = useSchedule ? schedule.founderBonusEndsAt : addCalendarMonths(endsAt, bonusMonths);
+
+  const isUpcoming = useSchedule && offerEnabled && schedule.isUpcoming;
+  const isExpired = !offerEnabled || (!isUpcoming && endsAt <= nowMs);
+  const isAvailable = offerEnabled && !isUpcoming && !isExpired;
+  const daysRemaining = isAvailable
+    ? Math.max(0, Math.ceil((endsAt - nowMs) / (1000 * 60 * 60 * 24)))
+    : 0;
 
   return {
     offerEnabled,
+    startsAt: useSchedule ? schedule.launchStartAt : null,
+    trialEndsAt: useSchedule ? schedule.trialEndsAt : null,
+    trialDays: useSchedule ? schedule.trialDays : DEFAULT_LAUNCH_TRIAL_DAYS,
     endsAt,
     bonusMonths,
     bonusEndsAt,
+    phase: useSchedule ? schedule.phase : isExpired ? 'permanent' : 'founder_offer',
+    isUpcoming,
+    daysUntilStart: isUpcoming ? schedule.daysUntilStart : 0,
     isExpired,
-    isAvailable: !isExpired,
+    isAvailable,
     daysRemaining,
-    endsAtDateStr: new Date(endsAt).toLocaleDateString('es-CU'),
-    bonusEndsAtDateStr: new Date(bonusEndsAt).toLocaleDateString('es-CU'),
+    campaignName: norm.launchSchedule.campaignName,
+    scheduleEnabled: useSchedule,
+    startsAtDateStr: formatLaunchDateEs(schedule.launchStartAt),
+    trialEndsAtDateStr: formatLaunchDateEs(schedule.trialEndsAt),
+    endsAtDateStr: formatLaunchDateEs(endsAt),
+    bonusEndsAtDateStr: formatLaunchDateEs(bonusEndsAt),
+    permanentStartsAtDateStr: formatLaunchDateEs(schedule.permanentStartsAt),
+    schedule,
   };
 }
 
@@ -362,6 +759,14 @@ export function getSaasPlans(
         annualPriceCUP: 0,
         monthlyPriceUSD: norm.diaspora.monthlyPriceUSD,
         annualPriceUSD: norm.diaspora.annualPriceUSD,
+        features: plan.features.map(localizeFeature),
+      };
+    }
+    if (plan.id === 'trial') {
+      const trialDays = norm.launchSchedule.enabled ? norm.launchSchedule.trialDays : DEFAULT_LAUNCH_TRIAL_DAYS;
+      return {
+        ...plan,
+        tagline: `${trialDays} días para validar tu catálogo`,
         features: plan.features.map(localizeFeature),
       };
     }
@@ -951,7 +1356,12 @@ export function buildSubscriptionExpiryAlertPayloads(params: {
     `Si ya realizaste el pago, por favor responde con la captura o referencia. ¡Gracias!`,
   ].filter(Boolean).join('\n');
 
-  const smsMessage = `PaTi Alerta: Tu tienda "${store.name || 'PaTi'}" (${summary.plan.name}) ${daysText}. Renueva ${amount.plan.name} por ${priceText} via Transfermovil (${transferPhone}) y reporta en tu panel: ${renewUrl}`;
+  const smsPaymentText = profile.useCubaPaymentRails
+    ? `via Transfermovil (${transferPhone})`
+    : transferPhone
+    ? `por transferencia (${transferPhone})`
+    : 'por transferencia bancaria';
+  const smsMessage = `PaTi Alerta: Tu tienda "${store.name || 'PaTi'}" (${summary.plan.name}) ${daysText}. Renueva ${amount.plan.name} por ${priceText} ${smsPaymentText} y reporta en tu panel: ${renewUrl}`;
 
   const whatsappUrl = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(whatsappMessage)}`

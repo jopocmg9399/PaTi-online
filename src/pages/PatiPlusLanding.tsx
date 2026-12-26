@@ -272,9 +272,9 @@ export default function PatiPlusLanding() {
           'PaTí+',
           `tiendas en ${activeCountry.name}`,
           'catálogo por WhatsApp',
-          'comparar precios Cuba',
-          'Mipymes Cuba',
-          'mayoristas Cuba',
+          `comparar precios ${activeCountry.name}`,
+          isCuba ? 'Mipymes Cuba' : `comercios ${activeCountry.name}`,
+          `mayoristas ${activeCountry.name}`,
         ]}
       />
 
@@ -732,14 +732,18 @@ export default function PatiPlusLanding() {
 
         {/* SECTION 4: LAUNCH OFFER (WHILE ACTIVE) + PERMANENT PLANS ALWAYS EXPLAINED */}
         <section id="planes" className="scroll-mt-20 py-7 space-y-6">
-          {fundadorOffer.isAvailable ? (
+          {fundadorOffer.isAvailable || fundadorOffer.isUpcoming ? (
             <>
               <div>
                 <h2 className="font-display text-xl sm:text-[26px] font-bold tracking-tight text-[#111827] dark:text-white mb-1.5">
-                  Oferta de lanzamiento
+                  {fundadorOffer.isUpcoming
+                    ? `Próximo lanzamiento: ${fundadorOffer.campaignName}`
+                    : 'Oferta de lanzamiento'}
                 </h2>
                 <p className="text-[15px] text-[#374151] dark:text-slate-400">
-                  Plan Fundador, disponible hasta el {fundadorDeadlineLabel}.
+                  {fundadorOffer.isUpcoming
+                    ? `La prueba gratis de ${fundadorOffer.trialDays} días comienza el ${fundadorOffer.startsAtDateStr}. Oferta Fundador disponible hasta el ${fundadorDeadlineLabel}.`
+                    : `Plan Fundador, disponible hasta el ${fundadorDeadlineLabel}.`}
                 </p>
               </div>
 
@@ -775,8 +779,34 @@ export default function PatiPlusLanding() {
                   <b>conservando Pro + IA</b>. Después, el plan que tú elijas.
                 </p>
 
+                {fundadorOffer.scheduleEnabled && (
+                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {fundadorOffer.schedule.stages.map((st, idx) => (
+                      <div
+                        key={st.id}
+                        className={`rounded-xl border p-2.5 text-left ${
+                          st.status === 'active'
+                            ? 'border-[#D97706] bg-amber-50 dark:bg-amber-500/10'
+                            : 'border-[#FDE68A]/70 dark:border-slate-700 bg-[#FFFCF5] dark:bg-slate-950/60'
+                        }`}
+                      >
+                        <div className="text-[10px] font-black uppercase tracking-wider text-[#92400E] dark:text-amber-300">
+                          {idx + 1}. {st.shortLabel}
+                        </div>
+                        <div className="text-[12px] font-bold text-[#111827] dark:text-white mt-0.5 tabular-nums">
+                          {st.endDateStr ? `${st.startDateStr} → ${st.endDateStr}` : `Desde ${st.startDateStr}`}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="mt-4 pt-3.5 border-t border-[#FDE68A] dark:border-amber-500/20 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-semibold text-[#6C3C0C] dark:text-amber-300">
-                  <span>Alta hasta el {fundadorDeadlineLabel}</span>
+                  <span>
+                    {fundadorOffer.isUpcoming
+                      ? `Inicia el ${fundadorOffer.startsAtDateStr}`
+                      : `Alta hasta el ${fundadorDeadlineLabel}`}
+                  </span>
                   <span aria-hidden="true" className="text-[#D97706]">
                     ·
                   </span>
@@ -788,7 +818,7 @@ export default function PatiPlusLanding() {
                   <span aria-hidden="true" className="text-[#D97706]">
                     ·
                   </span>
-                  <span>14 días de prueba</span>
+                  <span>{fundadorOffer.trialDays} días de prueba</span>
                 </div>
 
                 <p className="text-[13px] text-[#374151] dark:text-slate-400 mt-3.5 leading-relaxed">
@@ -803,7 +833,11 @@ export default function PatiPlusLanding() {
                     onClick={handleCreateStore}
                     className="inline-flex items-center justify-center gap-2 font-bold text-sm px-5 py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white transition-colors cursor-pointer"
                   >
-                    <span>Activar Plan Fundador (14 días gratis primero)</span>
+                    <span>
+                      {fundadorOffer.isUpcoming
+                        ? `Pre-registrar tienda (${fundadorOffer.trialDays} días gratis desde ${fundadorOffer.startsAtDateStr})`
+                        : `Activar Plan Fundador (${fundadorOffer.trialDays} días gratis primero)`}
+                    </span>
                     <ArrowRight className="h-4 w-4 shrink-0" />
                   </button>
                 </div>
@@ -815,7 +849,7 @@ export default function PatiPlusLanding() {
                 Planes claros, sin contratos
               </h2>
               <p className="text-[15px] text-[#374151] dark:text-slate-400">
-                Empieza con 14 días gratis y elige el plan que acompaña tu
+                Empieza con {fundadorOffer.trialDays} días gratis y elige el plan que acompaña tu
                 ritmo de ventas.
               </p>
             </div>
@@ -823,7 +857,7 @@ export default function PatiPlusLanding() {
 
           {/* PERMANENT PLANS (ALWAYS VISIBLE & WELL EXPLAINED, BECOMES PRIMARY WHEN FUNDADOR EXPIRES) */}
           <div className="space-y-3">
-            {fundadorOffer.isAvailable && (
+            {(fundadorOffer.isAvailable || fundadorOffer.isUpcoming) && (
               <div>
                 <h3 className="font-display text-lg font-bold text-[#111827] dark:text-white">
                   Planes permanentes después del lanzamiento
@@ -836,7 +870,7 @@ export default function PatiPlusLanding() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {permanentPlans.map((plan) => {
-                const isProHighlighted = !fundadorOffer.isAvailable && plan.id === 'pro';
+                const isProHighlighted = !fundadorOffer.isAvailable && !fundadorOffer.isUpcoming && plan.id === 'pro';
                 const isUsd = plan.primaryCurrency === 'USD';
                 const mainPrice =
                   plan.id === 'trial'
@@ -846,7 +880,7 @@ export default function PatiPlusLanding() {
                     : `${formatCup(plan.monthlyPriceCUP)} ${baseCur}`;
                 const cycleDesc =
                   plan.id === 'trial'
-                    ? '14 días para probar'
+                    ? `${fundadorOffer.trialDays} días para probar`
                     : isUsd
                     ? `al mes · $${plan.annualPriceUSD} USD/año`
                     : `al mes · ${formatCup(plan.annualPriceCUP)} ${baseCur}/año`;

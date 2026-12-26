@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import {
   Dialog,
   DialogContent,
@@ -926,10 +927,17 @@ export default function BulkProductImporterModal({
               <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-muted/40 border border-border">
                 <div>
                   <span className="text-xs font-black text-foreground block">Moneda por defecto si no se especifica</span>
-                  <span className="text-[11px] text-muted-foreground">Si un producto o columna indica USD, MLC o CUP explícitamente, se respeta automáticamente.</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {isCubaProfile(getCachedActiveCountryProfile())
+                      ? 'Si un producto o columna indica USD, MLC o CUP explícitamente, se respeta automáticamente.'
+                      : `Si un producto o columna indica USD, EUR o ${getCachedActiveCountryProfile().defaultCurrency} explícitamente, se respeta automáticamente.`}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  {(['CUP', 'MLC', 'USD'] as Currency[]).map((cur) => (
+                  {(isCubaProfile(getCachedActiveCountryProfile())
+                    ? (['CUP', 'MLC', 'USD'] as Currency[])
+                    : (Array.from(new Set([getCachedActiveCountryProfile().defaultCurrency, 'USD', 'EUR'])) as Currency[])
+                  ).map((cur) => (
                     <Button
                       key={cur}
                       type="button"
@@ -1672,9 +1680,21 @@ export default function BulkProductImporterModal({
                               }
                               className="w-full h-8 rounded-xl border border-input bg-background px-2 text-xs font-bold"
                             >
-                              <option value="CUP">CUP</option>
-                              <option value="MLC">MLC</option>
-                              <option value="USD">USD</option>
+                              {isCubaProfile(getCachedActiveCountryProfile()) ? (
+                                <>
+                                  <option value="CUP">CUP</option>
+                                  <option value="MLC">MLC</option>
+                                  <option value="USD">USD</option>
+                                </>
+                              ) : (
+                                <>
+                                  <option value={getCachedActiveCountryProfile().defaultCurrency}>
+                                    {getCachedActiveCountryProfile().defaultCurrency}
+                                  </option>
+                                  {getCachedActiveCountryProfile().defaultCurrency !== 'USD' && <option value="USD">USD</option>}
+                                  {getCachedActiveCountryProfile().defaultCurrency !== 'EUR' && <option value="EUR">EUR</option>}
+                                </>
+                              )}
                             </select>
                           </div>
 

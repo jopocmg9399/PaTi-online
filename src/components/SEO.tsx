@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { getCachedActiveCountryProfile } from '../config/countryProfiles';
 
 export interface SEOAlternateLink {
   type: string;
@@ -25,8 +26,8 @@ interface SEOProps {
 }
 
 export default function SEO({
-  title = 'PaTí - Directorio de Tiendas y Comercios Locales en Cuba',
-  description = 'Directorio y catálogo de tiendas y mipymes en Cuba.',
+  title,
+  description,
   image,
   type = 'website',
   keywords,
@@ -34,10 +35,21 @@ export default function SEO({
   schemaData,
   alternateLinks,
 }: SEOProps) {
+  const activeCountry = getCachedActiveCountryProfile();
+  const isCuba = activeCountry.code === 'CU';
+  const resolvedTitle =
+    title ||
+    (isCuba
+      ? 'PaTí - Directorio de Tiendas y Comercios Locales en Cuba'
+      : `PaTí - Directorio de Tiendas y Comercios Locales en ${activeCountry.name}`);
+  const resolvedDescription =
+    description ||
+    (isCuba
+      ? 'Directorio y catálogo de tiendas y mipymes en Cuba.'
+      : `Directorio y catálogo de tiendas y comercios en ${activeCountry.name}.`);
+
   useEffect(() => {
-    if (title) {
-      document.title = title;
-    }
+    document.title = resolvedTitle;
 
     const setMeta = (name: string, content: string, isProperty = false) => {
       const attr = isProperty ? 'property' : 'name';
@@ -56,14 +68,14 @@ export default function SEO({
         ? `${window.location.origin}${image}`
         : image;
 
-    if (description) {
-      setMeta('description', description);
-      setMeta('og:description', description, true);
-      setMeta('twitter:description', description);
+    if (resolvedDescription) {
+      setMeta('description', resolvedDescription);
+      setMeta('og:description', resolvedDescription, true);
+      setMeta('twitter:description', resolvedDescription);
     }
-    if (title) {
-      setMeta('og:title', title, true);
-      setMeta('twitter:title', title);
+    if (resolvedTitle) {
+      setMeta('og:title', resolvedTitle, true);
+      setMeta('twitter:title', resolvedTitle);
     }
     setMeta('og:type', type || 'website', true);
     setMeta('og:site_name', 'PaTí Plaza Digital', true);
@@ -117,7 +129,7 @@ export default function SEO({
         document.head.appendChild(linkEl);
       });
     }
-  }, [title, description, image, type, keywords, url, schemaData, alternateLinks]);
+  }, [resolvedTitle, resolvedDescription, image, type, keywords, url, schemaData, alternateLinks]);
 
   return null;
 }

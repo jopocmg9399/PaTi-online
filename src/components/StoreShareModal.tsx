@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import {
   Dialog,
   DialogContent,
@@ -86,7 +87,8 @@ export default function StoreShareModal({
   };
 
   const handleShareWhatsApp = () => {
-    const message = `¡Hola! Te invito a visitar nuestra tienda oficial *${storeName}* en PaTí 🇨🇺.\n\nRevisa nuestro catálogo con precios actualizados y haz tu pedido directo aquí:\n${officialShareUrl}`;
+    const _cp = getCachedActiveCountryProfile();
+    const message = `¡Hola! Te invito a visitar nuestra tienda oficial *${storeName}* en PaTí${isCubaProfile(_cp) ? ' 🇨🇺' : ` ${_cp.name}`}.\n\nRevisa nuestro catálogo con precios actualizados y haz tu pedido directo aquí:\n${officialShareUrl}`;
     const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };

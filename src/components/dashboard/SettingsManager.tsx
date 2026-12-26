@@ -13,15 +13,20 @@ import {
   CountryCode,
   CountryConfigOverride,
   PlatformExchangeRates,
+  SaasPlanPricingOverrides,
+  SocialProfileEntry,
   Store,
 } from '../../types';
 import { MAX_PROTECTED_MARGIN, clampProtectedMargin } from '../../utils/financialPricingAlgorithm';
 import { processAndUploadImage, IMAGE_TARGET_SPECS } from '../../utils/imageOptimizer';
 import { CUBAN_PROVINCES_MUNICIPALITIES } from '../../data/cubanLocations';
-import { getEffectivePlatformSettings, isCubaProfile, resolveActiveCountryProfile } from '../../config/countryProfiles';
+import { getEffectivePlatformSettings, getEnvDefaultCountryCode, isCubaProfile, resolveActiveCountryProfile } from '../../config/countryProfiles';
 import MultiCountrySettingsCard from './MultiCountrySettingsCard';
 import PlatformCurrencyRatesCard from './PlatformCurrencyRatesCard';
 import AdminUsdCommissionAccountCard from './AdminUsdCommissionAccountCard';
+import { LaunchScheduleCard } from './LaunchScheduleCard';
+import { SocialProfilesEditor } from './SocialProfilesEditor';
+import { DEFAULT_CUBA_ADMIN_SOCIAL_SUGGESTIONS, normalizeSocialProfiles } from '../../utils/socialProfiles';
 import { resolveCurrencySymbol, resolvePlatformBaseCurrency } from '../../utils/platformCurrency';
 import { resolveStoreCoordinates } from '../../utils/geoSearch';
 import {
@@ -159,8 +164,8 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
     platformEnzonaAccount: '',
     platformZelleAccount: '',
     platformBillingWhatsapp: '+53 5466-1605',
-    saasPlanPricing: DEFAULT_SAAS_PLAN_PRICING,
-    countryCode: 'CU' as CountryCode,
+    saasPlanPricing: DEFAULT_SAAS_PLAN_PRICING as SaasPlanPricingOverrides,
+    countryCode: getEnvDefaultCountryCode(),
     countryConfig: undefined as CountryConfigOverride | undefined,
     platformBrandName: '',
     platformTagline: '',
@@ -169,6 +174,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
     adminUsdCommissionAccount: undefined as AdminUsdCommissionAccount | undefined,
     shareholderModeEnabled: false,
     activeReceivingAccount: null as any,
+    socialProfiles: [] as SocialProfileEntry[],
   });
 
   const effectiveCountrySettings = getEffectivePlatformSettings({
@@ -273,6 +279,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     ? parsed.defaultCommissionAlertThresholdCUP
                     : prev.defaultCommissionAlertThresholdCUP,
                 saasPlanPricing: normalizeSaasPlanPricingOverrides(parsed?.saasPlanPricing),
+                socialProfiles: normalizeSocialProfiles(parsed?.socialProfiles),
               }));
             }
           } catch {}
@@ -296,6 +303,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     ? data.defaultCommissionAlertThresholdCUP
                     : prev.defaultCommissionAlertThresholdCUP,
                 saasPlanPricing: normalizeSaasPlanPricingOverrides(data?.saasPlanPricing),
+                socialProfiles: normalizeSocialProfiles(data?.socialProfiles),
               }));
             }
           } catch {}
@@ -316,6 +324,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     ? gData.defaultCommissionAlertThresholdCUP
                     : prev.defaultCommissionAlertThresholdCUP,
                 saasPlanPricing: normalizeSaasPlanPricingOverrides(gData?.saasPlanPricing || prev.saasPlanPricing),
+                socialProfiles: gData?.socialProfiles !== undefined ? normalizeSocialProfiles(gData.socialProfiles) : prev.socialProfiles,
               }));
             } else {
               const legacySnap = await getDoc(doc(db, 'platform_settings', 'general'));
@@ -333,6 +342,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                       ? lData.defaultCommissionAlertThresholdCUP
                       : prev.defaultCommissionAlertThresholdCUP,
                   saasPlanPricing: normalizeSaasPlanPricingOverrides(lData?.saasPlanPricing || prev.saasPlanPricing),
+                  socialProfiles: lData?.socialProfiles !== undefined ? normalizeSocialProfiles(lData.socialProfiles) : prev.socialProfiles,
                 }));
               }
             }
@@ -508,6 +518,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
             )
           ),
           saasPlanPricing: normalizeSaasPlanPricingOverrides(formData.saasPlanPricing),
+          socialProfiles: normalizeSocialProfiles(formData.socialProfiles),
         };
 
         // 1. Guardar en localStorage y notificar componentes reactivos
@@ -924,6 +935,15 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                   className="mt-1 rounded-xl"
                 />
               </div>
+
+              {platformMode && (
+                <div id="admin-usd-account">
+                  <AdminUsdCommissionAccountCard
+                    formData={formData}
+                    onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                  />
+                </div>
+              )}
 
               {!platformMode && (
                 <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-4">
@@ -1560,7 +1580,11 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                       <Input
                         value={formData.homeDeliveryPlaces}
                         onChange={(e) => setFormData({ ...formData, homeDeliveryPlaces: e.target.value })}
-                        placeholder="Ej: Toda La Habana, Playa, Vedado, Cerro..."
+                        placeholder={
+                          isCubaMode
+                            ? 'Ej: Toda La Habana, Playa, Vedado, Cerro...'
+                            : `Ej: ${activeCountryProfile.defaultRegion}, ${activeCountryProfile.defaultCity}...`
+                        }
                         className="mt-1 rounded-xl"
                       />
                     </div>
@@ -1574,7 +1598,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                         <Input
                           value={newZoneName}
                           onChange={(e) => setNewZoneName(e.target.value)}
-                          placeholder="Ej: Vedado / Centro Habana"
+                          placeholder={isCubaMode ? 'Ej: Vedado / Centro Habana' : `Ej: ${activeCountryProfile.defaultCity}`}
                           className="rounded-xl text-xs flex-1"
                         />
                         <Input
@@ -1582,7 +1606,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                           min={0}
                           value={newZonePrice}
                           onChange={(e) => setNewZonePrice(Number(e.target.value) || 0)}
-                          placeholder="Tarifa CUP"
+                          placeholder={`Tarifa ${baseCurrencyCode}`}
                           className="rounded-xl text-xs w-full sm:w-32 font-bold"
                         />
                         <Button
@@ -1749,7 +1773,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                           <Input
                             value={formData.locality}
                             onChange={(e) => setFormData({ ...formData, locality: e.target.value })}
-                            placeholder="Ej: Vedado"
+                            placeholder={isCubaMode ? 'Ej: Vedado' : activeCountryProfile.localityPlaceholder}
                             className="mt-1 h-9 rounded-xl text-xs"
                           />
                         </div>
@@ -2305,7 +2329,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
               </div>
             )}
 
-            {/* SECCIÓN DE CONFIGURACIÓN MULTI-PAÍS Y CLONADO SEGURO (MODO PLAZA) */}
+            {/* SECCIÓN DE CONFIGURACIÓN MULTI-PAÍS Y DESPLIEGUE SEGURO (MODO PLAZA) */}
             {platformMode && (
               <>
                 <MultiCountrySettingsCard
@@ -2338,7 +2362,11 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     rows={3}
                     value={formData.aboutMission}
                     onChange={(e) => setFormData({ ...formData, aboutMission: e.target.value })}
-                    placeholder="Misión social y comercial de la plataforma para Cuba..."
+                    placeholder={
+                      isCubaMode
+                        ? 'Misión social y comercial de la plataforma para Cuba...'
+                        : `Misión social y comercial de la plataforma en ${activeCountryProfile.name}...`
+                    }
                     className="mt-1 rounded-xl"
                   />
                 </div>
@@ -2349,7 +2377,11 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     rows={3}
                     value={formData.aboutStory}
                     onChange={(e) => setFormData({ ...formData, aboutStory: e.target.value })}
-                    placeholder="Historia del proyecto y compromiso con el pueblo cubano..."
+                    placeholder={
+                      isCubaMode
+                        ? 'Historia del proyecto y compromiso con el pueblo cubano...'
+                        : `Historia del proyecto y compromiso con los comercios de ${activeCountryProfile.name}...`
+                    }
                     className="mt-1 rounded-xl"
                   />
                 </div>
@@ -2360,7 +2392,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     <Input
                       value={formData.supportWhatsapp}
                       onChange={(e) => setFormData({ ...formData, supportWhatsapp: e.target.value })}
-                      placeholder="+53 5466-1605"
+                      placeholder={activeCountryProfile.phonePlaceholder}
                       className="mt-1 rounded-xl"
                     />
                   </div>
@@ -2369,7 +2401,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     <Input
                       value={formData.supportPhone}
                       onChange={(e) => setFormData({ ...formData, supportPhone: e.target.value })}
-                      placeholder="+53 5466-1605"
+                      placeholder={activeCountryProfile.phonePlaceholder}
                       className="mt-1 rounded-xl"
                     />
                   </div>
@@ -2401,7 +2433,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                   <Input
                     value={formData.supportAddress}
                     onChange={(e) => setFormData({ ...formData, supportAddress: e.target.value })}
-                    placeholder="Calle Línea y L, Vedado, Plaza de la Revolución, La Habana, Cuba"
+                    placeholder={activeCountryProfile.defaultAddressPlaceholder}
                     className="mt-1 rounded-xl"
                   />
                 </div>
@@ -2468,10 +2500,27 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                       className="mt-1 rounded-xl font-mono text-xs"
                     />
                   </div>
-                  <AdminUsdCommissionAccountCard
-                    formData={formData}
-                    onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
-                  />
+                  <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span className="font-black text-amber-700 dark:text-amber-300 block">
+                        {formData.adminUsdCommissionAccount?.label || (isCubaMode ? 'Tarjeta CLÁSICA (USD)' : 'Cuenta USD del Administrador')}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {formData.adminUsdCommissionAccount?.enabled
+                          ? (formData.adminUsdCommissionAccount?.accountNumber
+                              ? `Activa · ${formData.adminUsdCommissionAccount.accountNumber}`
+                              : 'Activa (falta número de tarjeta/cuenta)')
+                          : 'Inactiva · se muestra debajo de la cuenta local y en el Panel de Accionistas al activarla.'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById('admin-usd-account')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                      className="text-[11px] font-black text-amber-700 dark:text-amber-300 hover:underline shrink-0 cursor-pointer"
+                    >
+                      Editar cuenta USD ↑
+                    </button>
+                  </div>
                 </div>
 
                 {/* Tarifas Oficiales Editables de Planes SaaS */}
@@ -2502,6 +2551,17 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                     </Button>
                   </div>
 
+                  <LaunchScheduleCard
+                    pricing={formData.saasPlanPricing}
+                    baseCurrencyCode={baseCurrencyCode}
+                    onChange={(nextPricing) =>
+                      setFormData({
+                        ...formData,
+                        saasPlanPricing: nextPricing,
+                      })
+                    }
+                  />
+
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
                     {/* Plan Fundador (Oferta Pro + IA con fecha de caducidad) */}
                     {(() => {
@@ -2512,8 +2572,20 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                         <div className="p-3.5 rounded-2xl bg-amber-500/5 border border-amber-500/35 space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-black text-foreground">Plan Fundador (Pro+IA)</span>
-                            <Badge className={`text-[9px] font-black ${offerStatus.isAvailable ? 'bg-amber-500 text-slate-950' : 'bg-rose-600 text-white'}`}>
-                              {offerStatus.isAvailable ? 'OFERTA ACTIVA' : 'CADUCADA'}
+                            <Badge
+                              className={`text-[9px] font-black ${
+                                offerStatus.isUpcoming
+                                  ? 'bg-sky-600 text-white'
+                                  : offerStatus.isAvailable
+                                  ? 'bg-amber-500 text-slate-950'
+                                  : 'bg-rose-600 text-white'
+                              }`}
+                            >
+                              {offerStatus.isUpcoming
+                                ? 'PROGRAMADA'
+                                : offerStatus.isAvailable
+                                ? 'OFERTA ACTIVA'
+                                : 'CADUCADA'}
                             </Badge>
                           </div>
                           <div>
@@ -2562,11 +2634,12 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                           </div>
                           <div>
                             <label className="text-[11px] font-bold text-muted-foreground block">
-                              Fecha de caducidad oferta
+                              Fecha de caducidad oferta {offerStatus.scheduleEnabled ? '(automática)' : ''}
                             </label>
                             <Input
                               type="date"
                               value={dateInputValue}
+                              disabled={offerStatus.scheduleEnabled}
                               onChange={(e) => {
                                 if (!e.target.value) return;
                                 const parsed = new Date(`${e.target.value}T23:59:59`).getTime();
@@ -2576,7 +2649,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                                   saasPlanPricing: {
                                     ...formData.saasPlanPricing,
                                     fundador: {
-                                      ...formData.saasPlanPricing.fundador,
+                                      ...formData.saasPlanPricing?.fundador,
                                       offerEndsAt: parsed,
                                     },
                                   },
@@ -2584,24 +2657,30 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                               }}
                               className="mt-1 h-9 rounded-xl font-bold text-xs"
                             />
+                            {offerStatus.scheduleEnabled && (
+                              <p className="text-[10px] text-sky-700 dark:text-sky-300 mt-1 leading-snug">
+                                Calculada desde el inicio de la prueba ({offerStatus.startsAtDateStr}) arriba.
+                              </p>
+                            )}
                           </div>
                           <div>
                             <label className="text-[11px] font-bold text-muted-foreground block">
-                              Meses Pro+IA extra al cerrar
+                              Meses Pro+IA extra al cerrar {offerStatus.scheduleEnabled ? '(automático)' : ''}
                             </label>
                             <Input
                               type="number"
                               min={0}
                               max={24}
                               step={1}
-                              value={formData.saasPlanPricing?.fundador?.bonusMonths ?? 3}
+                              disabled={offerStatus.scheduleEnabled}
+                              value={offerStatus.bonusMonths}
                               onChange={(e) =>
                                 setFormData({
                                   ...formData,
                                   saasPlanPricing: {
                                     ...formData.saasPlanPricing,
                                     fundador: {
-                                      ...formData.saasPlanPricing.fundador,
+                                      ...formData.saasPlanPricing?.fundador,
                                       bonusMonths: Math.min(24, Math.max(0, Number(e.target.value) || 0)),
                                     },
                                   },
@@ -2624,7 +2703,7 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                                   saasPlanPricing: {
                                     ...formData.saasPlanPricing,
                                     fundador: {
-                                      ...formData.saasPlanPricing.fundador,
+                                      ...formData.saasPlanPricing?.fundador,
                                       offerEnabled: e.target.checked,
                                     },
                                   },
@@ -2799,6 +2878,18 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                       </div>
                     </div>
                   </div>
+                </div>
+
+                {/* Redes Sociales Oficiales del Administrador / Plataforma */}
+                <div className="p-4 sm:p-5 rounded-3xl bg-muted/40 border border-border">
+                  <SocialProfilesEditor
+                    value={formData.socialProfiles || []}
+                    onChange={(next) => setFormData({ ...formData, socialProfiles: next })}
+                    title={isCubaMode ? 'Mis Redes Sociales Oficiales (Cuba)' : `Redes Sociales Oficiales (${activeCountryProfile.name})`}
+                    description="Elige las redes sociales que utilizas para tus campañas y el promotor diario de productos. Puedes agregar página de Facebook, grupos, Instagram, TikTok, canal de WhatsApp, Telegram o tu feed RSS de podcast."
+                    suggestions={isCubaMode ? DEFAULT_CUBA_ADMIN_SOCIAL_SUGGESTIONS : undefined}
+                    suggestionsLabel="Cargar mis redes base (Facebook, WhatsApp y Podcast)"
+                  />
                 </div>
               </div>
             )}

@@ -9,6 +9,12 @@ import {
 } from './wholesalePricing';
 import { getProductActivePromotion, calculateProductPriceWithPromo } from './promotionEngine';
 import { sanitizeDemoProductData } from './productImageSanitizer';
+import {
+  CountryProfile,
+  getCachedActiveCountryProfile,
+  getEnabledCurrenciesForCountry,
+  isCubaProfile
+} from '../config/countryProfiles';
 
 export interface PublicWholesaleTierSummary {
   minPackages: number;
@@ -158,9 +164,11 @@ export function buildAgentStoreSummary(
   const origin = cleanBaseUrl(baseUrl);
   const slug = store.slug || store.id;
   const s = store.settings || ({} as Store['settings']);
+  const activeCountry = getCachedActiveCountryProfile();
+  const baseCur = activeCountry.defaultCurrency;
   const currencies = Array.isArray(s.enabledCurrencies) && s.enabledCurrencies.length > 0
     ? s.enabledCurrencies
-    : [s.mainCurrency || 'CUP'];
+    : [s.mainCurrency || baseCur];
 
   return {
     id: store.id,
@@ -178,8 +186,8 @@ export function buildAgentStoreSummary(
       ...(store.location?.coordinates ? { coordinates: store.location.coordinates } : {})
     },
     currencies,
-    mainCurrency: s.mainCurrency || currencies[0] || 'CUP',
-    exchangeRates: s.exchangeRates || { CUP: 1, MLC: 320, USD: 330 },
+    mainCurrency: s.mainCurrency || currencies[0] || baseCur,
+    exchangeRates: s.exchangeRates || (isCubaProfile(activeCountry) ? { CUP: 1, MLC: 320, USD: 330 } : { [baseCur]: 1, USD: 1 }),
     paymentMethods: Array.isArray(s.activePaymentMethods) && s.activePaymentMethods.length > 0
       ? s.activePaymentMethods
       : ['cash', 'transfer'],
@@ -288,7 +296,7 @@ export function buildAgentProductOffer(
     ...(product.weightContent ? { weightContent: product.weightContent } : {}),
     price: effectiveBasePrice,
     regularPrice,
-    currency: product.currency || store.settings?.mainCurrency || 'CUP',
+    currency: product.currency || store.settings?.mainCurrency || getCachedActiveCountryProfile().defaultCurrency,
     stock: stockNum,
     availability: stockNum > 0 ? 'InStock' : 'OutOfStock',
     image: resolveAbsoluteImage(product.image || product.imageUrl, origin),
@@ -322,8 +330,10 @@ export function buildStoreSchemaOrgGraph(
     ratingAverage?: number;
     ratingCount?: number;
     limitItems?: number;
+    countryProfile?: CountryProfile;
   }
 ): Record<string, any> {
+  const activeCountry = options?.countryProfile || getCachedActiveCountryProfile();
   const origin = cleanBaseUrl(baseUrl);
   const slug = store.slug || store.id;
   const storeUrl = `${origin}/store/${encodeURIComponent(slug)}`;
@@ -338,11 +348,13 @@ export function buildStoreSchemaOrgGraph(
   const paymentAccepted = summary.paymentMethods
     .map((m) =>
       m === 'cash'
-        ? 'Efectivo contra entrega'
+        ? activeCountry.paymentLabels.cashLabel || 'Efectivo contra entrega'
         : m === 'transfer'
-        ? 'Transfermóvil / EnZona'
+        ? activeCountry.useCubaPaymentRails
+          ? 'Transfermóvil / EnZona'
+          : activeCountry.paymentLabels.transferSubtitle || activeCountry.paymentLabels.transferLabel || 'Transferencia Bancaria'
         : m === 'zelle'
-        ? 'Zelle'
+        ? activeCountry.paymentLabels.digitalLabel || 'Zelle'
         : m
     )
     .join(', ');
@@ -362,9 +374,9 @@ export function buildStoreSchemaOrgGraph(
       streetAddress: summary.location.address || undefined,
       addressLocality: summary.location.municipality || summary.location.locality || undefined,
       addressRegion: summary.location.province || undefined,
-      addressCountry: 'CU'
+      addressCountry: activeCountry.code === 'CUSTOM' ? undefined : activeCountry.code
     },
-    areaServed: [summary.location.municipality, summary.location.province, 'Cuba']
+    areaServed: [summary.location.municipality, summary.location.province, activeCountry.name]
       .filter(Boolean)
       .join(', '),
     potentialAction: {
@@ -518,8 +530,10 @@ export function renderStoreCatalogMarkdown(
   products: Product[],
   baseUrl: string = '',
   filters?: { q?: string; category?: string; inStockOnly?: boolean; maxPrice?: number },
-  promotions?: Promotion[]
+  promotions?: Promotion[],
+  countryProfile?: CountryProfile
 ): string {
+  const activeCountry = countryProfile || getCachedActiveCountryProfile();
   const origin = cleanBaseUrl(baseUrl);
   const summary = buildAgentStoreSummary(store, origin, products.length);
   const activeProducts = products
@@ -534,7 +548,7 @@ export function renderStoreCatalogMarkdown(
   lines.push('## Datos de la Tienda');
   lines.push(`- **ID / Slug**: \`${summary.id}\` / \`${summary.slug}\``);
   lines.push(
-    `- **Ubicación**: ${[summary.location.locality, summary.location.municipality, summary.location.province, 'Cuba'].filter(Boolean).join(', ')}`
+    `- **Ubicación**: ${[summary.location.locality, summary.location.municipality, summary.location.province, activeCountry.name].filter(Boolean).join(', ')}`
   );
   if (summary.location.address) lines.push(`- **Dirección**: ${summary.location.address}`);
   lines.push(`- **Moneda principal**: ${summary.mainCurrency} (Acepta: ${summary.currencies.join(', ')})`);
@@ -609,13 +623,15 @@ export function renderPlazaCatalogMarkdown(
   stores: Store[],
   productsByStore: Record<string, Product[]>,
   baseUrl: string = '',
-  filters?: { q?: string; province?: string; municipality?: string; category?: string }
+  filters?: { q?: string; province?: string; municipality?: string; category?: string },
+  countryProfile?: CountryProfile
 ): string {
+  const activeCountry = countryProfile || getCachedActiveCountryProfile();
   const origin = cleanBaseUrl(baseUrl);
   const lines: string[] = [];
   lines.push('# PaTí Plaza Digital — Directorio para Agentes de IA');
   lines.push('');
-  lines.push('> Plataforma multi-tienda de comercio local en Cuba con soporte para mayoreo por empaques, cálculo de envíos y checkout confirmado por WhatsApp.');
+  lines.push(`> Plataforma multi-tienda de comercio local en ${activeCountry.name} con soporte para mayoreo por empaques, cálculo de envíos y checkout confirmado por WhatsApp.`);
   lines.push('');
 
   if (filters && (filters.q || filters.province || filters.municipality || filters.category)) {
@@ -659,13 +675,17 @@ export function renderPlazaCatalogMarkdown(
 export function renderLlmsTxt(
   stores: Store[],
   productsByStore: Record<string, Product[]>,
-  baseUrl: string = ''
+  baseUrl: string = '',
+  countryProfile?: CountryProfile
 ): string {
+  const activeCountry = countryProfile || getCachedActiveCountryProfile();
+  const isCuba = isCubaProfile(activeCountry);
+  const supportedCurrencies = getEnabledCurrenciesForCountry(activeCountry).filter((c) => c !== 'ZELLE');
   const origin = cleanBaseUrl(baseUrl);
   const lines: string[] = [
     '# PaTí Plaza Digital',
     '',
-    '> Directorio y plataforma multi-tienda cubana sincronizada en tiempo real para compradores humanos y asistentes de compras de IA (ChatGPT, Claude, Gemini, Perplexity, navegadores WebMCP y clientes UCP/MCP).',
+    `> Directorio y plataforma multi-tienda en ${activeCountry.name} sincronizada en tiempo real para compradores humanos y asistentes de compras de IA (ChatGPT, Claude, Gemini, Perplexity, navegadores WebMCP y clientes UCP/MCP).`,
     '',
     '## Cómo consultar e interactuar con este catálogo',
     `- **Manifiesto UCP (Universal Commerce Protocol)**: ${origin}/.well-known/ucp`,
@@ -687,7 +707,7 @@ export function renderLlmsTxt(
       `### ${st.name} (\`${slug}\`)`
     );
     lines.push(
-      `- **Ubicación**: ${loc || 'Cuba'} | **Productos activos**: ${prods.length}`
+      `- **Ubicación**: ${loc || activeCountry.name} | **Productos activos**: ${prods.length}`
     );
     lines.push(
       `- **URL tienda**: ${origin}/store/${encodedSlug}`
@@ -709,22 +729,36 @@ export function renderLlmsTxt(
   }
 
   lines.push('## Reglas de Compra y Seguridad');
-  lines.push('- Todos los precios públicos están expresados en CUP, MLC o USD según cada tienda.');
+  lines.push(
+    `- Todos los precios públicos están expresados en ${isCuba ? 'CUP, MLC o USD' : supportedCurrencies.join(', ')} según cada tienda.`
+  );
   lines.push('- Las compras por empaque (cajas, paquetes, sacos) aplican escalas decrecientes automáticas calculadas por `/api/ai/quote`.');
   lines.push('- Todo pedido preparado por un asistente IA requiere revisión y confirmación final del comprador humano antes de enviarse por WhatsApp.');
 
   return lines.join('\n');
 }
 
-export function renderUcpManifest(stores: Store[], baseUrl: string = '') {
+export function renderUcpManifest(
+  stores: Store[],
+  baseUrl: string = '',
+  countryProfile?: CountryProfile
+) {
+  const activeCountry = countryProfile || getCachedActiveCountryProfile();
+  const isCuba = isCubaProfile(activeCountry);
+  const supportedCurrencies = isCuba
+    ? ['CUP', 'MLC', 'USD']
+    : Array.from(new Set([activeCountry.defaultCurrency, 'USD', 'EUR']));
+  const supportedPaymentMethods = activeCountry.useCubaPaymentRails
+    ? ['cash_on_delivery', 'transfermovil', 'enzona', 'zelle']
+    : ['cash_on_delivery', 'bank_transfer', 'digital_payment'];
   const origin = cleanBaseUrl(baseUrl);
   return {
     ucp: {
       version: '2026-01-11',
       merchant: {
         name: 'PaTí Plaza Digital',
-        country: 'CU',
-        description: 'Plataforma multi-tienda de comercio local y mayorista en Cuba.',
+        country: activeCountry.code === 'CUSTOM' ? undefined : activeCountry.code,
+        description: `Plataforma multi-tienda de comercio local y mayorista en ${activeCountry.name}.`,
         url: origin || '/',
         llmsTxt: `${origin}/llms.txt`
       },
@@ -762,8 +796,8 @@ export function renderUcpManifest(stores: Store[], baseUrl: string = '') {
           name: 'dev.ucp.shopping.checkout_handoff',
           mode: 'human_confirmed_redirect',
           checkoutUrl: `${origin}/Cart`,
-          supportedPaymentMethods: ['cash_on_delivery', 'transfermovil', 'enzona', 'zelle'],
-          supportedCurrencies: ['CUP', 'MLC', 'USD']
+          supportedPaymentMethods,
+          supportedCurrencies
         }
       ],
       webMcpTools: [

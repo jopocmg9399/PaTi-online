@@ -587,14 +587,47 @@ export const CURRENCY_METADATA: Record<string, { label: string; symbol: string; 
 };
 
 /**
+ * Lee el código de país inicial desde variables de entorno (Render / Vite / Node).
+ * Permite que un despliegue nuevo (ej. República Dominicana) arranque en `DO`
+ * desde el primer segundo, antes de guardar la configuración en Firestore.
+ * Cuando la variable no está definida, SIEMPRE retorna `CU` para no alterar PaTí Cuba.
+ */
+export function getEnvDefaultCountryCode(): CountryCode {
+  let raw = '';
+  try {
+    if (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_COUNTRY_CODE) {
+      raw = String((import.meta as any).env.VITE_COUNTRY_CODE);
+    }
+  } catch {
+    // ignore in non-ESM runtimes
+  }
+  if (!raw) {
+    try {
+      if (typeof process !== 'undefined' && process.env) {
+        raw = String(process.env.VITE_COUNTRY_CODE || process.env.COUNTRY_CODE || '');
+      }
+    } catch {
+      // ignore in browser runtimes
+    }
+  }
+  const normalized = raw.trim().toUpperCase() as CountryCode;
+  if (normalized && normalized !== 'CUSTOM' && normalized in COUNTRY_PRESETS) {
+    return normalized;
+  }
+  return 'CU';
+}
+
+/**
  * Resuelve el perfil regional activo a partir de PlatformSettings.
- * Por seguridad y compatibilidad total, cuando no está definido SIEMPRE retorna Cuba (CU).
+ * Si no hay configuración guardada todavía, usa `VITE_COUNTRY_CODE` (si existe y es válido)
+ * o Cuba (`CU`) por defecto para mantener compatibilidad total con PaTí Cuba.
  */
 export function resolveActiveCountryProfile(
   platformSettings?: Partial<PlatformSettings> | null
 ): CountryProfile {
-  const code = (platformSettings?.countryCode || platformSettings?.countryConfig?.code || 'CU') as CountryCode;
-  const base = COUNTRY_PRESETS[code] || COUNTRY_PRESETS.CU;
+  const defaultCode = getEnvDefaultCountryCode();
+  const code = (platformSettings?.countryCode || platformSettings?.countryConfig?.code || defaultCode) as CountryCode;
+  const base = COUNTRY_PRESETS[code] || COUNTRY_PRESETS[defaultCode] || COUNTRY_PRESETS.CU;
   const ov: CountryConfigOverride | undefined = platformSettings?.countryConfig;
 
   if (!ov) return { ...base, showFlagOnLogo: true };
@@ -914,7 +947,7 @@ export function getCloneReadinessChecklist(params: {
       id: 'firebase-separated',
       label: 'Base de datos Firebase separada de PaTí Cuba',
       detail: usingCubaDb
-        ? 'Actualmente conectado a la base original de Cuba. En una copia (Remix), crea o vincula un proyecto Firebase nuevo antes de registrar tiendas reales.'
+        ? 'Actualmente conectado a la base original de Cuba. Para otro país, crea un servicio nuevo en Render desde la misma rama main con su propio proyecto Firebase en variables de entorno (VITE_FIREBASE_*).'
         : 'Conectado a un proyecto/base de datos independiente de PaTí Cuba.',
       done: !usingCubaDb,
       severity: 'critical',
@@ -923,7 +956,7 @@ export function getCloneReadinessChecklist(params: {
       id: 'country-selected',
       label: `País y moneda definidos (${profile.flag} ${profile.name} · ${profile.defaultCurrency})`,
       detail: isCuba
-        ? 'Modo Cuba activo por defecto (sin afectar la app publicada). En el clon selecciona República Dominicana, Uruguay u otro país.'
+        ? 'Modo Cuba activo por defecto (sin afectar la app publicada). En el servicio de Render del nuevo país selecciona República Dominicana, Uruguay u otro país.'
         : `Prefijo ${profile.phoneDisplayPrefix}, mapa centrado y regiones de ${profile.name} listas.`,
       done: !isCuba,
       severity: 'recommended',
@@ -933,7 +966,7 @@ export function getCloneReadinessChecklist(params: {
       label: 'Métodos de pago locales (sin Transfermóvil / EnZona / MLC fuera de Cuba)',
       detail:
         isCuba || profile.useCubaPaymentRails
-          ? 'Los rieles de Cuba siguen activos. Desactívalos en el clon para mostrar solo métodos de pago del nuevo país.'
+          ? 'Los rieles de Cuba siguen activos. Desactívalos en la instancia del nuevo país para mostrar solo sus métodos de pago locales.'
           : `Rieles cubanos desactivados. Se muestra: ${profile.paymentLabels.transferLabel}, ${profile.paymentLabels.digitalLabel} y ${profile.paymentLabels.cashLabel}.`,
       done: !isCuba && !profile.useCubaPaymentRails && profile.hideMlcCurrency,
       severity: 'recommended',

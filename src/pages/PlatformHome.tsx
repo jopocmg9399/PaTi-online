@@ -981,7 +981,7 @@ export default function PlatformHome() {
             : PATI_PLATFORM_LOGO_URL
         }
         type="website"
-        keywords={["tiendas Cuba", "comercios locales", "directorio negocios", "catálogo digital", "PaTí Plaza Digital"]}
+        keywords={[`tiendas ${activeCountry.name}`, "comercios locales", "directorio negocios", "catálogo digital", "PaTí Plaza Digital"]}
         alternateLinks={typeof window !== 'undefined' ? [
           { type: 'text/plain', href: `${window.location.origin}/llms.txt`, title: 'PaTí Plaza Digital — llms.txt' },
           { type: 'text/markdown', href: `${window.location.origin}/api/ai/catalog?format=markdown`, title: 'PaTí Plaza — Catálogo Markdown IA' },
@@ -2366,7 +2366,7 @@ export default function PlatformHome() {
                       onClick={handleClearGeoFilters}
                       className="rounded-xl font-bold text-xs"
                     >
-                      Buscar en toda Cuba
+                      {isCuba ? 'Buscar en toda Cuba' : `Buscar en todo ${activeCountry.name}`}
                     </Button>
                   )}
                   <Button
@@ -2555,7 +2555,7 @@ export default function PlatformHome() {
                     store.settings?.storeImage ||
                     (isBodega ? '/bodega_criolla_destacada.jpg' : '') ||
                     bannerSrc;
-                  const fullLocStr = formatLocation(store.location) || 'Cuba';
+                  const fullLocStr = formatLocation(store.location) || activeCountry.name;
                   const rawAddress = (store.location?.address || store.settings?.address || '').trim();
                   const showDistinctAddress =
                     Boolean(rawAddress) &&
@@ -2962,7 +2962,10 @@ export default function PlatformHome() {
                 Búsquedas sugeridas:
               </span>
               <div className="flex flex-wrap justify-center gap-2">
-                {['Arroz', 'Aceite', 'Cerveza', 'Café', 'Vedado', 'Habana', 'Sagua'].map(word => (
+                {(isCuba
+                  ? ['Arroz', 'Aceite', 'Cerveza', 'Café', 'Vedado', 'Habana', 'Sagua']
+                  : ['Arroz', 'Aceite', 'Café', 'Pan', activeCountry.defaultCity, activeCountry.defaultRegion]
+                ).filter(Boolean).map(word => (
                   <button
                     key={word}
                     type="button"
@@ -2984,7 +2987,7 @@ export default function PlatformHome() {
                   onClick={handleClearGeoFilters}
                   className="rounded-xl text-xs font-bold"
                 >
-                  Ampliar búsqueda a toda Cuba
+                  {isCuba ? 'Ampliar búsqueda a toda Cuba' : `Ampliar búsqueda a todo ${activeCountry.name}`}
                 </Button>
               )}
               <Button

@@ -1,6 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { RefreshCw, AlertTriangle, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { attemptSingleChunkReload, isDynamicImportError } from '../utils/lazyWithRetry';
 
 interface Props {
   children: ReactNode;
@@ -32,6 +33,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('🚨 Error capturado por ErrorBoundary de PaTí:', error, errorInfo);
+    if (isDynamicImportError(error)) {
+      attemptSingleChunkReload();
+    }
     this.setState({ errorInfo });
   }
 

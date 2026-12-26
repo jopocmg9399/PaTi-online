@@ -163,7 +163,7 @@ export default function AgentCatalogModal({
           </p>
           <ul className="space-y-1.5 list-disc pl-4">
             <li>
-              <strong className="text-foreground">1. Carta de presentación automática (llms.txt y UCP):</strong> Cuando un asistente como ChatGPT, Claude o Gemini busca dónde comprar en Cuba, lee estos índices oficiales para descubrir tu tienda, horario, municipio y monedas sin confusión.
+              <strong className="text-foreground">1. Carta de presentación automática (llms.txt y UCP):</strong> Cuando un asistente como ChatGPT, Claude o Gemini busca dónde comprar en tu país, lee estos índices oficiales para descubrir tu tienda, horario, ubicación y monedas sin confusión.
             </li>
             <li>
               <strong className="text-foreground">2. Menú limpio sin adornos (Markdown y JSON):</strong> Las personas ven fotos y botones; las IAs leen automáticamente el mismo catálogo en texto ordenado para comparar precios y escalas de mayoreo sin gastar megas ni equivocarse.

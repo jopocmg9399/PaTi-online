@@ -55,9 +55,9 @@ export default function WelcomeTutorial({
       return [
         {
           id: 'platform-welcome',
-          badge: 'Primer Inicio • Plaza Central',
+          badge: 'Primer Inicio • Control Global',
           title: '¡Bienvenido al Control Global de PaTí!',
-          text: 'Desde este panel supervisas toda la Plaza: tiendas activas, finanzas consolidadas, comisiones y categorías oficiales de Cuba.',
+          text: 'Desde este panel supervisas toda la Plaza en moneda local, USD y EUR: tiendas activas, finanzas consolidadas, comisiones, accionistas y países conectados.',
           tip: 'Puedes avanzar paso a paso o volver a abrir esta guía cuando quieras desde "Guía Admin".',
           attachTo: {
             element: ['#tour-dashboard-store-info', '#tour-dashboard-mobile-badge'],
@@ -65,10 +65,31 @@ export default function WelcomeTutorial({
           },
         },
         {
+          id: 'platform-master',
+          badge: 'Multi-País',
+          title: 'Panel Maestro y Asistente Nuevo País',
+          text: 'Supervisa Cuba, República Dominicana, Uruguay y otros países desde un solo lugar. Usa el botón "Asistente Nuevo País" para preparar cualquier país en 3 pasos sencillos.',
+          tip: 'Todos los países comparten tu mismo repositorio maestro (rama main) con bases de Firebase independientes.',
+          attachTo: {
+            element: ['[data-tour-nav="master"]', '#tour-dashboard-mobile-menu-btn'],
+            on: 'right',
+          },
+        },
+        {
+          id: 'platform-shareholders',
+          badge: 'Accionistas',
+          title: 'Accionistas, Reparto y Pagos Externos',
+          text: 'Gestiona la cuenta bancaria receptora del socio del país, el porcentaje de reparto, tu cuenta USD visible para pagos y los comprobantes externos — siempre en moneda local, USD y EUR.',
+          attachTo: {
+            element: ['[data-tour-nav="shareholders"]', '#tour-dashboard-mobile-menu-btn'],
+            on: 'right',
+          },
+        },
+        {
           id: 'platform-stores',
           badge: 'Gestión de Comercios',
           title: 'Negocios y Tiendas Registradas',
-          text: 'Revisa todas las tiendas reales y de prueba de la Plaza, verifica su estado o entra directamente a asistir a cualquier negocio.',
+          text: 'Revisa todas las tiendas reales y de prueba de la Plaza, verifica su plan PaTí+ o entra directamente a asistir a cualquier negocio.',
           attachTo: {
             element: ['[data-tour-nav="stores"]', '#tour-dashboard-mobile-menu-btn'],
             on: 'right',
@@ -77,8 +98,8 @@ export default function WelcomeTutorial({
         {
           id: 'platform-finance',
           badge: 'Finanzas y Comisiones',
-          title: 'Finanzas, Comisiones y Métricas',
-          text: 'Consulta el movimiento económico global, las liquidaciones por tienda y los gráficos de rendimiento.',
+          title: 'Finanzas, Comisiones y Métricas (Local + USD + EUR)',
+          text: 'Consulta el movimiento económico global, liquidez por canal y comisiones por tienda, siempre convertidas automáticamente a moneda local, USD y EUR.',
           attachTo: {
             element: ['[data-tour-nav="finance"]', '[data-tour-nav="commissions"]', '#tour-dashboard-mobile-menu-btn'],
             on: 'right',
@@ -87,14 +108,14 @@ export default function WelcomeTutorial({
         {
           id: 'platform-settings',
           badge: 'Configuración Global',
-          title: 'Parámetros Generales de la Plaza',
-          text: 'Actualiza el logotipo, nombre de la plataforma, categorías maestras y avisos de nuevas versiones para todas las tiendas.',
+          title: 'Monedas, Cuenta USD y Parámetros de la Plaza',
+          text: 'Actualiza el país, las tasas USD/EUR, tu cuenta USD directa (ubicada justo debajo de la cuenta local/CUP), los planes PaTí+ y simula otros países sin afectar Cuba.',
           attachTo: {
             element: ['[data-tour-nav="platform-settings"]', '#tour-dashboard-mobile-menu-btn'],
             on: 'right',
           },
-          navigatePath: '/Dashboard/stores',
-          navigateLabel: 'Ver Negocios',
+          navigatePath: '/Dashboard/master',
+          navigateLabel: 'Abrir Panel Maestro',
         },
       ];
     }
@@ -106,7 +127,7 @@ export default function WelcomeTutorial({
         id: 'admin-welcome',
         badge: 'Primer Inicio de Sesión',
         title: `¡Bienvenido al Panel de ${displayStore}!`,
-        text: 'Este es tu centro de mando. En menos de 1 minuto te mostramos dónde cargar productos, controlar tu almacén con QR, imprimir tiques térmicos y configurar tus envíos por GPS.',
+        text: 'Este es tu centro de mando. En menos de 1 minuto te mostramos dónde cargar productos, controlar tu almacén con QR, imprimir tiques térmicos, ver tus finanzas en moneda local/USD/EUR y configurar envíos GPS.',
         tip: 'Puedes saltar en cualquier momento o repetir este recorrido desde "Guía Admin".',
         attachTo: {
           element: ['#tour-dashboard-store-info', '#tour-dashboard-mobile-badge'],
@@ -158,7 +179,7 @@ export default function WelcomeTutorial({
         id: 'admin-dispatch',
         badge: 'Paso 5 • Logística y Caja',
         title: 'Despacho de Entregas y Cierre de Día',
-        text: 'Coordina a tus mensajeros con enlace directo a la ruta GPS en Google Maps y, al terminar la jornada, cuadra efectivo y transferencias con tu comprobante PDF en Cierre de Día.',
+        text: 'Coordina a tus mensajeros con enlace directo a la ruta GPS en el mapa y, al terminar la jornada, cuadra efectivo y transferencias con tu comprobante PDF en Cierre de Día.',
         attachTo: {
           element: ['[data-tour-nav="dispatch"]', '[data-tour-nav="closing"]', '#tour-dashboard-mobile-menu-btn'],
           on: 'right',
@@ -167,9 +188,9 @@ export default function WelcomeTutorial({
       {
         id: 'admin-settings',
         badge: 'Paso 6 • Ajustes Esenciales',
-        title: 'Configura tu GPS, Tarifas e Impresora',
-        text: 'Fija el punto GPS exacto de tu negocio, define tarifas de entrega a domicilio (por km, fijas o por zonas), tus métodos de pago y el ancho del rollo térmico (58 mm u 80 mm).',
-        tip: 'Te recomendamos revisar Configuración antes de compartir tu enlace al público.',
+        title: 'GPS, Tarifas, Monedas y Plan PaTí+',
+        text: 'Fija el punto GPS exacto de tu negocio, tus tarifas de envío, métodos de pago locales, impresora térmica (58/80 mm) y consulta tu suscripción PaTí+ o manuales en Soporte.',
+        tip: 'Puedes descargar el Manual de Operaciones actualizado en PDF desde la sección Soporte.',
         attachTo: {
           element: ['[data-tour-nav="settings"]', '#tour-dashboard-mobile-menu-btn'],
           on: 'right',

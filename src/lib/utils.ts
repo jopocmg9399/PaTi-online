@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { getCachedActiveCountryProfile } from "../config/countryProfiles"
 
 export function formatLocation(location: any) {
   if (!location) return '';
@@ -8,7 +9,9 @@ export function formatLocation(location: any) {
   if (locality && locality.trim()) parts.push(locality.trim());
   if (municipality && municipality.trim()) parts.push(municipality.trim());
   if (province && province.trim()) parts.push(province.trim());
-  return parts.join(', ') + (parts.length > 0 ? ', Cuba' : 'Cuba');
+  const countryName = getCachedActiveCountryProfile().name || '';
+  if (parts.length === 0) return countryName;
+  return countryName ? `${parts.join(', ')}, ${countryName}` : parts.join(', ');
 }
 
 export function cn(...inputs: ClassValue[]) {

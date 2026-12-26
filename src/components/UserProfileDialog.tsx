@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '../context/AuthContext';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import { loginWithGoogle, switchGoogleAccount, logout } from '../firebase';
 import {
   User,
@@ -355,7 +356,13 @@ export default function UserProfileDialog() {
                               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                                 <span className="truncate">{ord.storeName || 'Tienda PaTí'} • {ord.items?.length || 0} art.</span>
                                 <span className="font-bold text-foreground shrink-0">
-                                  ${(ord.totalCUP || ord.total || 0).toLocaleString()} {ord.totalMLC > 0 ? `+ ${ord.totalMLC} MLC` : 'CUP'}
+                                  {(() => {
+                                    const _cp = getCachedActiveCountryProfile();
+                                    const _cu = isCubaProfile(_cp);
+                                    const _cur = _cu ? 'CUP' : _cp.defaultCurrency;
+                                    const base = (ord.totalCUP || ord.total || 0).toLocaleString();
+                                    return _cu && ord.totalMLC > 0 ? `$${base} + ${ord.totalMLC} MLC` : `$${base} ${_cur}`;
+                                  })()}
                                 </span>
                               </div>
                               <div className="pt-1 flex justify-end">
@@ -513,7 +520,7 @@ export default function UserProfileDialog() {
                       <Input
                         value={municipality}
                         onChange={(e) => setMunicipality(e.target.value)}
-                        placeholder="Ej: Vedado, Plaza de la Revolución"
+                        placeholder={isCubaProfile(getCachedActiveCountryProfile()) ? 'Ej: Vedado, Plaza de la Revolución' : `Ej: ${getCachedActiveCountryProfile().localityPlaceholder || getCachedActiveCountryProfile().defaultCity}`}
                         className="h-9 text-xs rounded-xl"
                       />
                     </div>

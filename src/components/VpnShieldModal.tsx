@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import {
   Dialog,
   DialogContent,
@@ -41,9 +42,13 @@ export default function VpnShieldModal({
   const { vpn, toggleVpn, setVpnNode, resetTunnel } = useVpn();
   const [isResetting, setIsResetting] = useState(false);
 
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
   const availableNodes = [
-    { id: 'Habana-Direct-Secure-01', name: 'La Habana (Ultra Baja Latencia)', ping: `${vpn.latencyMs} ms`, flag: '🇨🇺' },
-    { id: 'Caribe-Edge-02', name: 'Caribe Regional Proxy (Anti-Bloqueo)', ping: `${vpn.latencyMs + 18} ms`, flag: '🌴' },
+    _cu
+      ? { id: 'Habana-Direct-Secure-01', name: 'La Habana (Ultra Baja Latencia)', ping: `${vpn.latencyMs} ms`, flag: '🇨🇺' }
+      : { id: 'Local-Direct-Secure-01', name: `${_cp.defaultCity} (Ultra Baja Latencia)`, ping: `${vpn.latencyMs} ms`, flag: '🌎' },
+    { id: 'Caribe-Edge-02', name: 'Regional Proxy (Anti-Bloqueo)', ping: `${vpn.latencyMs + 18} ms`, flag: '🌐' },
     { id: 'Miami-Bypass-03', name: 'Miami Cloud Gateway (Alta Velocidad)', ping: `${vpn.latencyMs + 24} ms`, flag: '🇺🇸' },
     { id: 'Madrid-DoH-04', name: 'Madrid DNS Seguro (Máxima Privacidad)', ping: `${vpn.latencyMs + 65} ms`, flag: '🇪🇸' }
   ];
@@ -111,7 +116,7 @@ export default function VpnShieldModal({
                   VPN & Navegación Libre <span className="normal-case">PaTí</span>
                 </DialogTitle>
                 <DialogDescription className="text-emerald-100/90 text-[11px] sm:text-xs font-medium line-clamp-2">
-                  Cifrado de datos punto a punto para navegación fluida y sin bloqueos en Cuba.
+                  Cifrado de datos punto a punto para navegación fluida y sin bloqueos en {_cp.name}.
                 </DialogDescription>
               </div>
             </div>
@@ -164,13 +169,13 @@ export default function VpnShieldModal({
               </div>
               <div className="min-w-0">
                 <div className="font-black text-xs uppercase text-foreground flex items-center gap-1.5 flex-wrap">
-                  <span>Ubicación Local en Cuba</span>
+                  <span>Ubicación Local en {_cp.name}</span>
                   <Badge className="bg-emerald-500 text-slate-950 font-black text-[8px] sm:text-[9px] px-1 py-0 h-4">PRESERVADA</Badge>
                 </div>
                 <p className="text-[10px] sm:text-[11px] text-muted-foreground font-medium truncate">
                   {userGpsCoords 
-                    ? `${userGpsCoords.lat.toFixed(4)}° N, ${userGpsCoords.lng.toFixed(4)}° W (Comercios y mapas de Cuba activos)`
-                    : 'Tiendas locales y tarifas de mensajería calculadas en Cuba'}
+                    ? `${userGpsCoords.lat.toFixed(4)}° N, ${userGpsCoords.lng.toFixed(4)}° W (Comercios y mapas de ${_cp.name} activos)`
+                    : `Tiendas locales y tarifas de mensajería calculadas en ${_cp.name}`}
                 </p>
               </div>
             </div>
@@ -195,7 +200,7 @@ export default function VpnShieldModal({
               <span>Túnel Transparente Cero-Configuración</span>
             </div>
             <p className="leading-snug">
-              Desvía de forma invisible el tráfico hacia infraestructuras internacionales con acceso restringido para Cuba, manteniendo intacta tu posición cubana para tiendas cercanas, precios de envío y mapas.
+              Desvía de forma invisible el tráfico hacia infraestructuras internacionales con acceso restringido para {_cp.name}, manteniendo intacta tu posición local para tiendas cercanas, precios de envío y mapas.
             </p>
           </div>
 

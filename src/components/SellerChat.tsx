@@ -14,6 +14,7 @@ import { Store } from '../types';
 import FormattedChatText from './FormattedChatText';
 import { isDemoWhatsAppNumberOrStore, openWhatsAppOrDemoSimulator } from '../utils/whatsappOrder';
 import { getStoreFromOfflineCache } from '../utils/offlineCache';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 interface SellerChatProps {
   storeId: string;
@@ -32,14 +33,23 @@ interface ChatMessage {
   policySlug?: string;
 }
 
-const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  cash: 'Efectivo contra entrega',
-  transfer: 'Transferencia bancaria (Transfermóvil / EnZona)',
-  zelle: 'Zelle (USD)',
-  card: 'Tarjeta bancaria / EnZona',
-  mlc: 'Transferencia MLC',
-  cup: 'Efectivo o transferencia en CUP',
+const getPaymentMethodLabel = (key: string): string => {
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
+  const _cur = _cu ? 'CUP' : _cp.defaultCurrency;
+  const map: Record<string, string> = {
+    cash: 'Efectivo contra entrega',
+    transfer: _cu ? 'Transferencia bancaria (Transfermóvil / EnZona)' : 'Transferencia bancaria',
+    zelle: _cu ? 'Zelle (USD)' : 'Pago digital internacional',
+    card: _cu ? 'Tarjeta bancaria / EnZona' : 'Tarjeta bancaria / Pago digital',
+    mlc: _cu ? 'Transferencia MLC' : `Transferencia ${_cur}`,
+    cup: `Efectivo o transferencia en ${_cur}`,
+  };
+  return map[key] || key;
 };
+const PAYMENT_METHOD_LABELS: Record<string, string> = new Proxy({} as Record<string, string>, {
+  get: (_target, prop) => typeof prop === 'string' ? getPaymentMethodLabel(prop) : '',
+});
 
 function formatLocationText(store?: Store | null): string {
   if (!store) return '';

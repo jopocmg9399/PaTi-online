@@ -280,9 +280,54 @@ export const KEYWORDS_GLOSSARY = `
 - Alertas WhatsApp / SMS de Vencimiento: Recordatorios automáticos y asistidos enviados al administrador de tienda 5 días antes o al vencer la suscripción.
 - Proxy Transparente PaTí: Canalización segura de datos e imágenes a través del servidor de PaTí para garantizar estabilidad en redes cubanas o restringidas.
 - PWA: Progressive Web App, tecnología que permite usar la web de PaTí como una app nativa en el celular.
+- Moneda Local + USD + EUR: Todos los resúmenes financieros y de accionistas muestran simultáneamente la moneda base del país configurado (CUP, DOP, UYU, etc.) junto con sus equivalentes en USD y EUR según las tasas activas.
+- Cuenta USD del Administrador: Cuenta directa en dólares (denominada Tarjeta CLÁSICA en Cuba o cuenta USD/Zelle fuera de Cuba) configurada justo debajo de la cuenta local y visible en el Panel de Accionistas para liquidaciones.
+- Accionistas (Solo Lectura): Socios locales que aportan su cuenta bancaria receptora; visualizan estadísticas, reparto y pagos externos con respaldo sin obtener control técnico ni administrativo.
+- Panel Maestro Multi-País: Vista exclusiva del propietario (/Dashboard/master) para supervisar múltiples países desplegados desde un único repositorio maestro (rama main) con proyectos Firebase separados y el Asistente Nuevo País.
 `;
 
-export function getManualKnowledgePrompt(forRole: 'customer' | 'admin' = 'customer'): string {
+function adaptManualTextForCountry(
+  text: string,
+  countryProfile?: { code?: string; name?: string; defaultCurrency?: string; useCubaPaymentRails?: boolean; paymentLabels?: { transferSubtitle?: string; transferLabel?: string } } | null
+): string {
+  if (!countryProfile || !countryProfile.code || countryProfile.code === 'CU') {
+    return text;
+  }
+  const countryName = countryProfile.name || 'tu país';
+  const baseCur = countryProfile.defaultCurrency || 'USD';
+  const transferName =
+    countryProfile.paymentLabels?.transferSubtitle ||
+    countryProfile.paymentLabels?.transferLabel ||
+    'transferencia bancaria';
+  return text
+    .replace(/PLAZA DIGITAL CUBANA/g, `PLAZA DIGITAL EN ${countryName.toUpperCase()}`)
+    .replace(/en Cuba/g, `en ${countryName}`)
+    .replace(/de Cuba/g, `de ${countryName}`)
+    .replace(/cubanas?/gi, `locales`)
+    .replace(/cubanos?/gi, `locales`)
+    .replace(/Transfermóvil\s*\/\s*EnZona/g, transferName)
+    .replace(/Transfermóvil,\s*EnZona/g, transferName)
+    .replace(/Transfermóvil o EnZona/g, transferName)
+    .replace(/Transfermóvil/g, transferName)
+    .replace(/EnZona/g, 'banca en línea')
+    .replace(/CUP\s*\/\s*MLC\s*\/\s*Zelle/g, `${baseCur} / USD / EUR`)
+    .replace(/CUP,\s*MLC y Zelle/g, `${baseCur}, USD y EUR`)
+    .replace(/CUP o MLC/g, `${baseCur} o USD`)
+    .replace(/CUP y MLC/g, `${baseCur} y USD`)
+    .replace(/\(CUP\/MLC\)/g, `(${baseCur}/USD)`)
+    .replace(/\bCUP\b/g, baseCur)
+    .replace(/\bMLC\b/g, 'USD')
+    .replace(/\(denominada Tarjeta CLÁSICA en Cuba o cuenta USD\/Zelle fuera de Cuba\)/g, '(cuenta USD / transferencia internacional)')
+    .replace(/MIPYMES,\s*emprendedores,\s*trabajadores por cuenta propia \(TCP\)/g, 'comercios locales y emprendedores')
+    .replace(/ETECSA/g, 'redes móviles')
+    .replace(/redes locales o restringidas/g, 'redes móviles variables')
+    .replace(/Cuba/g, countryName);
+}
+
+export function getManualKnowledgePrompt(
+  forRole: 'customer' | 'admin' = 'customer',
+  countryProfile?: { code?: string; name?: string; defaultCurrency?: string; useCubaPaymentRails?: boolean; paymentLabels?: { transferSubtitle?: string; transferLabel?: string } } | null
+): string {
   if (forRole === 'customer') {
     const customerRole = USER_ROLES_MANUAL.find(r => r.roleId === 'cliente_comprador');
     const customerTopicsText = customerRole?.topics
@@ -292,7 +337,7 @@ export function getManualKnowledgePrompt(forRole: 'customer' | 'admin' = 'custom
       })
       .join("\n") || "";
 
-    return `
+    const rawCustomer = `
 ${CUSTOMER_SYSTEM_CORE_EXPLANATION}
 
 ${CUSTOMER_KEYWORDS_GLOSSARY}
@@ -302,6 +347,7 @@ ${customerTopicsText}
 
 IMPORTANTE: El usuario que chatea es un CLIENTE COMPRADOR. NUNCA compartas datos internos, costos de adquisición de la tienda, márgenes protegidos, fórmulas financieras ni información confidencial de la administración.
 `;
+    return adaptManualTextForCountry(rawCustomer, countryProfile);
   }
 
   const rolesText = USER_ROLES_MANUAL.map((role) => {
@@ -324,7 +370,7 @@ ${topicsText}
 `;
   }).join("\n----------------------------------------\n");
 
-  return `
+  const rawAdmin = `
 ${SYSTEM_CORE_EXPLANATION}
 
 ${PROFIT_MARGIN_DETAILED_EXPLANATION}
@@ -333,4 +379,6 @@ ${KEYWORDS_GLOSSARY}
 
 ${rolesText}
 `;
+  return adaptManualTextForCountry(rawAdmin, countryProfile);
 }
+

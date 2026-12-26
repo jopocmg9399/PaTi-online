@@ -10,6 +10,7 @@
     "clean": "rm -rf dist",
     "export-db": "tsx scripts/exportFirestore.ts",
     "seed-trial-store": "tsx scripts/create-trial-store.ts",
+    "docs:build": "tsx scripts/buildAllManuals.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

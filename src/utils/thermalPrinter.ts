@@ -1,5 +1,6 @@
 import { Order, StoreSettings } from '../types';
 import { cleanPackagingName, formatBrandUpper } from '../lib/utils';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 export type ThermalPaperWidth = '58mm' | '80mm';
 
@@ -192,12 +193,15 @@ export function buildPlainTextReceipt(
     lines.push(padLine('ENVIO:', deliveryVal, cols));
   }
 
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
+  const _baseCur = _cu ? 'CUP' : _cp.defaultCurrency;
   lines.push(dblSep);
   if (Number(order.totalCUP) > 0 || !Number(order.totalMLC)) {
     const totalCupVal = Number(order.totalCUP ?? order.total ?? 0);
-    lines.push(padLine('TOTAL CUP:', `$${totalCupVal.toLocaleString()} CUP`, cols));
+    lines.push(padLine(`TOTAL ${_baseCur}:`, `$${totalCupVal.toLocaleString()} ${_baseCur}`, cols));
   }
-  if (Number(order.totalMLC) > 0) {
+  if (_cu && Number(order.totalMLC) > 0) {
     lines.push(padLine('TOTAL MLC:', `$${Number(order.totalMLC).toLocaleString()} MLC`, cols));
   }
   if (order.paymentCurrency && order.convertedTotal) {

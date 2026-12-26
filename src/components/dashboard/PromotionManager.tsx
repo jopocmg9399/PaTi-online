@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { collection, query, where, getDocs, addDoc, doc, deleteDoc, updateDoc, getDoc, setDoc } from 'firebase/firestore';
 import { db, getAuthHeaders } from '../../firebase';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -948,7 +949,7 @@ export default function PromotionManager({ storeId }: PromotionManagerProps) {
                   <Label className="text-xs font-bold">Nombre de la Combinación *</Label>
                   <Input
                     required
-                    placeholder="Ej: Canasta Básica Cubana, Combo Parrillada"
+                    placeholder={isCubaProfile(getCachedActiveCountryProfile()) ? 'Ej: Canasta Básica Cubana, Combo Parrillada' : 'Ej: Canasta Familiar, Combo Parrillada'}
                     value={bundleTitle}
                     onChange={(e) => setBundleTitle(e.target.value)}
                     className="rounded-xl text-xs"

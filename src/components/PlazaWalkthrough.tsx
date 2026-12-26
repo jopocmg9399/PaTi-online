@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PaTiCartMedallion } from './PlatformLogo';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 interface PlazaWalkthroughProps {
   isOpen?: boolean;
@@ -154,32 +155,41 @@ export default function PlazaWalkthrough({
       step: 3,
       title: "Compara y ahorra por mayor",
       subtitle: "Precios claros y empaques económicos",
-      description: "Consulta precios transparentes en Pesos Cubanos (CUP) o MLC. Muchos comercios ofrecen formatos al por mayor (cajas, paquetes, sacos) para pagar menos por cada unidad.",
+      description: (() => {
+        const _cp = getCachedActiveCountryProfile();
+        return isCubaProfile(_cp)
+          ? 'Consulta precios transparentes en Pesos Cubanos (CUP) o MLC. Muchos comercios ofrecen formatos al por mayor (cajas, paquetes, sacos) para pagar menos por cada unidad.'
+          : `Consulta precios transparentes en ${_cp.defaultCurrency}, USD o EUR. Muchos comercios ofrecen formatos al por mayor (cajas, paquetes, sacos) para pagar menos por cada unidad.`;
+      })(),
       tip: "Comprar por empaque completo te garantiza el mejor precio por unidad.",
       icon: <Scale className="w-6 h-6 text-emerald-500" />,
       accentColor: "emerald",
-      renderInteractiveVisual: () => (
-        <div className="bg-slate-900 text-white rounded-2xl p-4 border border-slate-700/80 shadow-md space-y-2.5 text-left">
-          <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">Ejemplo de Ahorro:</div>
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-800/90 border border-slate-700">
-            <div>
-              <div className="text-xs font-bold text-white">Por unidad suelta</div>
-              <div className="text-[10px] text-slate-400">1 unidad</div>
-            </div>
-            <span className="text-xs font-black text-amber-400">$350 CUP</span>
-          </div>
-          <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-950/80 border border-emerald-500/40">
-            <div className="flex items-center gap-1.5">
-              <Boxes className="w-3.5 h-3.5 text-emerald-400" />
+      renderInteractiveVisual: () => {
+        const _cp = getCachedActiveCountryProfile();
+        const _cur = isCubaProfile(_cp) ? 'CUP' : _cp.defaultCurrency;
+        return (
+          <div className="bg-slate-900 text-white rounded-2xl p-4 border border-slate-700/80 shadow-md space-y-2.5 text-left">
+            <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">Ejemplo de Ahorro:</div>
+            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-800/90 border border-slate-700">
               <div>
-                <div className="text-xs font-black text-emerald-300">Caja cerrada (Mayoreo)</div>
-                <div className="text-[10px] text-emerald-400/80">A partir de 1 caja</div>
+                <div className="text-xs font-bold text-white">Por unidad suelta</div>
+                <div className="text-[10px] text-slate-400">1 unidad</div>
               </div>
+              <span className="text-xs font-black text-amber-400">$350 {_cur}</span>
             </div>
-            <span className="text-xs font-black text-emerald-300">$290 CUP c/u</span>
+            <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-950/80 border border-emerald-500/40">
+              <div className="flex items-center gap-1.5">
+                <Boxes className="w-3.5 h-3.5 text-emerald-400" />
+                <div>
+                  <div className="text-xs font-black text-emerald-300">Caja cerrada (Mayoreo)</div>
+                  <div className="text-[10px] text-emerald-400/80">A partir de 1 caja</div>
+                </div>
+              </div>
+              <span className="text-xs font-black text-emerald-300">$290 {_cur} c/u</span>
+            </div>
           </div>
-        </div>
-      )
+        );
+      }
     },
     {
       step: 4,
@@ -189,53 +199,62 @@ export default function PlazaWalkthrough({
       tip: "El medallón del carrito siempre muestra tu total acumulado y cantidad de productos.",
       icon: <ShoppingCart className="w-6 h-6 text-amber-500" />,
       accentColor: "amber",
-      renderInteractiveVisual: () => (
-        <div className="bg-slate-900 text-white rounded-2xl p-4 border border-slate-700/80 shadow-md space-y-3">
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-800 border border-amber-500/40">
-            <div className="flex items-center gap-2">
-              <PaTiCartMedallion className="w-8 h-8 rounded-lg" count={3} />
-              <div className="text-left">
-                <div className="text-xs font-black text-white">Carrito PaTí</div>
-                <div className="text-[10px] text-amber-400 font-bold">$1,250 CUP • 3 artículos</div>
+      renderInteractiveVisual: () => {
+        const _cp = getCachedActiveCountryProfile();
+        const _cur = isCubaProfile(_cp) ? 'CUP' : _cp.defaultCurrency;
+        return (
+          <div className="bg-slate-900 text-white rounded-2xl p-4 border border-slate-700/80 shadow-md space-y-3">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-800 border border-amber-500/40">
+              <div className="flex items-center gap-2">
+                <PaTiCartMedallion className="w-8 h-8 rounded-lg" count={3} />
+                <div className="text-left">
+                  <div className="text-xs font-black text-white">Carrito PaTí</div>
+                  <div className="text-[10px] text-amber-400 font-bold">$1,250 {_cur} • 3 artículos</div>
+                </div>
               </div>
+              <span className="text-[10px] font-black bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md">
+                Arriba a la derecha ↗
+              </span>
             </div>
-            <span className="text-[10px] font-black bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md">
-              Arriba a la derecha ↗
-            </span>
+            <p className="text-[11px] text-slate-400 text-left">
+              Haz clic en el carrito para ver el desglose antes de enviar tu pedido.
+            </p>
           </div>
-          <p className="text-[11px] text-slate-400 text-left">
-            Haz clic en el carrito para ver el desglose antes de enviar tu pedido.
-          </p>
-        </div>
-      )
+        );
+      }
     },
     {
       step: 5,
       title: "Pide directo por WhatsApp",
       subtitle: "Entrega a tu puerta y pagos cómodos",
-      description: "Al tocar 'Enviar Pedido por WhatsApp', tu lista se envía completa y ordenada al comerciante. Coordinan la entrega a domicilio y pagas a tu gusto: Efectivo al recibir, Transfermóvil o EnZona.",
-      tip: "¡Sin trámites complicados! Trato directo con personas de confianza en Cuba.",
+      description: isCubaProfile(getCachedActiveCountryProfile())
+        ? "Al tocar 'Enviar Pedido por WhatsApp', tu lista se envía completa y ordenada al comerciante. Coordinan la entrega a domicilio y pagas a tu gusto: Efectivo al recibir, Transfermóvil o EnZona."
+        : "Al tocar 'Enviar Pedido por WhatsApp', tu lista se envía completa y ordenada al comerciante. Coordinan la entrega a domicilio y pagas a tu gusto: efectivo al recibir, transferencia bancaria o pago digital.",
+      tip: `¡Sin trámites complicados! Trato directo con comercios de confianza en ${getCachedActiveCountryProfile().name}.`,
       icon: <MessageCircle className="w-6 h-6 text-emerald-500" />,
       accentColor: "emerald",
-      renderInteractiveVisual: () => (
-        <div className="bg-slate-900 text-white rounded-2xl p-4 border border-slate-700/80 shadow-md space-y-3">
-          <div className="p-2.5 rounded-xl bg-emerald-600 text-white flex items-center justify-center gap-2 font-black text-xs shadow-md">
-            <MessageCircle className="w-4 h-4 fill-white" />
-            <span>Enviar Pedido por WhatsApp</span>
+      renderInteractiveVisual: () => {
+        const _cu = isCubaProfile(getCachedActiveCountryProfile());
+        return (
+          <div className="bg-slate-900 text-white rounded-2xl p-4 border border-slate-700/80 shadow-md space-y-3">
+            <div className="p-2.5 rounded-xl bg-emerald-600 text-white flex items-center justify-center gap-2 font-black text-xs shadow-md">
+              <MessageCircle className="w-4 h-4 fill-white" />
+              <span>Enviar Pedido por WhatsApp</span>
+            </div>
+            <div className="flex items-center justify-around pt-1 text-[10px] font-bold text-slate-300">
+              <span className="flex items-center gap-1">
+                <Banknote className="w-3.5 h-3.5 text-emerald-400" /> Efectivo
+              </span>
+              <span className="flex items-center gap-1">
+                <CreditCard className="w-3.5 h-3.5 text-blue-400" /> {_cu ? 'Transfermóvil' : 'Transferencia'}
+              </span>
+              <span className="flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" /> {_cu ? 'EnZona' : 'Pago Digital'}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center justify-around pt-1 text-[10px] font-bold text-slate-300">
-            <span className="flex items-center gap-1">
-              <Banknote className="w-3.5 h-3.5 text-emerald-400" /> Efectivo
-            </span>
-            <span className="flex items-center gap-1">
-              <CreditCard className="w-3.5 h-3.5 text-blue-400" /> Transfermóvil
-            </span>
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" /> EnZona
-            </span>
-          </div>
-        </div>
-      )
+        );
+      }
     }
   ];
 

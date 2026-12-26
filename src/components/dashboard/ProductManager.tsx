@@ -23,6 +23,7 @@ import QrBarcodeScannerModal from '../QrBarcodeScannerModal';
 import ProductQrLabelModal from '../ProductQrLabelModal';
 import BulkProductImporterModal from './BulkProductImporterModal';
 import { cn } from '../../lib/utils';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import { 
   generateSlowMoversVolumeCopy, 
   extractVolumeSavingsContext, 
@@ -1786,7 +1787,7 @@ export default function ProductManager({ storeId: propStoreId, store: propStore,
                 Creación de Productos y Precios por Agrupación
               </h2>
               <Badge className="bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider">
-                Para Cuba
+                {isCubaProfile(getCachedActiveCountryProfile()) ? 'Para Cuba' : getCachedActiveCountryProfile().name}
               </Badge>
               <span className="text-xs text-muted-foreground font-semibold">
                 • {effectiveStoreName}
@@ -2171,9 +2172,21 @@ export default function ProductManager({ storeId: propStoreId, store: propStore,
                       onChange={(e) => setFormData({ ...formData, currency: e.target.value as Currency })}
                       className="w-full h-10 px-3 mt-1 rounded-xl border border-input bg-background font-bold text-sm"
                     >
-                      <option value="CUP">CUP (Pesos Cubanos)</option>
-                      <option value="MLC">MLC (Moneda Libremente Convertible)</option>
-                      <option value="USD">USD (Dólares)</option>
+                      {isCubaProfile(getCachedActiveCountryProfile()) ? (
+                        <>
+                          <option value="CUP">CUP (Pesos Cubanos)</option>
+                          <option value="MLC">MLC (Moneda Libremente Convertible)</option>
+                          <option value="USD">USD (Dólares)</option>
+                        </>
+                      ) : (
+                        <>
+                          <option value={getCachedActiveCountryProfile().defaultCurrency}>
+                            {getCachedActiveCountryProfile().defaultCurrency} (Moneda Local)
+                          </option>
+                          {getCachedActiveCountryProfile().defaultCurrency !== 'USD' && <option value="USD">USD (Dólares)</option>}
+                          {getCachedActiveCountryProfile().defaultCurrency !== 'EUR' && <option value="EUR">EUR (Euros)</option>}
+                        </>
+                      )}
                     </select>
                   </div>
 
@@ -2492,7 +2505,9 @@ export default function ProductManager({ storeId: propStoreId, store: propStore,
                 <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/30 rounded-xl text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2">
                   <Box className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block font-bold">Agrupación por Empaque para Cuba:</strong>
+                    <strong className="block font-bold">
+                      {isCubaProfile(getCachedActiveCountryProfile()) ? 'Agrupación por Empaque para Cuba:' : 'Agrupación por Empaque:'}
+                    </strong>
                     Configura presentaciones como <strong>Caja (24 unid)</strong>, <strong>Bulto (50 unid)</strong> o <strong>Paquete (10 unid)</strong>. 
                     El catálogo y el carrito calcularán automáticamente los precios y descuentos por volumen cuando compren por empaques completos.
                   </div>

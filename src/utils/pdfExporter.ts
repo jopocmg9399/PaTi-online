@@ -1,5 +1,6 @@
 import { Order } from '../types';
 import { formatBrandUpper } from '../lib/utils';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 async function getPdfTools() {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
@@ -110,8 +111,11 @@ export async function exportSingleOrderPDF(order: Order, storeName: string, stor
 
   doc.setFontSize(12);
   doc.setTextColor(79, 70, 229);
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
+  const _baseCur = _cu ? 'CUP' : _cp.defaultCurrency;
   doc.text(
-    `TOTAL: $${(order.totalCUP || 0).toLocaleString()} CUP${order.totalMLC ? ` + $${order.totalMLC} MLC` : ''}`,
+    `TOTAL: $${(order.totalCUP || 0).toLocaleString()} ${_baseCur}${_cu && order.totalMLC ? ` + $${order.totalMLC} MLC` : ''}`,
     196,
     totalsY + 20,
     { align: 'right' }
@@ -122,7 +126,7 @@ export async function exportSingleOrderPDF(order: Order, storeName: string, stor
   doc.setTextColor(148, 163, 184);
   doc.setFont('helvetica', 'italic');
   doc.text(
-    '[ LOGO ] - Plataforma de Comercio y Gestión para Cuba',
+    `[ LOGO ] - Plataforma de Comercio y Gestión para ${_cp.name}`,
     105,
     285,
     { align: 'center' }
@@ -267,7 +271,7 @@ export async function exportDispatchInvoicePDF(
   doc.setFontSize(7.5);
   doc.setTextColor(148, 163, 184);
   doc.text(
-    '[ LOGO ] - Factura Oficial de Despacho • Comercio Local Seguro en Cuba',
+    `[ LOGO ] - Factura Oficial de Despacho • Comercio Local Seguro en ${getCachedActiveCountryProfile().name}`,
     105,
     285,
     { align: 'center' }
@@ -326,21 +330,24 @@ export async function exportDailyClosingPDF(dailyData: {
   doc.text(`Fecha: ${dailyData.dateStr}`, 196, 20, { align: 'right' });
 
   // Summary Metrics Grid
+  const _cpDaily = getCachedActiveCountryProfile();
+  const _cuDaily = isCubaProfile(_cpDaily);
+  const _curDaily = _cuDaily ? 'CUP' : _cpDaily.defaultCurrency;
   autoTable(doc, {
     startY: 35,
     head: [['Concepto Financiero', 'Monto / Valor', 'Observación']],
     body: [
-      ['Ventas Totales del Día (Base CUP)', `$${dailyData.totalSalesCUP.toLocaleString()} CUP`, `${dailyData.ordersCount} pedidos completados`],
-      ['Liquidez en Efectivo (Caja Física)', `$${dailyData.cashCUP.toLocaleString()} CUP`, 'Dinero disponible en caja'],
-      ['Liquidez en Transferencia (Bancos)', `$${dailyData.transferCUP.toLocaleString()} CUP`, 'Transfermóvil / Enzona'],
+      [`Ventas Totales del Día (Base ${_curDaily})`, `$${dailyData.totalSalesCUP.toLocaleString()} ${_curDaily}`, `${dailyData.ordersCount} pedidos completados`],
+      ['Liquidez en Efectivo (Caja Física)', `$${dailyData.cashCUP.toLocaleString()} ${_curDaily}`, 'Dinero disponible en caja'],
+      ['Liquidez en Transferencia (Bancos)', `$${dailyData.transferCUP.toLocaleString()} ${_curDaily}`, _cuDaily ? 'Transfermóvil / Enzona' : 'Transferencia bancaria local'],
       ['Cobros en USD Divisa', `$${dailyData.salesUSD.toLocaleString()} USD`, 'Cobro directo en efectivo'],
       ['Cobros en EUR', `€${dailyData.salesEUR.toLocaleString()} EUR`, 'Efectivo divisa europea'],
       ['Cobros en Zelle (USD)', `$${dailyData.salesZelle.toLocaleString()} USD`, 'Transferencia internacional'],
-      ['Costo de Mercancías Vendidas (Lotes)', `$${dailyData.totalCostCUP.toLocaleString()} CUP`, 'Incluye flete prorrateado'],
-      ['Margen Bruto de Operación', `$${dailyData.grossMarginCUP.toLocaleString()} CUP`, 'Ventas menos costos de lote'],
-      ['Comisión de Plataforma', `$${dailyData.commissionCUP.toLocaleString()} CUP`, 'Tarifa de servicio'],
-      ['Ganancia Neta del Día', `$${dailyData.netProfitCUP.toLocaleString()} CUP`, 'Rentabilidad limpia'],
-      ['Cuentas por Pagar a Proveedores', `$${dailyData.pendingPayablesCUP.toLocaleString()} CUP`, 'Pendiente de liquidación'],
+      ['Costo de Mercancías Vendidas (Lotes)', `$${dailyData.totalCostCUP.toLocaleString()} ${_curDaily}`, 'Incluye flete prorrateado'],
+      ['Margen Bruto de Operación', `$${dailyData.grossMarginCUP.toLocaleString()} ${_curDaily}`, 'Ventas menos costos de lote'],
+      ['Comisión de Plataforma', `$${dailyData.commissionCUP.toLocaleString()} ${_curDaily}`, 'Tarifa de servicio'],
+      ['Ganancia Neta del Día', `$${dailyData.netProfitCUP.toLocaleString()} ${_curDaily}`, 'Rentabilidad limpia'],
+      ['Cuentas por Pagar a Proveedores', `$${dailyData.pendingPayablesCUP.toLocaleString()} ${_curDaily}`, 'Pendiente de liquidación'],
     ],
     theme: 'grid',
     headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' },
@@ -352,7 +359,7 @@ export async function exportDailyClosingPDF(dailyData: {
   doc.setTextColor(148, 163, 184);
   doc.setFont('helvetica', 'italic');
   doc.text(
-    '[ LOGO ] - Acta de Cierre Diario de Caja y Rentabilidad • Cuba',
+    `[ LOGO ] - Acta de Cierre Diario de Caja y Rentabilidad • ${_cpDaily.name}`,
     105,
     285,
     { align: 'center' }
@@ -443,7 +450,7 @@ export async function exportFinancialDashboardPDF(data: {
     head: [['Flujo de Liquidez Diaria', `Monto (${data.currency})`, 'Canal de Disponibilidad']],
     body: [
       ['Efectivo Físico en Caja', `${symbol}${data.cashOnHand.toLocaleString()} ${data.currency}`, 'Billetes en caja listos para compras en mano'],
-      ['Banca Digital Nacional', `${symbol}${data.digitalBank.toLocaleString()} ${data.currency}`, 'Transfermóvil / EnZona en tarjetas CUP'],
+      ['Banca Digital Nacional', `${symbol}${data.digitalBank.toLocaleString()} ${data.currency}`, isCubaProfile(getCachedActiveCountryProfile()) ? 'Transfermóvil / EnZona en tarjetas CUP' : `Transferencias digitales en ${data.currency}`],
       ['Divisas / Remesas Fuertes', `${symbol}${data.foreignCurrency.toLocaleString()} ${data.currency}`, 'USD / EUR / Zelle para reposición'],
       ['Liquidez Total Disponible', `${symbol}${data.totalLiquidity.toLocaleString()} ${data.currency}`, `Disponibilidad Inmediata: ${data.immediateLiquidityRatio}`],
     ],

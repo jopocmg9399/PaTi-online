@@ -4,6 +4,7 @@ import { db, getAuthHeaders } from '../firebase';
 import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { promoteLocalTrialStore, deleteLocalStore, isDemoOrTrialStore } from '../utils/offlineCache';
 import { TRIAL_STORE_ID, TRIAL_STORE_SLUG, TRIAL_OWNER_UID } from '../data/trialStoreData';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -156,7 +157,9 @@ export default function TrialStoresBanner({
 
       toast.success(
         shouldBeActive
-          ? `¡Felicidades asere! "${storeToPromote.name}" es ahora tu Tienda Real Oficial y está publicada en PaTí 🇨🇺🚀`
+          ? isCubaProfile(getCachedActiveCountryProfile())
+            ? `¡Felicidades asere! "${storeToPromote.name}" es ahora tu Tienda Real Oficial y está publicada en PaTí 🇨🇺🚀`
+            : `¡Felicidades! "${storeToPromote.name}" es ahora tu Tienda Real Oficial y está publicada en PaTí 🚀`
           : `"${storeToPromote.name}" pasó a Tienda Real en modo preparación. Puedes terminar tus productos y lanzarla al mercado cuando decidas.`
       );
       setIsPromoteDialogOpen(false);
@@ -310,7 +313,7 @@ export default function TrialStoresBanner({
               <Sparkles className="h-7 w-7" />
             </div>
             <DialogTitle className="text-lg sm:text-xl font-black uppercase tracking-tight text-amber-300">
-              Convertir a Tienda Real Oficial 🇨🇺
+              Convertir a Tienda Real Oficial{isCubaProfile(getCachedActiveCountryProfile()) ? ' 🇨🇺' : ''}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-300 font-medium">
               Seleccionaste <strong className="text-white font-bold">"{storeToPromote?.name}"</strong> para dejarla como tu tienda definitiva y operativa en la Plaza Digital PaTí.

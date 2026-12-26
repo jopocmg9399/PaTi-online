@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../firebase';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import { Order, Store } from '../../types';
 import { getAllStoresFromOfflineCache } from '../../utils/offlineCache';
 import { exportSalesMetricsCSV } from '../../utils/csvExporter';
@@ -275,7 +276,7 @@ export default function MarketSalesExecutiveChart({
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {platformMode
-                  ? 'Facturación consolidada de todas las tiendas de la red PaTí en Cuba.'
+                  ? `Facturación consolidada de todas las tiendas de la red PaTí en ${getCachedActiveCountryProfile().name}.`
                   : `Facturación exclusiva de ${effectiveTitleName} (sin mezclar cifras de otras tiendas).`}
               </p>
             </div>
@@ -294,7 +295,7 @@ export default function MarketSalesExecutiveChart({
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              CUP 🇨🇺
+              {isCubaProfile(getCachedActiveCountryProfile()) ? 'CUP 🇨🇺' : `${getCachedActiveCountryProfile().defaultCurrency} · Local`}
             </button>
             <button
               onClick={() => setSelectedCurrency('MLC')}
@@ -304,7 +305,7 @@ export default function MarketSalesExecutiveChart({
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              MLC / USD 💳
+              {isCubaProfile(getCachedActiveCountryProfile()) ? 'MLC / USD 💳' : 'USD / EUR 💳'}
             </button>
           </div>
 

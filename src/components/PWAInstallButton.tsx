@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -442,7 +443,7 @@ export default function PWAInstallButton({
                               </span>
                               <CheckCircle2 className="h-3 w-3 text-amber-400 shrink-0" />
                             </div>
-                            <span className="text-[8px] text-emerald-400 font-bold block truncate">● Abierto · Cuba</span>
+                            <span className="text-[8px] text-emerald-400 font-bold block truncate">● Abierto · {getCachedActiveCountryProfile().name}</span>
                           </div>
                         </div>
                         
@@ -613,16 +614,23 @@ export default function PWAInstallButton({
                               <span className="font-bold truncate">Pedido 1-Clic a WhatsApp</span>
                             </div>
                             
-                            <div className="p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-900/40 text-[8px] text-slate-200 font-mono space-y-1">
-                              <div className="text-emerald-400 font-bold truncate">👋 ¡Nuevo Pedido PaTí!</div>
-                              <div className="truncate">📍 Entrega: Calle 23, Vedado</div>
-                              <div className="truncate">🛒 1x Caja Arroz 50 lbs ($10,080 CUP)</div>
-                              <div className="truncate">🛒 2x Bulto Aceite 1L ($20,400 CUP)</div>
-                              <div className="border-t border-emerald-800/40 pt-1 text-amber-400 font-bold truncate">
-                                💰 Total: $30,480 CUP
-                              </div>
-                              <div className="text-slate-400 truncate">💳 Pago: Transfermóvil al recibir</div>
-                            </div>
+                            {(() => {
+                              const _cp = getCachedActiveCountryProfile();
+                              const _cu = isCubaProfile(_cp);
+                              const _cur = _cu ? 'CUP' : _cp.defaultCurrency;
+                              return (
+                                <div className="p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-900/40 text-[8px] text-slate-200 font-mono space-y-1">
+                                  <div className="text-emerald-400 font-bold truncate">👋 ¡Nuevo Pedido PaTí!</div>
+                                  <div className="truncate">📍 Entrega: {_cu ? 'Calle 23, Vedado' : `Av. Central, ${_cp.defaultCity}`}</div>
+                                  <div className="truncate">🛒 1x Caja Arroz 50 lbs ($10,080 {_cur})</div>
+                                  <div className="truncate">🛒 2x Bulto Aceite 1L ($20,400 {_cur})</div>
+                                  <div className="border-t border-emerald-800/40 pt-1 text-amber-400 font-bold truncate">
+                                    💰 Total: $30,480 {_cur}
+                                  </div>
+                                  <div className="text-slate-400 truncate">💳 Pago: {_cu ? 'Transfermóvil al recibir' : 'Transferencia al recibir'}</div>
+                                </div>
+                              );
+                            })()}
 
                             <button 
                               onClick={() => toast.success('Simulación: Pedido enviado a WhatsApp')}
@@ -753,10 +761,14 @@ export default function PWAInstallButton({
                         <div className="h-7 w-7 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
                           <CreditCard className="h-4 w-4" />
                         </div>
-                        <span className="text-xs font-black text-slate-900 dark:text-white break-words">WhatsApp + Transfermóvil</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white break-words">
+                          {isCubaProfile(getCachedActiveCountryProfile()) ? 'WhatsApp + Transfermóvil' : 'WhatsApp + Pago Local'}
+                        </span>
                       </div>
                       <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug break-words">
-                        Envía tu pedido listo con el total en CUP o MLC y coordina el pago fácil por Transfermóvil o EnZona.
+                        {isCubaProfile(getCachedActiveCountryProfile())
+                          ? 'Envía tu pedido listo con el total en CUP o MLC y coordina el pago fácil por Transfermóvil o EnZona.'
+                          : `Envía tu pedido listo con el total en ${getCachedActiveCountryProfile().defaultCurrency}, USD o EUR y coordina transferencia o efectivo.`}
                       </p>
                     </div>
 

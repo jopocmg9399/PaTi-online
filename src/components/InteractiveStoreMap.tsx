@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { Store } from '../types';
 import { Link } from 'react-router-dom';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import { 
   MapPin, 
   ExternalLink, 
@@ -34,7 +35,6 @@ import {
   CUBA_MUNICIPALITY_COORDS
 } from '../utils/geoSearch';
 import { isDemoOrTrialStore } from '../data/trialStoreData';
-import { getCachedActiveCountryProfile } from '../config/countryProfiles';
 
 export interface InteractiveStoreMapProps {
   stores: Store[];
@@ -1040,7 +1040,7 @@ export default function InteractiveStoreMap({
                       <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5 truncate">
                         <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
                         <span className="truncate">
-                          {st.location?.address || `${st.location?.municipality || 'Cuba'}, ${st.location?.province || ''}`}
+                          {st.location?.address || `${st.location?.municipality || getCachedActiveCountryProfile().name}${st.location?.province ? `, ${st.location.province}` : ''}`}
                         </span>
                       </p>
 
@@ -1054,7 +1054,7 @@ export default function InteractiveStoreMap({
 
                       <div className="flex items-center gap-1.5 mt-1.5">
                         <span className="text-[10px] font-black px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                          {st.settings?.mainCurrency || 'CUP'}
+                          {st.settings?.mainCurrency || (isCubaProfile(getCachedActiveCountryProfile()) ? 'CUP' : getCachedActiveCountryProfile().defaultCurrency)}
                         </span>
                         <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
                           <Truck className="w-2.5 h-2.5" /> Entrega
@@ -1086,10 +1086,10 @@ export default function InteractiveStoreMap({
               type="button"
               onClick={handleResetCubaView}
               className="bg-card/95 hover:bg-card text-foreground font-bold text-xs px-3 py-2 rounded-xl shadow-lg border border-border/80 flex items-center gap-2 backdrop-blur-md active:scale-95 transition-all"
-              title="Centrar vista en toda Cuba"
+              title={isCubaProfile(getCachedActiveCountryProfile()) ? 'Centrar vista en toda Cuba' : `Centrar vista en todo ${getCachedActiveCountryProfile().name}`}
             >
-              <span>🇨🇺</span>
-              <span className="hidden sm:inline">Ver Toda Cuba</span>
+              <Globe2 className="w-4 h-4 text-primary shrink-0" />
+              <span className="hidden sm:inline">{isCubaProfile(getCachedActiveCountryProfile()) ? 'Ver Toda Cuba' : `Ver Todo ${getCachedActiveCountryProfile().name}`}</span>
             </button>
             <button
               type="button"
@@ -1182,7 +1182,7 @@ export default function InteractiveStoreMap({
                       <span className="truncate">
                         {selectedStore.location?.address 
                           ? selectedStore.location.address 
-                          : `${selectedStore.location?.municipality || 'Cuba'}, ${selectedStore.location?.province || ''}`}
+                          : `${selectedStore.location?.municipality || getCachedActiveCountryProfile().name}${selectedStore.location?.province ? `, ${selectedStore.location.province}` : ''}`}
                       </span>
                     </p>
 

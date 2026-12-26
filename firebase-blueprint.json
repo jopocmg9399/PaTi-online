@@ -221,7 +221,8 @@
         "platformExchangeRates": { "type": "object" },
         "adminUsdCommissionAccount": { "type": "object" },
         "shareholderModeEnabled": { "type": "boolean" },
-        "activeReceivingAccount": { "type": "object" }
+        "activeReceivingAccount": { "type": "object" },
+        "socialProfiles": { "type": "array", "description": "Selectable social network profiles for platform promotion" }
       },
       "required": ["name"]
     },
@@ -248,6 +249,7 @@
         "adminCollectionMethod": { "type": "string", "maxLength": 300 },
         "agreementReference": { "type": "string", "maxLength": 160 },
         "notes": { "type": "string", "maxLength": 1500 },
+        "socialProfiles": { "type": "array", "description": "Selectable social network profiles chosen by admin or shareholder" },
         "createdAt": { "type": "number" },
         "updatedAt": { "type": "number" }
       },

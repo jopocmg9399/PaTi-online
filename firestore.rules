@@ -244,6 +244,11 @@ service cloud.firestore {
         isSafeOptionalString(data, 'adminCollectionMethod', 300) &&
         isSafeOptionalString(data, 'agreementReference', 160) &&
         isSafeOptionalString(data, 'notes', 1500) &&
+        (!('socialProfiles' in data) || (
+          data.socialProfiles is list &&
+          data.socialProfiles.size() <= 15 &&
+          (data.socialProfiles.size() == 0 || data.socialProfiles[0] is map)
+        )) &&
         isSafeOptionalNumber(data, 'createdAt') &&
         isSafeOptionalNumber(data, 'updatedAt');
     }
@@ -545,7 +550,12 @@ service cloud.firestore {
         resource.data.email is string && resource.data.email.lower() == request.auth.token.email.lower()
       );
       allow create: if isAdmin() && isValidId(shareholderId) && isValidShareholder(incoming());
-      allow update: if isAdmin() && isValidId(shareholderId) && isValidShareholder(incoming());
+      allow update: if isValidId(shareholderId) && isValidShareholder(incoming()) && (
+        isAdmin() ||
+        (isVerifiedUser() && request.auth.token.email is string &&
+          existing().email is string && existing().email.lower() == request.auth.token.email.lower() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['socialProfiles', 'updatedAt']))
+      );
       allow delete: if isAdmin() && isValidId(shareholderId);
     }
 

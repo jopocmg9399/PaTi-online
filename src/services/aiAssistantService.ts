@@ -1,6 +1,7 @@
 import { Product, Store } from '../types';
 import { getAuthHeaders } from '../firebase';
 import { getAllStoresFromOfflineCache, isStoreDeleted } from '../utils/offlineCache';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 export function getClientOfflineAssistantResponse(
   userMessage: string,
@@ -11,7 +12,9 @@ export function getClientOfflineAssistantResponse(
 ): string {
   const q = (userMessage || "").toLowerCase();
   const storeName = storeInfo?.name || "nuestra tienda en PaTí";
-  const currency = storeInfo?.settings?.enabledCurrencies?.[0] || "CUP";
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
+  const currency = storeInfo?.settings?.enabledCurrencies?.[0] || (_cu ? 'CUP' : _cp.defaultCurrency);
 
   // 1. CONSULTAS DE ADMINISTRADOR: ARQUEO Y CIERRE DE CAJA (STRICTLY ADMIN)
   if (isAdmin && (q.includes("arqueo") || q.includes("cierre de caja") || q.includes("cuadre") || q.includes("cuadrar caja"))) {
@@ -19,7 +22,7 @@ export function getClientOfflineAssistantResponse(
 
 📊 **Pasos en el Panel de Administración (Dashboard)**:
 1. Diríjase a la pestaña **"Cierre de Caja"** en su panel administrativo.
-2. El sistema totaliza automáticamente los pedidos completados del día desglosados en **${currency}**, divisas y transferencias electrónicas (Transfermóvil / EnZona).
+2. El sistema totaliza automáticamente los pedidos completados del día desglosados en **${currency}**, divisas y transferencias electrónicas${_cu ? ' (Transfermóvil / EnZona)' : ''}.
 3. Ingrese el conteo físico de efectivo en gaveta: el sistema calcula la diferencia al centavo y emite el balance de auditoría.
 4. Puede exportar el reporte consolidado o enviarlo directamente a su registro contable.`;
   }
@@ -170,12 +173,12 @@ El carrito se encuentra siempre visible en la **esquina superior derecha** de la
     q.includes("cup") || 
     q.includes("mlc")
   ) {
-    const methods = storeInfo?.settings?.activePaymentMethods?.join(", ") || "Efectivo contra entrega, Transfermóvil, EnZona y Zelle";
+    const methods = storeInfo?.settings?.activePaymentMethods?.join(", ") || (_cu ? "Efectivo contra entrega, Transfermóvil, EnZona y Zelle" : "Efectivo contra entrega y transferencia bancaria");
     return `En ${storeName} aceptamos las siguientes vías de pago para su total tranquilidad: 💳💵
 
-• **Transferencia electrónica cubana**: Transfermóvil y EnZona (recibe el número de tarjeta al coordinar por WhatsApp).
+• **Transferencia electrónica**: ${_cu ? 'Transfermóvil y EnZona (recibe el número de tarjeta al coordinar por WhatsApp)' : 'Transferencia bancaria local (recibe los datos al coordinar por WhatsApp)'}.
 • **Efectivo contra entrega**: Paga directamente al mensajero cuando reciba sus productos en mano.
-• **Monedas habilitadas**: Pesos Cubanos (${currency}) y divisas (MLC/USD según disponibilidad).
+• **Monedas habilitadas**: ${_cu ? `Pesos Cubanos (${currency}) y divisas (MLC/USD según disponibilidad).` : `${currency}, USD y EUR según disponibilidad.`}
 • **Vías activas en tienda**: ${methods}.
 
 Al confirmar su compra en el Carrito PaTí, usted elige el método que prefiera antes de enviar el pedido.`;
@@ -306,22 +309,22 @@ Puede agregarlos directamente al **Carrito PaTí** (arriba a la derecha) para pe
 
   if (asksStoresOrCoverage && activeKnownStores.length > 0) {
     const storeLines = activeKnownStores.map((st) => {
-      const loc = [st.location?.municipality, st.location?.province].filter(Boolean).join(", ") || "Cuba";
+      const loc = [st.location?.municipality, st.location?.province].filter(Boolean).join(", ") || _cp.name;
       const delivery = st.settings?.homeDeliveryEnabled === false ? "Recogida en tienda" : "Envío a domicilio y recogida";
       return `• **${st.name}** (${loc}) — ${delivery}`;
     }).join("\n");
 
-    return `En **PaTí Plaza Digital** operamos actualmente con **${activeKnownStores.length} tiendas activas** en diferentes provincias de Cuba:\n\n${storeLines}\n\nPuede explorarlas directamente desde la Plaza Central o filtrar por su provincia y municipio.`;
+    return `En **PaTí Plaza Digital** operamos actualmente con **${activeKnownStores.length} tiendas activas** en ${_cp.name}:\n\n${storeLines}\n\nPuede explorarlas directamente desde la Plaza Central o filtrar por su ${_cp.regionLabel.toLowerCase()} y ${_cp.cityLabel.toLowerCase()}.`;
   }
 
   // 10. RESPUESTA DE BIENVENIDA Y ORIENTACIÓN
-  return `¡Hola! Es un placer atenderle. Soy **PaTí**, su Asistente Virtual Oficial en ${storeName}. 🇨🇺✨
+  return `¡Hola! Es un placer atenderle. Soy **PaTí**, su Asistente Virtual Oficial en ${storeName}. ${_cu ? '🇨🇺✨' : '✨'}
 
 Puedo colaborarle de inmediato con:
 • 🛍️ **Más Vendidos**: Pregunte por los productos destacados del día.
 • 📦 **Ahorro por Empaque**: Escalas con descuento por compras al por mayor.
 • 🛒 **Carrito PaTí**: Ubicado arriba a la derecha para enviar su orden a WhatsApp.
-• 💳 **Formas de Pago**: Efectivo, Transfermóvil, EnZona y monedas disponibles.
+• 💳 **Formas de Pago**: ${_cu ? 'Efectivo, Transfermóvil, EnZona y monedas disponibles.' : 'Efectivo, transferencia bancaria y monedas disponibles.'}
 • 🛵 **Envíos a Domicilio**: Cálculo de fletes transparentes por distancia.
 
 ¿En qué producto o consulta le puedo asesorar?`;

@@ -1,6 +1,7 @@
 import { Store } from '../types';
 import { normalizeSearchText } from '../lib/utils';
 import { CUBAN_PROVINCES_MUNICIPALITIES } from '../data/cubanLocations';
+import { getCachedActiveCountryProfile } from '../config/countryProfiles';
 
 export type GeographicZone = 'all' | 'occidente' | 'centro' | 'oriente' | 'nearby';
 
@@ -411,7 +412,7 @@ export function getNearbyFallbackStores(
       const distanceKm = getStoreDistanceKm(store, refCoords);
 
       let priority = 0;
-      let reason = `Mercado en ${store.location?.municipality || store.location?.province || 'Cuba'}`;
+      let reason = `Mercado en ${store.location?.municipality || store.location?.province || getCachedActiveCountryProfile().name}`;
       if (deliversThere) {
         priority += 200;
         reason = `Realiza entregas en ${options.municipality}`;

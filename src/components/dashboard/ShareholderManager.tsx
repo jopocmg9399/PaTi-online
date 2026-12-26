@@ -7,12 +7,14 @@ import {
   getDocs,
   query,
   setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import {
   Building2,
   CheckCircle2,
   Copy,
+  CreditCard,
   ExternalLink,
   FileText,
   Landmark,
@@ -42,12 +44,16 @@ import {
   PlatformSettings,
   ShareholderPayout,
   ShareholderProfile,
+  SocialProfileEntry,
   Store,
 } from '../../types';
 import { COUNTRY_PRESET_LIST, resolveActiveCountryProfile } from '../../config/countryProfiles';
+import { SocialProfilesEditor } from './SocialProfilesEditor';
+import { getSocialNetworkOption, normalizeSocialProfiles, resolveSocialProfileHref } from '../../utils/socialProfiles';
 import {
   convertPlatformCurrency,
   formatPlatformAmount,
+  resolveAdminUsdCommissionAccount,
   resolvePlatformExchangeRates,
 } from '../../utils/platformCurrency';
 import {
@@ -102,7 +108,13 @@ export default function ShareholderManager() {
     adminCollectionMethod: 'Transferencia internacional / Zelle',
     agreementReference: '',
     notes: '',
+    socialProfiles: [] as SocialProfileEntry[],
   });
+
+  // Self-service social profiles editor (for shareholder or quick edit)
+  const [showSocialModal, setShowSocialModal] = useState(false);
+  const [socialDraft, setSocialDraft] = useState<SocialProfileEntry[]>([]);
+  const [savingSocial, setSavingSocial] = useState(false);
 
   const [showPayoutForm, setShowPayoutForm] = useState(false);
   const [savingPayout, setSavingPayout] = useState(false);
@@ -148,6 +160,26 @@ export default function ShareholderManager() {
       }),
     [totalSubscriptionsBase, totalCommissionsBase, selectedShareholder, filteredPayouts, rates]
   );
+
+  const adminUsdAccount = useMemo(
+    () => resolveAdminUsdCommissionAccount(platformSettings, activeCountryProfile),
+    [platformSettings, activeCountryProfile]
+  );
+
+  const renderBaseUsdEur = (amountBase: number) => {
+    const usd = convertPlatformCurrency(amountBase, rates.baseCurrency, 'USD', rates);
+    const eur = convertPlatformCurrency(amountBase, rates.baseCurrency, 'EUR', rates);
+    return `≈ ${formatPlatformAmount(usd, 'USD')} · ${formatPlatformAmount(eur, 'EUR')}`;
+  };
+
+  const handleCopyAccountText = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(`${label} copiado al portapapeles.`);
+    } catch {
+      toast.error('No se pudo copiar automáticamente.');
+    }
+  };
 
   const loadAll = async () => {
     setLoading(true);
@@ -282,6 +314,7 @@ export default function ShareholderManager() {
       adminCollectionMethod: 'Transferencia externa / Zelle',
       agreementReference: '',
       notes: '',
+      socialProfiles: [],
     });
     setShowShareholderForm(true);
   };
@@ -306,8 +339,36 @@ export default function ShareholderManager() {
       adminCollectionMethod: sh.adminCollectionMethod || '',
       agreementReference: sh.agreementReference || '',
       notes: sh.notes || '',
+      socialProfiles: normalizeSocialProfiles(sh.socialProfiles),
     });
     setShowShareholderForm(true);
+  };
+
+  const openSocialProfilesEditor = (sh: ShareholderProfile) => {
+    setSocialDraft(normalizeSocialProfiles(sh.socialProfiles));
+    setShowSocialModal(true);
+  };
+
+  const handleSaveSocialProfilesOnly = async () => {
+    if (!selectedShareholder) return;
+    const cleaned = normalizeSocialProfiles(socialDraft);
+    setSavingSocial(true);
+    try {
+      const now = Date.now();
+      await updateDoc(doc(db, 'shareholders', selectedShareholder.id), {
+        socialProfiles: cleaned,
+        updatedAt: now,
+      });
+      setShareholders((prev) =>
+        prev.map((s) => (s.id === selectedShareholder.id ? { ...s, socialProfiles: cleaned, updatedAt: now } : s))
+      );
+      setShowSocialModal(false);
+      toast.success('Redes sociales guardadas en la ficha del accionista.');
+    } catch (err: any) {
+      toast.error(err?.message || 'No se pudieron guardar las redes sociales. Verifica permisos.');
+    } finally {
+      setSavingSocial(false);
+    }
   };
 
   const handleSaveShareholder = async (e: React.FormEvent) => {
@@ -343,6 +404,7 @@ export default function ShareholderManager() {
         adminCollectionMethod: shForm.adminCollectionMethod.trim(),
         agreementReference: shForm.agreementReference.trim(),
         notes: shForm.notes.trim(),
+        socialProfiles: normalizeSocialProfiles(shForm.socialProfiles),
         createdAt: editingShareholderId ? (shareholders.find((s) => s.id === editingShareholderId)?.createdAt || now) : now,
         updatedAt: now,
       };
@@ -672,6 +734,65 @@ export default function ShareholderManager() {
         </div>
       )}
 
+      {/* Admin USD Payment Account (for Shareholder settlements & USD/Zelle commissions) */}
+      {(adminUsdAccount.isVisibleInCurrentCountry || canManage) && (
+        <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/35 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <CreditCard className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center flex-wrap gap-2">
+                <span className="font-black text-amber-800 dark:text-amber-300">
+                  {adminUsdAccount.label}
+                </span>
+                <Badge variant="outline" className="text-[9px] font-black border-amber-500/40 text-amber-700 dark:text-amber-300">
+                  Pagos en USD al Administrador
+                </Badge>
+                {!adminUsdAccount.isVisibleInCurrentCountry && canManage && (
+                  <Badge variant="outline" className="text-[9px] font-bold">
+                    {adminUsdAccount.enabled ? 'Oculta en este país' : 'Inactiva'}
+                  </Badge>
+                )}
+              </div>
+              {adminUsdAccount.isVisibleInCurrentCountry || adminUsdAccount.accountNumber ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+                    {adminUsdAccount.bankOrProvider && (
+                      <span>Banco/Emisor: <strong className="text-foreground">{adminUsdAccount.bankOrProvider}</strong></span>
+                    )}
+                    {adminUsdAccount.holderName && (
+                      <span>Titular: <strong className="text-foreground">{adminUsdAccount.holderName}</strong></span>
+                    )}
+                    {adminUsdAccount.accountNumber && (
+                      <span>Cuenta/Tarjeta: <strong className="font-mono text-foreground">{adminUsdAccount.accountNumber}</strong></span>
+                    )}
+                  </div>
+                  {adminUsdAccount.instructions && (
+                    <p className="text-[11px] text-muted-foreground">{adminUsdAccount.instructions}</p>
+                  )}
+                </>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">
+                  Configura y activa tu cuenta USD (ej. Tarjeta CLÁSICA en Cuba o Zelle/Banco USD) en <strong>Configuración de la Plaza</strong> para que los accionistas la vean aquí al realizar pagos.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {adminUsdAccount.accountNumber && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => handleCopyAccountText(adminUsdAccount.accountNumber, adminUsdAccount.label)}
+              className="h-8 rounded-xl text-[11px] font-bold gap-1.5 shrink-0 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/10"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              Copiar cuenta USD
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* Shareholder Selector (when multiple) */}
       {shareholders.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -788,31 +909,46 @@ export default function ShareholderManager() {
                 </div>
               </div>
 
-              {/* Split Totals */}
-              <div className="p-3.5 rounded-2xl bg-background border border-border space-y-1.5">
-                <div className="flex justify-between">
+              {/* Split Totals (Base + USD + EUR) */}
+              <div className="p-3.5 rounded-2xl bg-background border border-border space-y-2">
+                <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">Suscripciones brutas</span>
-                  <span className="font-bold tabular-nums">{formatPlatformAmount(revenueSummary.grossSubscriptionsBase, rates.baseCurrency)}</span>
+                  <div className="text-right tabular-nums">
+                    <div className="font-bold">{formatPlatformAmount(revenueSummary.grossSubscriptionsBase, rates.baseCurrency)}</div>
+                    <div className="text-[10px] text-muted-foreground">{renderBaseUsdEur(revenueSummary.grossSubscriptionsBase)}</div>
+                  </div>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">Comisiones brutas</span>
-                  <span className="font-bold tabular-nums">{formatPlatformAmount(revenueSummary.grossCommissionsBase, rates.baseCurrency)}</span>
+                  <div className="text-right tabular-nums">
+                    <div className="font-bold">{formatPlatformAmount(revenueSummary.grossCommissionsBase, rates.baseCurrency)}</div>
+                    <div className="text-[10px] text-muted-foreground">{renderBaseUsdEur(revenueSummary.grossCommissionsBase)}</div>
+                  </div>
                 </div>
-                <div className="border-t border-border pt-1.5 flex justify-between font-black">
+                <div className="border-t border-border pt-2 flex justify-between gap-2 font-black">
                   <span>Parte Accionista</span>
-                  <span className="tabular-nums text-amber-600 dark:text-amber-400">
-                    {formatPlatformAmount(revenueSummary.shareholderTotalCutBase, rates.baseCurrency)}
-                  </span>
+                  <div className="text-right tabular-nums">
+                    <div className="text-amber-600 dark:text-amber-400">
+                      {formatPlatformAmount(revenueSummary.shareholderTotalCutBase, rates.baseCurrency)}
+                    </div>
+                    <div className="text-[10px] font-semibold text-muted-foreground">{renderBaseUsdEur(revenueSummary.shareholderTotalCutBase)}</div>
+                  </div>
                 </div>
-                <div className="flex justify-between font-black">
+                <div className="flex justify-between gap-2 font-black">
                   <span>Parte Administrador</span>
-                  <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
-                    {formatPlatformAmount(revenueSummary.adminTotalCutBase, rates.baseCurrency)}
-                  </span>
+                  <div className="text-right tabular-nums">
+                    <div className="text-emerald-600 dark:text-emerald-400">
+                      {formatPlatformAmount(revenueSummary.adminTotalCutBase, rates.baseCurrency)}
+                    </div>
+                    <div className="text-[10px] font-semibold text-muted-foreground">{renderBaseUsdEur(revenueSummary.adminTotalCutBase)}</div>
+                  </div>
                 </div>
-                <div className="flex justify-between text-[11px] text-muted-foreground">
+                <div className="flex justify-between gap-2 text-[11px] text-muted-foreground border-t border-border/60 pt-1.5">
                   <span>Pagos externos ya registrados</span>
-                  <span className="font-bold tabular-nums">{formatPlatformAmount(revenueSummary.paidShareholderToAdminBase, rates.baseCurrency)}</span>
+                  <div className="text-right tabular-nums">
+                    <div className="font-bold text-foreground">{formatPlatformAmount(revenueSummary.paidShareholderToAdminBase, rates.baseCurrency)}</div>
+                    <div className="text-[10px]">{renderBaseUsdEur(revenueSummary.paidShareholderToAdminBase)}</div>
+                  </div>
                 </div>
               </div>
 
@@ -826,6 +962,69 @@ export default function ShareholderManager() {
                   <strong className="text-foreground">Referencia de acuerdo:</strong> {selectedShareholder.agreementReference}
                 </div>
               )}
+
+              {/* Shareholder Social Networks */}
+              <div className="p-3.5 rounded-2xl bg-muted/35 border border-border space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                    Redes Sociales para Promoción
+                  </span>
+                  {(canManage || (isShareholder && normalizeShareholderEmail(user?.email) === normalizeShareholderEmail(selectedShareholder.email))) && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openSocialProfilesEditor(selectedShareholder)}
+                      className="h-7 rounded-xl text-[10px] font-bold px-2.5"
+                    >
+                      {normalizeSocialProfiles(selectedShareholder.socialProfiles).length > 0 ? 'Editar redes' : 'Agregar redes'}
+                    </Button>
+                  )}
+                </div>
+                {normalizeSocialProfiles(selectedShareholder.socialProfiles).length === 0 ? (
+                  <p className="text-[11px] text-muted-foreground">
+                    Sin redes sociales registradas aún. Elige las redes del accionista para personalizar los guiones y campañas de su país.
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {normalizeSocialProfiles(selectedShareholder.socialProfiles).map((soc) => {
+                      const opt = getSocialNetworkOption(soc.network);
+                      const href = resolveSocialProfileHref(soc);
+                      return (
+                        <div key={soc.id} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-background border border-border">
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-black text-foreground block">
+                              {opt.shortTag}{soc.label ? ` · ${soc.label}` : ''}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground truncate block">{soc.handleOrUrl}</span>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7"
+                              onClick={() => copyText(soc.handleOrUrl, opt.shortTag)}
+                            >
+                              <Copy className="w-3 h-3" />
+                            </Button>
+                            {href && (
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -998,6 +1197,14 @@ export default function ShareholderManager() {
                 <Label>Instrucciones de pago visibles para las tiendas</Label>
                 <Textarea rows={2} value={shForm.paymentInstructions} onChange={(e) => setShForm({ ...shForm, paymentInstructions: e.target.value })} className="mt-1 rounded-xl" />
               </div>
+              <div className="p-3.5 rounded-2xl bg-muted/35 border border-border">
+                <SocialProfilesEditor
+                  value={shForm.socialProfiles}
+                  onChange={(next) => setShForm({ ...shForm, socialProfiles: next })}
+                  title="Redes Sociales del Accionista"
+                  description="Elige las redes donde el accionista publicará las campañas de su país (Facebook, Instagram, TikTok, WhatsApp, Telegram, Podcast, etc.)."
+                />
+              </div>
               <label className="flex items-center gap-2 font-bold cursor-pointer pt-1">
                 <input type="checkbox" checked={shForm.active} onChange={(e) => setShForm({ ...shForm, active: e.target.checked })} />
                 Accionista activo (con permiso de lectura a estadísticas)
@@ -1011,6 +1218,41 @@ export default function ShareholderManager() {
               </Button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Modal: Shareholder self-service / quick social profiles editor */}
+      {showSocialModal && selectedShareholder && (
+        <div className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-3xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-black">Redes Sociales — {selectedShareholder.name}</h3>
+                <p className="text-[11px] text-muted-foreground">
+                  Elige tus redes y completa tus enlaces o usuarios para usarlos en el guión y calendario de publicaciones.
+                </p>
+              </div>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setShowSocialModal(false)}>Cerrar</Button>
+            </div>
+            <SocialProfilesEditor
+              value={socialDraft}
+              onChange={setSocialDraft}
+              title="Tus Redes Seleccionadas"
+            />
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
+              <Button type="button" variant="outline" onClick={() => setShowSocialModal(false)} className="rounded-xl">
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                disabled={savingSocial}
+                onClick={handleSaveSocialProfilesOnly}
+                className="rounded-xl font-black"
+              >
+                {savingSocial ? 'Guardando...' : 'Guardar Redes Sociales'}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 

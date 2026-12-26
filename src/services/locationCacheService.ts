@@ -1,6 +1,7 @@
 import { Store } from '../types';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { doc, getDoc, setDoc, getDocs, collection } from 'firebase/firestore';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 export interface LatLng {
   lat: number;
@@ -63,8 +64,16 @@ export function getStoreCoordinates(store: Store): LatLng {
       lng: Number(store.location.coordinates.lng),
     };
   }
-  const prov = store.location?.province || 'La Habana';
-  return PROVINCE_COORDINATES[prov] || { lat: 23.1136, lng: -82.3666 };
+  const activeCountry = getCachedActiveCountryProfile();
+  const prov = store.location?.province || activeCountry.defaultRegion;
+  if (PROVINCE_COORDINATES[prov]) {
+    return PROVINCE_COORDINATES[prov];
+  }
+  const regionCenter = activeCountry.regionCenters?.[prov];
+  if (regionCenter) {
+    return { lat: regionCenter[0], lng: regionCenter[1] };
+  }
+  return { lat: activeCountry.mapCenter[0], lng: activeCountry.mapCenter[1] };
 }
 
 /**
@@ -158,9 +167,10 @@ export async function getStoreCoordinatesWithCache(store: Store): Promise<LatLng
     };
   }
 
+  const activeCountry = getCachedActiveCountryProfile();
   const muni = store.location?.municipality || '';
   const prov = store.location?.province || '';
-  const addressText = [muni, prov, 'Cuba'].filter(Boolean).join(', ');
+  const addressText = [muni, prov, activeCountry.name].filter(Boolean).join(', ');
   const cacheKey = normalizeAddressKey(`store_${store.id}_${addressText}`);
 
   const cached = await getCachedLocationFromFirestore(cacheKey);
@@ -174,7 +184,7 @@ export async function getStoreCoordinatesWithCache(store: Store): Promise<LatLng
     cacheKey,
     fallbackCoords,
     addressText,
-    'cuba_location_estimation'
+    isCubaProfile(activeCountry) ? 'cuba_location_estimation' : 'country_location_estimation'
   );
 
   return fallbackCoords;

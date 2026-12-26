@@ -9,7 +9,7 @@ import zlib from "node:zlib";
 import crypto from "node:crypto";
 import net from "net";
 import dns from "dns/promises";
-import firebaseConfig from "./firebase-applet-config.json";
+import { serverFirebaseConfig as firebaseConfig } from "./serverFirebaseConfig";
 import { getManualKnowledgePrompt } from "./src/data/userManualData";
 import { 
   getAllServerStores, 
@@ -39,6 +39,7 @@ import {
 } from "./serverAuth";
 import { registerAiCommerceRoutes } from "./serverAiCommerce";
 import { resolveSeoMetadata, injectSeoMetadataIntoHtml } from "./serverSeo";
+import { normalizeSocialProfiles } from "./src/utils/socialProfiles";
 import {
   addCalendarMonths,
   computeSaasPlanAmount,
@@ -54,6 +55,7 @@ import {
   SaasPlanId
 } from "./src/utils/saasPlans";
 import {
+  isCubaProfile,
   isUsingOriginalCubaFirebase,
   resolveActiveCountryProfile
 } from "./src/config/countryProfiles";
@@ -513,6 +515,22 @@ app.post("/api/master/probe", async (req: Request, res: Response) => {
     });
   } finally {
     clearTimeout(timeout);
+  }
+});
+
+app.get("/api/master/firestore-rules", async (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  const adminUser = await requirePlatformAdmin(req, res);
+  if (!adminUser) return;
+
+  try {
+    const rulesPath = path.join(process.cwd(), "firestore.rules");
+    const content = fs.readFileSync(rulesPath, "utf8");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    return res.send(content);
+  } catch (err) {
+    console.error("Error leyendo firestore.rules:", err);
+    return res.status(500).json({ error: "No se pudieron leer las reglas de seguridad." });
   }
 });
 
@@ -2187,6 +2205,9 @@ app.post("/api/platform-settings", async (req: Request, res: Response) => {
         shareholderId: typeof ra.shareholderId === "string" ? ra.shareholderId.slice(0, 128) : "",
       };
     }
+    if (incoming.socialProfiles !== undefined) {
+      sanitizedIncoming.socialProfiles = normalizeSocialProfiles(incoming.socialProfiles);
+    }
     const saved = saveServerPlatformSettings(sanitizedIncoming);
     res.json(saved);
   } catch (err: any) {
@@ -2645,11 +2666,18 @@ app.post("/api/gemini/chat", async (req: Request, res: Response) => {
       return `\n${idx + 1}. [id:${p.id}] ${p.name}\n   - Categoría: ${p.category}\n   - Precio Base: ${p.price} ${p.currency}\n   - Stock: ${p.stock} unidades\n   - Opciones Mayoreo: ${packagingInfo}\n   - Descripción: ${p.description || "Calidad garantizada"}`;
     }).join("\n");
 
+    const activeCountry = resolveActiveCountryProfile(getServerPlatformSettings());
+    const activeIsCuba = isCubaProfile(activeCountry);
+    const activeRegionLabel = activeCountry.regionLabel || "Provincia";
+    const activeCurrenciesLabel = activeIsCuba
+      ? "CUP, MLC"
+      : `${activeCountry.defaultCurrency}, USD`;
+
     const systemInstruction = effectiveIsAdmin ? `
       Eres "PaTí", el Asistente Virtual Inteligente de Gestión Comercial para Administradores de Tienda en "PaTí Plaza Digital".
       Tu misión es asistir al Administrador del negocio en la configuración de catálogo, estrategias de precios, protección inviolable de margen de ganancias, arqueo y cierre de caja y rentabilidad de su tienda.
 
-      RED DE TIENDAS ACTIVAS EN LA PLAZA POR PROVINCIA (${allPlatformStores.length}):
+      RED DE TIENDAS ACTIVAS EN LA PLAZA POR ${activeRegionLabel.toUpperCase()} (${allPlatformStores.length}):
       ${allStoresContext}
 
       MARGEN DE PROTECCIÓN DE GANANCIAS (SUELO INVIOLABLE - MODO ADMIN):
@@ -2659,15 +2687,15 @@ app.post("/api/gemini/chat", async (req: Request, res: Response) => {
         3. En ventas al por mayor, se exige proyectar al menos 2 niveles adicionales de colchón para blindar la rentabilidad del negocio.
 
       MANUAL DE ADMINISTRACIÓN:
-      ${getManualKnowledgePrompt('admin')}
+      ${getManualKnowledgePrompt('admin', activeCountry)}
     ` : `
       Eres "PaTí", el Asistente Virtual Inteligente oficial de atención a clientes en "PaTí Plaza Digital".
       Tu misión es brindar un diálogo ameno, cercano, alegre y sumamente profesional, atendiendo al comprador para resolver dudas sobre los productos disponibles, precios, opciones de compra por cantidad, envíos a domicilio, pagos y el uso del Carrito PaTí.
 
       TONO Y ESTILO:
-      - Conversación cordial, amigable y entusiasta con calidez cubana educada, respondiendo de forma directa y concisa.
+      - Conversación cordial, amigable y entusiasta con ${activeIsCuba ? "calidez cubana educada" : "trato cercano y profesional"}, respondiendo de forma directa y concisa.
       - Prefiere texto limpio y bien estructurado en párrafos breves y listas simples sin encabezados ### innecesarios.
-      - Si el cliente pregunta por tiendas en una provincia específica (por ejemplo Camagüey, Villa Clara, La Habana u otra) o por cobertura en Cuba, consulta la lista EXACTA DE TIENDAS ACTIVAS POR PROVINCIA abajo y enumera TODAS las tiendas activas encontradas en esa provincia sin omitir ninguna ni decir que no hay tienda activa cuando sí aparece en la lista.
+      - Si el cliente pregunta por tiendas en una ${activeRegionLabel.toLowerCase()} específica${activeIsCuba ? " (por ejemplo Camagüey, Villa Clara, La Habana u otra)" : ` (por ejemplo ${activeCountry.defaultRegion} u otra)`} o por cobertura en ${activeCountry.name}, consulta la lista EXACTA DE TIENDAS ACTIVAS POR ${activeRegionLabel.toUpperCase()} abajo y enumera TODAS las tiendas activas encontradas en esa ${activeRegionLabel.toLowerCase()} sin omitir ninguna ni decir que no hay tienda activa cuando sí aparece en la lista.
 
       CONFIDENCIALIDAD ESTRICTA Y PROTECCIÓN DE DATOS INTERNOS (CRÍTICO):
       - Estás atendiendo a un CLIENTE / COMPRADOR en el catálogo público de la tienda.
@@ -2677,8 +2705,8 @@ app.post("/api/gemini/chat", async (req: Request, res: Response) => {
       UBICACIÓN DEL CARRITO PaTí:
       - El Carrito PaTí está siempre en la esquina superior derecha de la pantalla.
 
-      TODAS LAS TIENDAS ACTIVAS EN PaTí PLAZA DIGITAL POR PROVINCIA (${allPlatformStores.length}):
-      ${allStoresContext || "PaTí Plaza Digital con tiendas activas en varias provincias de Cuba."}
+      TODAS LAS TIENDAS ACTIVAS EN PaTí PLAZA DIGITAL POR ${activeRegionLabel.toUpperCase()} (${allPlatformStores.length}):
+      ${allStoresContext || `PaTí Plaza Digital con tiendas activas en varias zonas de ${activeCountry.name}.`}
 
       PLANIFICADOR DE COMPRAS Y COMBOS PARA CLIENTES:
       - Si el cliente pide armar una compra, menú o combo, recomienda artículos reales disponibles en el catálogo y termina tu respuesta con:
@@ -2688,9 +2716,9 @@ app.post("/api/gemini/chat", async (req: Request, res: Response) => {
       ${storeInfo ? `
       - Nombre: "${storeInfo.name}"
       - Descripción: "${storeInfo.settings?.description || "Calidad y confianza"}"
-      - Ubicación: ${storeInfo.location?.municipality || "Cuba"}, ${storeInfo.location?.province || ""}, Cuba.
+      - Ubicación: ${storeInfo.location?.municipality || activeCountry.defaultCity}, ${storeInfo.location?.province || activeCountry.defaultRegion}, ${activeCountry.name}.
       - Métodos de Pago: ${storeInfo.settings?.activePaymentMethods?.join(", ") || "Efectivo y Transferencia"}.
-      - Monedas aceptadas: ${storeInfo.settings?.enabledCurrencies?.join(", ") || "CUP, MLC"}.
+      - Monedas aceptadas: ${storeInfo.settings?.enabledCurrencies?.join(", ") || activeCurrenciesLabel}.
       - Teléfono / WhatsApp: ${storeInfo.settings?.whatsappNumber || storeInfo.ownerPhone || "Disponible en el botón de WhatsApp"}
       ` : "Estás en una tienda asociada de PaTí Plaza Digital."}
       

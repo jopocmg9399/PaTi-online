@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import firebaseConfig from '../../../firebase-applet-config.json';
+import { activeFirebaseConfig as firebaseConfig, isUsingEnvFirebaseConfig } from '../../config/firebaseRuntime';
 import { CountryCode, CountryConfigOverride, Currency, PlatformSettings } from '../../types';
 import {
   COUNTRY_PRESETS,
@@ -26,6 +26,7 @@ import {
   CURRENCY_METADATA,
   clearCountryPreviewOverride,
   getCloneReadinessChecklist,
+  getEnvDefaultCountryCode,
   isCubaProfile,
   isUsingOriginalCubaFirebase,
   resolveActiveCountryProfile,
@@ -62,7 +63,7 @@ export default function MultiCountrySettingsCard({ formData, onChange }: MultiCo
 
   const settingsView: Partial<PlatformSettings> = useMemo(
     () => ({
-      countryCode: formData.countryCode || 'CU',
+      countryCode: formData.countryCode || getEnvDefaultCountryCode(),
       countryConfig: formData.countryConfig,
       platformBrandName: formData.platformBrandName,
       platformTagline: formData.platformTagline,
@@ -163,10 +164,10 @@ export default function MultiCountrySettingsCard({ formData, onChange }: MultiCo
         <div>
           <h3 className="text-sm font-black uppercase tracking-wider text-foreground flex items-center gap-2">
             <Globe2 className="w-4 h-4 text-sky-500" />
-            Configuración Multi-País y Clonado Seguro
+            Configuración Multi-País y Despliegue Seguro
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Mantén <strong>Cuba (CU)</strong> intacto aquí o adapta un clon (Remix) a otro país con su moneda, WhatsApp, regiones, mapa y métodos de pago locales.
+            Mantén <strong>Cuba (CU)</strong> intacto aquí. Para otro país no necesitas clonar ni duplicar repositorios: crea un servicio nuevo en Render apuntando a la misma rama <strong>main</strong> con su propio proyecto Firebase en variables de entorno.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -304,12 +305,19 @@ export default function MultiCountrySettingsCard({ formData, onChange }: MultiCo
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">
                 {usingCubaDb
-                  ? 'Esta app sigue usando el proyecto Firebase de Cuba. Si estás en un clon (Remix) para otro país, separa primero Firebase (nuevo proyecto o base de datos) antes de probar o crear tiendas reales para evitar mezclar datos.'
+                  ? 'Esta instancia usa el proyecto Firebase original de Cuba. No cambies el país aquí para producción: para lanzar otro país, crea un servicio nuevo en Render desde la misma rama main y define allí sus variables VITE_FIREBASE_*.'
+                  : isUsingEnvFirebaseConfig
+                  ? 'Excelente: este servicio lee un proyecto Firebase independiente desde las variables de entorno de Render, por lo que no se mezclan tiendas ni pedidos con PaTí Cuba.'
                   : 'Excelente: este proyecto apunta a una instancia distinta de Firebase, por lo que no se mezclarán tiendas ni pedidos con PaTí Cuba.'}
               </p>
               <p className="text-[10px] font-mono text-muted-foreground break-all">
-                DB ID actual: {databaseId}
+                DB ID actual: {databaseId} · Origen: {isUsingEnvFirebaseConfig ? 'Variables de entorno (Render)' : 'Archivo base (firebase-applet-config.json)'}
               </p>
+              {usingCubaDb && showChecklist && (
+                <div className="pt-1.5 text-[10px] font-mono text-amber-800 dark:text-amber-300 bg-amber-500/10 rounded-lg px-2.5 py-2 border border-amber-500/25">
+                  Variables en Render para cada país nuevo: VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_APP_ID, VITE_FIREBASE_STORAGE_BUCKET, VITE_FIREBASE_MESSAGING_SENDER_ID, VITE_FIREBASE_DATABASE_ID, GEMINI_API_KEY, MASTER_HUB_TOKEN.
+                </div>
+              )}
             </div>
           </div>
 

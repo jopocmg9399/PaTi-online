@@ -1849,7 +1849,7 @@ export default function StoreManager({ platformMode = true }: { platformMode?: b
                         <p className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span className="font-mono font-bold text-foreground break-all">/{st.slug}</span>
                           <span aria-hidden="true">•</span>
-                          <span>{st.location?.municipality || 'Centro'}, {st.location?.province || 'Cuba'}</span>
+                          <span>{st.location?.municipality || 'Centro'}, {st.location?.province || activeCountry.name}</span>
                         </p>
 
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -2880,7 +2880,7 @@ export default function StoreManager({ platformMode = true }: { platformMode?: b
                 <Input
                   value={planFormNotes}
                   onChange={(e) => setPlanFormNotes(e.target.value)}
-                  placeholder="Ej: Pago verificado Transfermóvil o cortesía fundador"
+                  placeholder={isCuba ? 'Ej: Pago verificado Transfermóvil o cortesía fundador' : 'Ej: Pago verificado por transferencia o cortesía fundador'}
                   className="mt-1 h-9 rounded-xl text-xs"
                 />
               </div>

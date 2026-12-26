@@ -100,7 +100,7 @@ export default function TrialStoreCatalogBanner({
               onClick={handleSeedSampleCatalog}
               disabled={isSeeding}
               className="rounded-2xl h-10 px-3.5 border-amber-500/40 bg-slate-900/80 hover:bg-slate-800 text-amber-300 font-black text-xs uppercase tracking-wider gap-2 active:scale-95 transition-all"
-              title="Carga 6 productos de alta demanda cubana (Arroz, Aceite, Café, Frijoles, etc.)"
+              title="Carga 6 productos de alta demanda (Arroz, Aceite, Café, Frijoles, etc.)"
             >
               <Sparkles className="h-4 w-4 text-amber-400" />
               <span>{isSeeding ? 'Cargando...' : 'Cargar Productos de Ejemplo'}</span>

@@ -74,14 +74,29 @@ const DEFAULT_SETTINGS: PlatformAboutSettings = {
 export default function AboutUs() {
   const navigate = useNavigate();
   const { profile: activeCountry, isCuba } = useActiveCountryProfile();
+  const neutralDefaults: PlatformAboutSettings = isCuba
+    ? DEFAULT_SETTINGS
+    : {
+        name: `PaTí - Plaza Digital ${activeCountry.name}`,
+        description: `Plataforma de comercio local diseñada para negocios y familias en ${activeCountry.name}.`,
+        aboutMission: `Conectar a comercios locales, emprendedores y familias en ${activeCountry.name} a través de una plaza digital ágil, ligera y transparente con pedidos directos por WhatsApp.`,
+        aboutStory: `PaTí impulsa el comercio en ${activeCountry.name} con tecnología rápida, adaptable y enfocada en precios transparentes: cuando los negocios locales crecen, las familias compran mejor.`,
+        aboutValues: 'Transparencia de precios, protección del margen del comerciante, simplicidad de uso y atención cercana basada en la confianza.',
+        supportPhone: activeCountry.phonePlaceholder,
+        supportWhatsapp: activeCountry.phonePlaceholder,
+        supportTelegram: '@PaTiSoporteOficial',
+        supportEmail: OFFICIAL_EMAIL,
+        supportAddress: activeCountry.defaultAddressPlaceholder,
+        socialFacebook: OFFICIAL_FACEBOOK,
+      };
   const [settings, setSettings] = useState<PlatformAboutSettings>(() => {
     try {
       const raw = localStorage.getItem('pati_platform_settings');
       if (raw) {
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        return { ...neutralDefaults, ...JSON.parse(raw) };
       }
     } catch {}
-    return DEFAULT_SETTINGS;
+    return neutralDefaults;
   });
 
   const [inquiryText, setInquiryText] = useState('');
@@ -104,7 +119,9 @@ export default function AboutUs() {
       ? settings.supportEmail.trim()
       : OFFICIAL_EMAIL;
   const publicFacebook = settings.socialFacebook?.trim() || OFFICIAL_FACEBOOK;
-  const publicWhatsapp = settings.supportWhatsapp || settings.supportPhone || OFFICIAL_WHATSAPP;
+  const publicWhatsapp = isCuba
+    ? (settings.supportWhatsapp || settings.supportPhone || OFFICIAL_WHATSAPP)
+    : (settings.supportWhatsapp || settings.supportPhone || activeCountry.phonePlaceholder);
 
   const handleSendWhatsAppInquiry = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,8 +135,12 @@ export default function AboutUs() {
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-background text-foreground flex flex-col selection:bg-amber-500 selection:text-slate-950">
       <SEO 
-        title="Nosotros - PaTí Plaza Digital Cubana"
-        description="Conoce la misión, soberanía tecnológica, valores de comercio justo y canales de atención de PaTí para el pueblo cubano."
+        title={isCuba ? 'Nosotros - PaTí Plaza Digital Cubana' : `Nosotros - PaTí ${activeCountry.name}`}
+        description={
+          isCuba
+            ? 'Conoce la misión, soberanía tecnológica, valores de comercio justo y canales de atención de PaTí para el pueblo cubano.'
+            : `Conoce la misión, valores de comercio justo y canales de atención de PaTí en ${activeCountry.name}.`
+        }
       />
 
       {/* TOP HEADER CON RETORNO CLARO A PLAZA O PANTALLA ANTERIOR */}
@@ -472,7 +493,7 @@ export default function AboutUs() {
                   : 'Plaza Digital • Soberanía de Comercio Digital'}
               </p>
               <p className="text-[10px] text-muted-foreground">
-                {settings.platformLegalText?.trim() || 'Para toda Cuba • Camagüey, Cuba'}
+                {settings.platformLegalText?.trim() || (isCuba ? 'Para toda Cuba • Camagüey, Cuba' : `${activeCountry.defaultCity}, ${activeCountry.name}`)}
               </p>
             </div>
           </div>

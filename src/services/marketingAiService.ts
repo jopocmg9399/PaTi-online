@@ -1,6 +1,7 @@
 import { Product } from '../types';
 import { formatBrandUpper } from '../lib/utils';
 import { getAuthHeaders } from '../firebase';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 export interface VolumeSavingsHighlight {
   productName: string;
@@ -238,6 +239,13 @@ ${products.map((p) => {
 📲 **Pedidos inmediatos:** ${phone}
 🔗 ${url || 'Consúltanos para entregas a domicilio.'}`;
 
+  const _cp = getCachedActiveCountryProfile();
+  const _cu = isCubaProfile(_cp);
+  const _tagCountry = _cp.name.replace(/\s+/g, '');
+  const _defaultHashtags = _cu
+    ? ['#Cuba', '#AhorroPorVolumen', '#MIPYMESCuba', '#MayoreoCuba', '#ComprasCuba', '#OfertasCuba']
+    : [`#${_tagCountry}`, '#AhorroPorVolumen', '#ComercioLocal', '#Mayoreo', '#Ofertas', '#PlazaDigital'];
+
   const instagram = `🔥 AHORRA A LO GRANDE: PRECIOS POR VOLUMEN 🔥
 
 En ${storeName} premiamos las compras inteligentes. Si compras en grupo o por empaque cerrado, el precio se derrumba hasta un ${bestDiscount}% menos 📦✨
@@ -245,7 +253,7 @@ En ${storeName} premiamos las compras inteligentes. Si compras en grupo o por em
 Desliza para ver la lista de productos con precio mayorista especial 👇
 Pide el tuyo por DM o directo a nuestro link de la bio 📲
 
-#Cuba #MIPYMESCuba #AhorroCuba #ComprasCuba #PreciosMayoreo #NegociosCuba #PlazaDigital`;
+${_defaultHashtags.join(' ')}`;
 
   return {
     headline: `¡Ahorro por Volumen en ${storeName}: Paga Menos Comprando en Caja!`,
@@ -259,7 +267,7 @@ Pide el tuyo por DM o directo a nuestro link de la bio 📲
     },
     volumeSavingsHighlights: highlights,
     callToAction: `Escríbenos ahora al ${phone} para asegurar tu pedido por volumen.`,
-    hashtags: ['#Cuba', '#AhorroPorVolumen', '#MIPYMESCuba', '#MayoreoCuba', '#ComprasCuba', '#OfertasCuba'],
+    hashtags: _defaultHashtags,
     socialTips: [
       'Comparte esta oferta en tus estados de WhatsApp temprano en la mañana para captar compras grupales.',
       'Menciona a los clientes que pueden unirse entre 2 o 3 personas para dividir la caja y pagar menos por unidad.',
@@ -311,10 +319,10 @@ export async function generateSlowMoversVolumeCopy(
         storeInfo: {
           id: storeInfo?.id,
           name: storeInfo?.name || 'Tienda Asociada',
-          location: storeInfo?.location || 'Cuba',
+          location: storeInfo?.location || getCachedActiveCountryProfile().name,
           ownerPhone: storeInfo?.ownerPhone || 'WhatsApp de la tienda',
           url: storeInfo?.url || '',
-          currency: storeInfo?.currency || 'CUP',
+          currency: storeInfo?.currency || (isCubaProfile(getCachedActiveCountryProfile()) ? 'CUP' : getCachedActiveCountryProfile().defaultCurrency),
         },
         channel,
         targetAudience,
@@ -345,7 +353,9 @@ export async function generateSlowMoversVolumeCopy(
       },
       volumeSavingsHighlights: data.volumeSavingsHighlights || [],
       callToAction: data.callToAction || `Haz tu pedido al ${storeInfo?.ownerPhone || 'WhatsApp'} antes de agotar existencia.`,
-      hashtags: data.hashtags || ['#Cuba', '#AhorroPorVolumen', '#MIPYMESCuba', '#MayoreoCuba'],
+      hashtags: data.hashtags || (isCubaProfile(getCachedActiveCountryProfile())
+        ? ['#Cuba', '#AhorroPorVolumen', '#MIPYMESCuba', '#MayoreoCuba']
+        : [`#${getCachedActiveCountryProfile().name.replace(/\s+/g, '')}`, '#AhorroPorVolumen', '#ComercioLocal', '#Mayoreo']),
       socialTips: data.socialTips || [
         'Publica en tus estados de WhatsApp con una foto clara del producto.',
         'Invita a los clientes a hacer compras en vaquita entre vecinos.',

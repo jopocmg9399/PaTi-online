@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import { Product, Currency, Category, PackagingOption, WholesaleTier } from '../types';
 import { db } from '../firebase';
 import { collection, addDoc, setDoc, doc } from 'firebase/firestore';
@@ -580,10 +581,22 @@ export default function TrialStoreQuickProductModal({
                 onChange={(e) => setCurrency(e.target.value as Currency)}
                 className="w-full bg-slate-900 border border-slate-800 text-amber-300 font-black rounded-xl h-11 px-3 text-xs focus:outline-none focus:border-amber-500 cursor-pointer"
               >
-                <option value="CUP">CUP (Pesos Cubanos)</option>
-                <option value="MLC">MLC</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
+                {isCubaProfile(getCachedActiveCountryProfile()) ? (
+                  <>
+                    <option value="CUP">CUP (Pesos Cubanos)</option>
+                    <option value="MLC">MLC</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                  </>
+                ) : (
+                  <>
+                    <option value={getCachedActiveCountryProfile().defaultCurrency}>
+                      {getCachedActiveCountryProfile().defaultCurrency} (Moneda Local)
+                    </option>
+                    {getCachedActiveCountryProfile().defaultCurrency !== 'USD' && <option value="USD">USD</option>}
+                    {getCachedActiveCountryProfile().defaultCurrency !== 'EUR' && <option value="EUR">EUR</option>}
+                  </>
+                )}
               </select>
             </div>
 

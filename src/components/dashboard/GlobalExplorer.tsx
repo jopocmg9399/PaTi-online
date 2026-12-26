@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { collection, query, getDocs, limit, where } from 'firebase/firestore';
 import { db } from '../../firebase';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -360,12 +361,18 @@ export default function GlobalExplorer() {
   };
 
   const handleOrderWhatsApp = (prod: EnrichedProduct) => {
+    const _cp = getCachedActiveCountryProfile();
+    const _cu = isCubaProfile(_cp);
     const phone = prod.storePhone?.replace(/[^0-9]/g, '') || '';
-    const cleanPhone = phone.startsWith('53') ? phone : `53${phone}`;
+    const dialPrefix = _cp.phoneCountryCode.replace(/\D/g, '');
+    const cleanPhone = phone
+      ? (dialPrefix && !phone.startsWith(dialPrefix) ? `${dialPrefix}${phone}` : phone)
+      : '';
+    const fallbackPhone = (_cu ? '5354661605' : _cp.phonePlaceholder).replace(/\D/g, '');
     const text = encodeURIComponent(
       `¡Hola! Vi el producto "${prod.name}" a $${prod.price.toLocaleString()} ${prod.currency} en el catálogo de "${prod.storeName}". ¿Tienen disponibilidad para entrega?`
     );
-    window.open(`https://wa.me/${cleanPhone || '5354661605'}?text=${text}`, '_blank');
+    window.open(`https://wa.me/${cleanPhone || fallbackPhone}?text=${text}`, '_blank');
   };
 
   return (
@@ -383,7 +390,7 @@ export default function GlobalExplorer() {
             Buscador Global de Productos y Precios
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Explora el inventario en tiempo real de todas las tiendas de Cuba, compara escalas mayoristas y localiza existencias.
+            Explora el inventario en tiempo real de todas las tiendas de {getCachedActiveCountryProfile().name}, compara escalas mayoristas y localiza existencias.
           </p>
         </div>
 
@@ -486,8 +493,8 @@ export default function GlobalExplorer() {
               aria-label="Filtrar por provincia"
               className="h-11 px-3 rounded-xl border border-input bg-background font-bold text-xs whitespace-nowrap"
             >
-              <option value="Todas">Toda Cuba</option>
-              {CUBA_PROVINCES.map((prov) => (
+              <option value="Todas">{isCubaProfile(getCachedActiveCountryProfile()) ? 'Toda Cuba' : `Todo ${getCachedActiveCountryProfile().name}`}</option>
+              {(isCubaProfile(getCachedActiveCountryProfile()) ? CUBA_PROVINCES : Object.keys(getCachedActiveCountryProfile().regions)).map((prov) => (
                 <option key={prov} value={prov}>
                   {prov}
                 </option>
@@ -576,7 +583,7 @@ export default function GlobalExplorer() {
             {/* Geographic Zone selector */}
             <div>
               <label className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1">
-                <MapPin className="w-3 h-3" /> Región de Cuba
+                <MapPin className="w-3 h-3" /> {isCubaProfile(getCachedActiveCountryProfile()) ? 'Región de Cuba' : `Región de ${getCachedActiveCountryProfile().name}`}
               </label>
               <select
                 value={selectedZone}
@@ -709,13 +716,13 @@ export default function GlobalExplorer() {
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="font-medium text-foreground">
-              Se encontraron <strong className="font-bold text-emerald-600 dark:text-emerald-400">{filteredProducts.length}</strong> ofertas en <strong className="font-bold text-foreground">{marketStats.storesCount}</strong> tiendas de Cuba.
+              Se encontraron <strong className="font-bold text-emerald-600 dark:text-emerald-400">{filteredProducts.length}</strong> ofertas en <strong className="font-bold text-foreground">{marketStats.storesCount}</strong> tiendas de {getCachedActiveCountryProfile().name}.
             </span>
           </div>
 
           <div className="flex items-center gap-3 text-[11px] text-muted-foreground font-semibold">
-            <span>Precio Promedio: <strong className="text-foreground">${marketStats.avgPrice.toLocaleString()} CUP</strong></span>
-            <span>Rango: <strong className="text-foreground">${marketStats.minP.toLocaleString()} - ${marketStats.maxP.toLocaleString()} CUP</strong></span>
+            <span>Precio Promedio: <strong className="text-foreground">${marketStats.avgPrice.toLocaleString()} {isCubaProfile(getCachedActiveCountryProfile()) ? 'CUP' : getCachedActiveCountryProfile().defaultCurrency}</strong></span>
+            <span>Rango: <strong className="text-foreground">${marketStats.minP.toLocaleString()} - ${marketStats.maxP.toLocaleString()} {isCubaProfile(getCachedActiveCountryProfile()) ? 'CUP' : getCachedActiveCountryProfile().defaultCurrency}</strong></span>
           </div>
         </div>
       )}
@@ -777,7 +784,7 @@ export default function GlobalExplorer() {
                     <div className="flex items-center gap-1 shrink-0 text-[10px] font-semibold tabular-nums">
                       <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
                       <span className="truncate max-w-[120px]">
-                        {prod.municipality ? `${prod.municipality}, ` : ''}{prod.province || 'Cuba'}
+                        {prod.municipality ? `${prod.municipality}, ` : ''}{prod.province || getCachedActiveCountryProfile().name}
                       </span>
                       {typeof prod.distanceKm === 'number' && (
                         <span className="text-emerald-600 dark:text-emerald-400 font-black">

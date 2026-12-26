@@ -1,4 +1,5 @@
 import { Store } from '../types';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 /**
  * Utility to download formatted CSV files with UTF-8 BOM encoding
@@ -58,8 +59,9 @@ export function exportStoresAndCommissionsCSV(stores: Store[]): void {
 
     const phone = store.ownerPhone || store.settings?.phone || 'No registrado';
     const whatsapp = store.settings?.whatsappNumber || store.ownerPhone || 'No registrado';
-    const location = store.location?.address || store.location?.municipality || store.settings?.address || 'Cuba';
-    const mainCurrency = store.settings?.mainCurrency || 'CUP';
+    const _cp = getCachedActiveCountryProfile();
+    const location = store.location?.address || store.location?.municipality || store.settings?.address || _cp.name;
+    const mainCurrency = store.settings?.mainCurrency || (isCubaProfile(_cp) ? 'CUP' : _cp.defaultCurrency);
     const delivery = store.settings?.homeDeliveryEnabled ? 'Habilitado' : 'Deshabilitado';
     
     let createdDate = 'Reciente';

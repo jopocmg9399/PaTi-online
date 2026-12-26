@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +19,7 @@ import {
   extractVolumeSavingsContext,
   SlowMoversVolumeCopyResult 
 } from '../../services/marketingAiService';
+import { SocialCampaignHub } from './SocialCampaignHub';
 
 interface MarketingKitManagerProps {
   platformMode?: boolean;
@@ -34,6 +36,7 @@ export default function MarketingKitManager({
   storeSlug = '',
   canUseAi = true,
 }: MarketingKitManagerProps) {
+  const [platformSection, setPlatformSection] = useState<'calendar' | 'daily' | 'gallery' | 'ai'>('calendar');
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
   const [generatorMode, setGeneratorMode] = useState<'volume_savings' | 'standard'>('volume_savings');
@@ -216,10 +219,40 @@ export default function MarketingKitManager({
           </Badge>
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Estrategias comerciales, enlaces oficiales y generador con IA para rotar inventario lento mediante <strong>ahorro por volumen</strong>.
+          {platformMode
+            ? 'Guión y calendario de lanzamiento sincronizados, promotor diario de 1–2 productos con enlace al catálogo, banco visual y generador IA.'
+            : 'Estrategias comerciales, enlaces oficiales y generador con IA para rotar inventario lento mediante ahorro por volumen.'}
         </p>
       </div>
 
+      {platformMode && (
+        <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-muted/50 border border-border">
+          {[
+            { id: 'calendar' as const, label: 'Calendario y Guiones' },
+            { id: 'daily' as const, label: 'Promotor Diario (1–2/día)' },
+            { id: 'gallery' as const, label: 'Flyers e Imágenes' },
+            { id: 'ai' as const, label: 'Generador IA de Textos' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setPlatformSection(tab.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+                platformSection === tab.id
+                  ? 'bg-background text-foreground shadow-sm border border-border'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {platformMode && platformSection !== 'ai' ? (
+        <SocialCampaignHub section={platformSection} />
+      ) : (
+      <>
       {/* Mode Selector Header Banner */}
       <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-transparent border border-emerald-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-start gap-3">
@@ -714,7 +747,7 @@ export default function MarketingKitManager({
                   <CardTitle className="text-base font-black text-foreground flex items-center gap-2">
                     <span>Generador de Textos Comerciales con IA</span>
                     <Badge className="bg-amber-500 text-slate-950 text-[10px] font-black uppercase">
-                      Especial Cuba
+                      {isCubaProfile(getCachedActiveCountryProfile()) ? 'Especial Cuba' : getCachedActiveCountryProfile().name}
                     </Badge>
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -918,6 +951,8 @@ export default function MarketingKitManager({
             )}
           </CardContent>
         </Card>
+      )}
+      </>
       )}
     </div>
   );

@@ -8,6 +8,7 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { cn, getProxyImageUrl, formatLocation, cleanPackagingName, matchesSearchTokens, normalizeSearchText } from '../lib/utils';
+import { getCachedActiveCountryProfile } from '../config/countryProfiles';
 import { scoreProductFuzzy } from '../lib/fuzzySearch';
 import { sanitizeDemoProductData } from '../utils/productImageSanitizer';
 import SellerChat from '../components/SellerChat';
@@ -1019,7 +1020,7 @@ export default function Catalog() {
         <>
           <SEO
             title={`${storeName} | PaTí Plaza Digital`}
-            description={storeDesc || `Compra productos de calidad en ${storeName}. Entregas locales en ${locationStr || 'Cuba'}.`}
+            description={storeDesc || `Compra productos de calidad en ${storeName}. Entregas locales en ${locationStr || getCachedActiveCountryProfile().name}.`}
             image={storeBanner || storeLogo}
             type="website"
             schemaData={storeSchemaGraph}
@@ -1030,7 +1031,7 @@ export default function Catalog() {
             <Link 
               to="/plaza"
               className="h-9 sm:h-11 px-2.5 sm:px-3.5 flex items-center gap-1.5 rounded-2xl bg-muted/70 hover:bg-muted transition-all active:scale-95 text-foreground border border-border/70 shrink-0 shadow-xs"
-              title="Volver a la Plaza Central de comercios de Cuba"
+              title={`Volver a la Plaza Central de comercios de ${getCachedActiveCountryProfile().name}`}
             >
               <ArrowLeft className="h-4 w-4 text-amber-500 shrink-0" />
               <span className="text-xs font-bold hidden sm:inline">Plaza Central</span>
@@ -1052,7 +1053,7 @@ export default function Catalog() {
                 <span className="font-black text-xs sm:text-base tracking-tight leading-none group-hover:text-primary transition-colors truncate">{storeName}</span>
                 <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
                   <span className="text-[8px] sm:text-[10px] font-bold text-muted-foreground uppercase tracking-wider truncate" title={locationStr}>
-                    {locationStr || 'Cuba'}
+                    {locationStr || getCachedActiveCountryProfile().name}
                   </span>
                   <button
                     type="button"

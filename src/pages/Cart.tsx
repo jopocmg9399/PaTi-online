@@ -467,7 +467,13 @@ export default function Cart() {
         storeSlug: store?.slug || 'bodega-criolla-vedado-prueba',
         customerName: customerName.trim() || 'Visitante Demo',
         customerPhone: customerPhone.trim() || '52345678',
-        customerAddress: deliveryMethod === 'delivery' ? (customerAddress.trim() || 'Vedado, Plaza (Demo)') : 'Recogida en tienda',
+        customerAddress:
+          deliveryMethod === 'delivery'
+            ? customerAddress.trim() ||
+              (isCubaProfile(getCachedActiveCountryProfile())
+                ? 'Vedado, Plaza (Demo)'
+                : `${getCachedActiveCountryProfile().defaultCity} (Demo)`)
+            : 'Recogida en tienda',
         items: items.map((it) => ({
           productId: it.productId,
           name: it.name,
@@ -510,7 +516,7 @@ export default function Cart() {
     setIsWhatsAppModalOpen(false);
     if (result.handledAsDemo) {
       toast.success("Simulador WhatsApp Demo activado", {
-        description: `Pedido demostrativo #${demoOrderNumber} enviado al número ficticio ${storeWhatsApp.displayPhone || '+53 5234 5678'}.`,
+        description: `Pedido demostrativo #${demoOrderNumber} enviado al número ficticio ${storeWhatsApp.displayPhone || (isCubaProfile(getCachedActiveCountryProfile()) ? '+53 5234 5678' : getCachedActiveCountryProfile().phonePlaceholder)}.`,
       });
     } else {
       toast.success("¡Abriendo WhatsApp!", {
@@ -1363,7 +1369,7 @@ export default function Cart() {
 
             {isDemoWhatsAppNumberOrStore(storeWhatsApp.phone, currentStoreId || store?.slug) && (
               <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-950 dark:text-amber-200 leading-relaxed">
-                <strong>Modo Demo ({storeWhatsApp.displayPhone || '+53 5234 5678'}):</strong> al enviar verás el simulador con respuesta automática y código de seguimiento demo. En una <strong>Tienda REAL</strong>, abrirá WhatsApp directo hacia el comerciante.
+                <strong>Modo Demo ({storeWhatsApp.displayPhone || (isCubaProfile(getCachedActiveCountryProfile()) ? '+53 5234 5678' : getCachedActiveCountryProfile().phonePlaceholder)}):</strong> al enviar verás el simulador con respuesta automática y código de seguimiento demo. En una <strong>Tienda REAL</strong>, abrirá WhatsApp directo hacia el comerciante.
               </div>
             )}
 
@@ -1400,7 +1406,11 @@ export default function Cart() {
                 <Label htmlFor="wa-customer-address" className="text-xs font-bold">Dirección o Municipio:</Label>
                 <Input
                   id="wa-customer-address"
-                  placeholder="Ej. Calle 23 #456 e/ L y M, Vedado"
+                  placeholder={
+                    isCubaProfile(getCachedActiveCountryProfile())
+                      ? 'Ej. Calle 23 #456 e/ L y M, Vedado'
+                      : `Ej. Calle principal, ${getCachedActiveCountryProfile().defaultCity}`
+                  }
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
                   className="rounded-xl h-10 text-sm"

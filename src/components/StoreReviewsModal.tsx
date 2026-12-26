@@ -703,7 +703,7 @@ export default function StoreReviewsModal({
                                   Tono Comercial de Agradecimiento y Respaldo
                                 </p>
                                 <p className="text-[10px] leading-relaxed opacity-90 mt-0.5">
-                                  Agradece la confianza del cliente y motívalo a volver con entusiasmo y calidez cubana.
+                                  Agradece la confianza del cliente y motívalo a volver con entusiasmo y cercanía.
                                 </p>
                               </div>
                             )}

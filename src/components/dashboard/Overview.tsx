@@ -21,6 +21,13 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import MarketSalesExecutiveChart from './MarketSalesExecutiveChart';
 import { getStoreLaunchState, StoreLaunchState } from '../../utils/storeLaunch';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
+import {
+  convertPlatformCurrency,
+  formatPlatformAmount,
+  resolvePlatformBaseCurrency,
+  resolvePlatformExchangeRates,
+} from '../../utils/platformCurrency';
 
 interface OverviewProps {
   platformMode?: boolean;
@@ -48,6 +55,9 @@ export default function Overview({ platformMode = false, storeId, storeName }: O
     !platformMode && storeId ? getStoreLaunchState(getStoreFromOfflineCache(storeId)) : 'launched'
   );
   const [isExportingTodayPDF, setIsExportingTodayPDF] = useState(false);
+  const activeCountry = getCachedActiveCountryProfile();
+  const [rates, setRates] = useState(() => resolvePlatformExchangeRates(null, activeCountry));
+  const baseCur = rates.baseCurrency || (isCubaProfile(activeCountry) ? 'CUP' : resolvePlatformBaseCurrency(null, activeCountry));
   const [stats, setStats] = useState({
     totalOrders: 0,
     totalProducts: 0,
@@ -60,6 +70,27 @@ export default function Overview({ platformMode = false, storeId, storeName }: O
     todayRevenueCUP: 0,
     todayRevenueMLC: 0,
   });
+
+  const formatUsdEurLine = (amountBase: number) => {
+    const usd = convertPlatformCurrency(amountBase, baseCur, 'USD', rates);
+    const eur = convertPlatformCurrency(amountBase, baseCur, 'EUR', rates);
+    return `≈ ${formatPlatformAmount(usd, 'USD')} · ${formatPlatformAmount(eur, 'EUR')}`;
+  };
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/platform-settings', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((ps) => {
+        if (active && ps) {
+          setRates(resolvePlatformExchangeRates(ps, activeCountry));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     async function loadStats() {
@@ -277,7 +308,7 @@ export default function Overview({ platformMode = false, storeId, storeName }: O
             <span>{platformMode ? 'Visión General de la Plaza' : 'Resumen del Negocio'}</span>
             {platformMode ? (
               <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs font-bold">
-                PaTí Cuba
+                PaTí {activeCountry.name}
               </Badge>
             ) : (
               <Badge
@@ -305,7 +336,7 @@ export default function Overview({ platformMode = false, storeId, storeName }: O
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
             {platformMode
-              ? 'Métricas consolidadas de las tiendas alojadas, comisiones por ventas y operaciones en Cuba.'
+              ? `Métricas consolidadas de las tiendas alojadas, comisiones por ventas y operaciones en ${activeCountry.name}.`
               : 'Indicadores de tu comercio: ventas de hoy, alertas de inventario, empaques, pedidos y comisiones.'}
           </p>
         </div>
@@ -388,9 +419,14 @@ export default function Overview({ platformMode = false, storeId, storeName }: O
             <DollarSign className="w-4 h-4 text-amber-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black text-foreground">
-              {loading ? '...' : `$${stats.totalRevenue.toLocaleString()} CUP`}
+            <div className="text-2xl font-black text-foreground tabular-nums">
+              {loading ? '...' : formatPlatformAmount(stats.totalRevenue, baseCur)}
             </div>
+            {!loading && (
+              <div className="text-[11px] font-semibold text-muted-foreground tabular-nums mt-0.5">
+                {formatUsdEurLine(stats.totalRevenue)}
+              </div>
+            )}
             <p className="text-xs text-muted-foreground mt-1">
               {platformMode ? 'Total transaccionado' : 'Ingresos de tu tienda'}
             </p>
@@ -405,16 +441,21 @@ export default function Overview({ platformMode = false, storeId, storeName }: O
             <Percent className="w-4 h-4 text-emerald-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
               {loading
                 ? '...'
                 : platformMode
-                ? `$${stats.platformCommissions.toLocaleString()} CUP`
+                ? formatPlatformAmount(stats.platformCommissions, baseCur)
                 : `${stats.commissionRate}%`}
             </div>
+            {!loading && platformMode && (
+              <div className="text-[11px] font-semibold text-muted-foreground tabular-nums mt-0.5">
+                {formatUsdEurLine(stats.platformCommissions)}
+              </div>
+            )}
             <p className="text-xs text-muted-foreground mt-1">
               {platformMode
-                ? `$${stats.pendingCommissions.toLocaleString()} CUP pendientes`
+                ? `${formatPlatformAmount(stats.pendingCommissions, baseCur)} pendientes (${formatUsdEurLine(stats.pendingCommissions)})`
                 : `Comisión por venta para PaTí`}
             </p>
           </CardContent>
@@ -466,10 +507,15 @@ export default function Overview({ platformMode = false, storeId, storeName }: O
             </div>
             <div className="p-3 rounded-2xl bg-background border border-border">
               <span className="text-[10px] font-bold uppercase text-muted-foreground block">Ingresos Hoy</span>
-              <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block">
-                {loading ? '...' : `$${stats.todayRevenueCUP.toLocaleString()} CUP`}
+              <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block tabular-nums">
+                {loading ? '...' : formatPlatformAmount(stats.todayRevenueCUP, baseCur)}
               </span>
-              {stats.todayRevenueMLC > 0 && (
+              {!loading && (
+                <span className="text-[11px] font-semibold text-muted-foreground block tabular-nums">
+                  {formatUsdEurLine(stats.todayRevenueCUP)}
+                </span>
+              )}
+              {isCubaProfile(activeCountry) && stats.todayRevenueMLC > 0 && (
                 <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
                   + ${stats.todayRevenueMLC.toLocaleString()} MLC
                 </span>

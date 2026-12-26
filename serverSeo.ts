@@ -11,6 +11,7 @@ import {
   sanitizePublicAgentProduct,
 } from './src/utils/agentCatalogSerializer';
 import { deduplicateProducts, deduplicateStores } from './src/utils/productDeduplication';
+import { isCubaProfile, resolveActiveCountryProfile } from './src/config/countryProfiles';
 import { Product, Store } from './src/types';
 
 export interface ResolvedSeoMetadata {
@@ -118,13 +119,20 @@ export async function resolveSeoMetadata(
   }
 
   const allStores = getActiveCatalogStores();
+  const serverSettings = getServerPlatformSettings();
+  const activeCountry = resolveActiveCountryProfile(serverSettings);
+  const isCuba = isCubaProfile(activeCountry);
+  const baseCurrency = activeCountry.defaultCurrency;
 
   // 1. /patiplus landing
   if (lower === '/patiplus' || lower === '/pati-plus') {
+    const planLabel = isCuba
+      ? 'Sistema comercial para MiPymes, bodegas y mayoristas en Cuba: catálogo web optimizado para ETECSA, pedidos por WhatsApp y control financiero.'
+      : `Sistema comercial para comercios locales y mayoristas en ${activeCountry.name}: catálogo web ultrarrápido, pedidos por WhatsApp y control financiero.`;
     return {
-      title: 'PaTí+ (PaTí Plus) — Catálogo WhatsApp y Gestión Mayorista para Cuba',
+      title: `PaTí+ (PaTí Plus) — Catálogo WhatsApp y Gestión Mayorista para ${activeCountry.name}`,
       description:
-        'Digitaliza tu negocio en Cuba con enlace directo por WhatsApp, escalas mayoristas automáticas, margen protegido, despacho GPS y tickets térmicos 58/80mm.',
+        `Digitaliza tu negocio en ${activeCountry.name} con enlace directo por WhatsApp, escalas mayoristas automáticas, margen protegido, despacho GPS y tickets térmicos 58/80mm.`,
       canonicalUrl: `${cleanBase}/patiplus`,
       ogType: 'website',
       ogImage: `${cleanBase}/assets/aistudio/logo_PaTi_7fc268d3.png`,
@@ -136,14 +144,22 @@ export async function resolveSeoMetadata(
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web, Android, iOS',
         url: `${cleanBase}/patiplus`,
-        description:
-          'Sistema comercial para MiPymes, bodegas y mayoristas en Cuba: catálogo web optimizado para ETECSA, pedidos por WhatsApp y control financiero.',
+        description: planLabel,
         offers: [
-          { '@type': 'Offer', name: 'Prueba Gratis 14 días', price: '0', priceCurrency: 'CUP' },
-          { '@type': 'Offer', name: 'Plan Fundador', price: '1900', priceCurrency: 'CUP' },
-          { '@type': 'Offer', name: 'Plan Estándar', price: '2500', priceCurrency: 'CUP' },
-          { '@type': 'Offer', name: 'Plan Pro + IA', price: '4500', priceCurrency: 'CUP' },
-          { '@type': 'Offer', name: 'Plan Diáspora (Tarifa Internacional)', price: '9', priceCurrency: 'USD' },
+          { '@type': 'Offer', name: 'Prueba Gratis 14 días', price: '0', priceCurrency: baseCurrency },
+          ...(isCuba
+            ? [
+                { '@type': 'Offer', name: 'Plan Fundador', price: '1900', priceCurrency: 'CUP' },
+                { '@type': 'Offer', name: 'Plan Estándar', price: '2500', priceCurrency: 'CUP' },
+                { '@type': 'Offer', name: 'Plan Pro + IA', price: '4500', priceCurrency: 'CUP' },
+                { '@type': 'Offer', name: 'Plan Diáspora (Tarifa Internacional)', price: '9', priceCurrency: 'USD' },
+              ]
+            : [
+                { '@type': 'Offer', name: 'Plan Fundador', price: String(serverSettings?.saasPlanPricing?.fundador?.monthly || 0), priceCurrency: baseCurrency },
+                { '@type': 'Offer', name: 'Plan Estándar', price: String(serverSettings?.saasPlanPricing?.estandar?.monthly || 0), priceCurrency: baseCurrency },
+                { '@type': 'Offer', name: 'Plan Pro + IA', price: String(serverSettings?.saasPlanPricing?.pro_ia?.monthly || 0), priceCurrency: baseCurrency },
+                { '@type': 'Offer', name: 'Plan Diáspora (Tarifa Internacional)', price: String(serverSettings?.saasPlanPricing?.diaspora?.monthly || 9), priceCurrency: 'USD' },
+              ]),
         ],
       },
     };
@@ -151,12 +167,12 @@ export async function resolveSeoMetadata(
 
   // 2. /nosotros
   if (lower === '/nosotros' || lower === '/about') {
-    const settings = getServerPlatformSettings();
+    const settings = serverSettings;
     return {
-      title: 'Nosotros — PaTí Plaza Digital Cuba',
+      title: `Nosotros — PaTí Plaza Digital ${activeCountry.name}`,
       description:
         settings?.aboutMission ||
-        'Conoce la misión de PaTí Plaza Digital: impulsar el comercio cubano con catálogos ágiles por WhatsApp, transparencia en precios y tecnología ligera.',
+        `Conoce la misión de PaTí Plaza Digital: impulsar el comercio en ${activeCountry.name} con catálogos ágiles por WhatsApp, transparencia en precios y tecnología ligera.`,
       canonicalUrl: `${cleanBase}/nosotros`,
       ogType: 'website',
       ogImage: `${cleanBase}/assets/aistudio/logo_PaTi_7fc268d3.png`,
@@ -176,7 +192,7 @@ export async function resolveSeoMetadata(
       const storeSlug = store.slug || store.id;
 
       if (product) {
-        const currency = product.currency || store.settings?.mainCurrency || 'CUP';
+        const currency = product.currency || store.settings?.mainCurrency || baseCurrency;
         const priceLabel = `${Number(product.price || 0).toLocaleString()} ${currency}`;
         const locationLabel = [store.location?.municipality, store.location?.province].filter(Boolean).join(', ');
         const ogImage = toAbsoluteUrl(
@@ -203,6 +219,7 @@ export async function resolveSeoMetadata(
           jsonLd: buildStoreSchemaOrgGraph(store, [product], cleanBase, {
             ratingAverage,
             ratingCount: reviews.length,
+            countryProfile: activeCountry,
           }),
         };
       }
@@ -249,6 +266,7 @@ export async function resolveSeoMetadata(
           ratingAverage,
           ratingCount: reviews.length,
           limitItems: 40,
+          countryProfile: activeCountry,
         }),
       };
     }
@@ -263,9 +281,9 @@ export async function resolveSeoMetadata(
   }));
 
   return {
-    title: 'PaTí Plaza Digital — Tiendas Locales y Catálogos WhatsApp en Cuba',
+    title: `PaTí Plaza Digital — Tiendas Locales y Catálogos WhatsApp en ${activeCountry.name}`,
     description:
-      'Explora comercios locales en Cuba, consulta disponibilidad real y precios por escala mayorista, y envía tu pedido directo por WhatsApp sin crear cuenta.',
+      `Explora comercios locales en ${activeCountry.name}, consulta disponibilidad real y precios por escala mayorista, y envía tu pedido directo por WhatsApp sin crear cuenta.`,
     canonicalUrl: `${cleanBase}/`,
     ogType: 'website',
     ogImage: `${cleanBase}/assets/aistudio/logo_PaTi_7fc268d3.png`,
@@ -275,7 +293,7 @@ export async function resolveSeoMetadata(
       '@type': 'WebSite',
       name: 'PaTí Plaza Digital',
       url: `${cleanBase}/`,
-      description: 'Plaza de catálogos digitales y comercio directo por WhatsApp en Cuba.',
+      description: `Plaza de catálogos digitales y comercio directo por WhatsApp en ${activeCountry.name}.`,
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: storeItems.length,

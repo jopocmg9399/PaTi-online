@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 import { 
   Scale, 
   Search, 
@@ -618,7 +619,7 @@ export default function LocalPriceComparison({
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
               id="search-price-comparison-input"
-              placeholder="Buscar producto o zona (ej: Aceite, Vedado)..."
+              placeholder={isCubaProfile(getCachedActiveCountryProfile()) ? 'Buscar producto o zona (ej: Aceite, Vedado)...' : `Buscar producto o zona (ej: Aceite, ${getCachedActiveCountryProfile().defaultCity})...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 h-11 rounded-2xl text-xs bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 focus-visible:ring-emerald-500"
@@ -645,13 +646,13 @@ export default function LocalPriceComparison({
               <SelectTrigger className="h-11 rounded-2xl text-xs font-bold bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 w-full">
                 <div className="flex items-center gap-1.5 truncate">
                   <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                  <span className="truncate">{selectedProvince === 'Todas' ? 'Toda Cuba' : selectedProvince}</span>
+                  <span className="truncate">{selectedProvince === 'Todas' ? (isCubaProfile(getCachedActiveCountryProfile()) ? 'Toda Cuba' : `Todo ${getCachedActiveCountryProfile().name}`) : selectedProvince}</span>
                 </div>
               </SelectTrigger>
               <SelectContent className="rounded-2xl max-h-64">
                 {availableProvinces.map(prov => (
                   <SelectItem key={prov} value={prov} className="text-xs font-bold">
-                    {prov === 'Todas' ? 'Toda Cuba' : prov}
+                    {prov === 'Todas' ? (isCubaProfile(getCachedActiveCountryProfile()) ? 'Toda Cuba' : `Todo ${getCachedActiveCountryProfile().name}`) : prov}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -1001,7 +1002,7 @@ export default function LocalPriceComparison({
                                   )}
                                   <p className="text-[10px] text-slate-400 font-medium truncate flex items-center gap-1">
                                     <MapPin className="h-2.5 w-2.5 text-slate-400 shrink-0" />
-                                    {item.store.location?.municipality || 'Centro'}, {item.store.location?.province || 'Cuba'}
+                                    {item.store.location?.municipality || 'Centro'}, {item.store.location?.province || getCachedActiveCountryProfile().name}
                                   </p>
                                 </div>
                               </div>
@@ -1297,7 +1298,7 @@ export default function LocalPriceComparison({
                           }}
                           className="rounded-xl text-xs font-bold"
                         >
-                          Ver toda Cuba
+                          {isCubaProfile(getCachedActiveCountryProfile()) ? 'Ver toda Cuba' : `Ver todo ${getCachedActiveCountryProfile().name}`}
                         </Button>
                       )}
                     </div>
@@ -1572,7 +1573,7 @@ export default function LocalPriceComparison({
                       }}
                       className="rounded-xl text-xs font-bold shrink-0 border-amber-500/40"
                     >
-                      Buscar en toda Cuba
+                      {isCubaProfile(getCachedActiveCountryProfile()) ? 'Buscar en toda Cuba' : `Buscar en todo ${getCachedActiveCountryProfile().name}`}
                     </Button>
                   )}
                 </div>
@@ -1710,7 +1711,7 @@ export default function LocalPriceComparison({
                             )}
                           <p className="text-[11px] text-slate-400 font-medium truncate flex items-center gap-1">
                             <MapPin className="h-3 w-3 text-slate-400" />
-                            {item.store.location?.municipality || 'Centro'}, {item.store.location?.province || 'Cuba'}
+                            {item.store.location?.municipality || 'Centro'}, {item.store.location?.province || getCachedActiveCountryProfile().name}
                           </p>
                         </div>
                       </div>

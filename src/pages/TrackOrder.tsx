@@ -19,6 +19,7 @@ import SEO from '../components/SEO';
 import { cn } from '../lib/utils';
 import { toast } from 'sonner';
 import { isDemoOrTrialStore } from '../data/trialStoreData';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 const TIMELINE_STEPS = [
   { step: 1, title: 'Recibido', desc: 'La tienda recibió tu pedido', icon: Clock },
@@ -262,13 +263,17 @@ export default function TrackOrder() {
                     ))}
                   </div>
                   <div className="pt-2 border-t border-border/50 space-y-0.5">
-                    {trackedOrder.totalCUP > 0 && (
-                      <div className="flex justify-between font-black text-sm">
-                        <span>Total CUP:</span>
-                        <span>${trackedOrder.totalCUP.toLocaleString()} CUP</span>
-                      </div>
-                    )}
-                    {trackedOrder.totalMLC > 0 && (
+                    {trackedOrder.totalCUP > 0 && (() => {
+                      const _cp = getCachedActiveCountryProfile();
+                      const _baseCur = isCubaProfile(_cp) ? 'CUP' : _cp.defaultCurrency;
+                      return (
+                        <div className="flex justify-between font-black text-sm">
+                          <span>Total {_baseCur}:</span>
+                          <span>${trackedOrder.totalCUP.toLocaleString()} {_baseCur}</span>
+                        </div>
+                      );
+                    })()}
+                    {isCubaProfile(getCachedActiveCountryProfile()) && trackedOrder.totalMLC > 0 && (
                       <div className="flex justify-between font-black text-sm">
                         <span>Total MLC:</span>
                         <span>${trackedOrder.totalMLC.toLocaleString()} MLC</span>
@@ -327,7 +332,14 @@ export default function TrackOrder() {
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                       <span>{ord.items?.length || 0} productos</span>
                       <span className="font-black text-foreground">
-                        {ord.totalCUP > 0 ? `$${ord.totalCUP.toLocaleString()} CUP` : `$${(ord.totalMLC || 0).toLocaleString()} MLC`}
+                        {(() => {
+                          const _cp = getCachedActiveCountryProfile();
+                          const _isCu = isCubaProfile(_cp);
+                          const _baseCur = _isCu ? 'CUP' : _cp.defaultCurrency;
+                          if (ord.totalCUP > 0) return `$${ord.totalCUP.toLocaleString()} ${_baseCur}`;
+                          if (_isCu && ord.totalMLC > 0) return `$${ord.totalMLC.toLocaleString()} MLC`;
+                          return `$0 ${_baseCur}`;
+                        })()}
                       </span>
                     </div>
                   </Card>

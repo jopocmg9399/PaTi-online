@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { Request, Response } from 'express';
-import firebaseConfig from './firebase-applet-config.json';
+import { serverFirebaseConfig as firebaseConfig } from './serverFirebaseConfig';
 
 const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 const SECURETOKEN_CERTS_URL =

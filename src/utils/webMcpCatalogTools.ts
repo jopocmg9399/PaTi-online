@@ -10,6 +10,7 @@ import {
 } from './wholesalePricing';
 import { getProductActivePromotion, calculateProductPriceWithPromo } from './promotionEngine';
 import { matchesSearchTokens, normalizeSearchText } from '../lib/utils';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../config/countryProfiles';
 
 export interface WebMcpCatalogBridge {
   store: Store;
@@ -48,7 +49,7 @@ export const CATALOG_WEBMCP_TOOLS: WebMcpToolSummary[] = [
   },
   {
     name: 'get_cart_summary',
-    description: 'Obtiene los artículos actuales del carrito, totales en CUP/MLC y enlace de revisión.',
+    description: 'Obtiene los artículos actuales del carrito, totales acumulados y enlace de revisión.',
     readOnly: true
   },
   {
@@ -115,10 +116,11 @@ export function registerCatalogWebMcpTools(bridge: WebMcpCatalogBridge): () => v
     );
   };
 
+  const activeCountry = getCachedActiveCountryProfile();
   // 1. search_store_catalog (Stateless Query)
   safeRegister({
     name: 'search_store_catalog',
-    description: `Busca productos en ${storeSummary.name} (${storeSummary.location.municipality || 'Cuba'}). Devuelve precios públicos, stock y empaques disponibles.`,
+    description: `Busca productos en ${storeSummary.name} (${storeSummary.location.municipality || activeCountry.name}). Devuelve precios públicos, stock y empaques disponibles.`,
     annotations: { readOnlyHint: true },
     inputSchema: {
       type: 'object',
@@ -374,16 +376,28 @@ export function registerPlazaWebMcpTools(bridge: WebMcpPlazaBridge): () => void 
     }
   };
 
+  const plazaCountry = getCachedActiveCountryProfile();
+  const plazaIsCuba = isCubaProfile(plazaCountry);
   safeRegister({
     name: 'search_plaza_markets',
-    description: 'Busca tiendas activas y productos públicos en toda la Plaza PaTí filtrando por provincia, municipio o palabra clave.',
+    description: `Busca tiendas activas y productos públicos en toda la Plaza PaTí filtrando por ${plazaCountry.regionLabel.toLowerCase()}, ${plazaCountry.cityLabel.toLowerCase()} o palabra clave.`,
     annotations: { readOnlyHint: true },
     inputSchema: {
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Nombre de producto, categoría o tienda (opcional)' },
-        province: { type: 'string', description: 'Provincia de Cuba (ej. La Habana, Villa Clara)' },
-        municipality: { type: 'string', description: 'Municipio de Cuba (ej. Plaza de la Revolución, Sagua la Grande)' },
+        province: {
+          type: 'string',
+          description: plazaIsCuba
+            ? 'Provincia de Cuba (ej. La Habana, Villa Clara)'
+            : `${plazaCountry.regionLabel} de ${plazaCountry.name} (ej. ${plazaCountry.defaultRegion})`
+        },
+        municipality: {
+          type: 'string',
+          description: plazaIsCuba
+            ? 'Municipio de Cuba (ej. Plaza de la Revolución, Sagua la Grande)'
+            : `${plazaCountry.cityLabel} de ${plazaCountry.name} (ej. ${plazaCountry.defaultCity})`
+        },
         maxPrice: { type: 'number', description: 'Precio máximo por unidad (opcional)' }
       }
     },

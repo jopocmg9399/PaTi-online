@@ -1,5 +1,6 @@
 import { StoreReview } from '../types';
 import { db, getAuthHeaders } from '../firebase';
+import { getCachedActiveCountryProfile } from '../config/countryProfiles';
 import { 
   collection, 
   query, 
@@ -391,7 +392,7 @@ export function generateCommercialReviewResponse(
     }
 
     if (comment.includes('precio') || comment.includes('caro') || comment.includes('cost')) {
-      return `Estimado/a ${clientName}: Agradecemos sinceramente tu valoración y opinión sobre nuestros precios. En ${storeName} nos esforzamos por mantener tarifas justas y márgenes protegidos bajo el costo real de reposición en Cuba. Además, contamos con escalas mayoristas y descuentos por empaque que permiten ahorrar más por volumen. Queremos escucharte y ofrecerte la mejor opción comercial en tu próxima compra; por favor escríbenos directamente. ¡Muchas gracias por tu preferencia!`;
+      return `Estimado/a ${clientName}: Agradecemos sinceramente tu valoración y opinión sobre nuestros precios. En ${storeName} nos esforzamos por mantener tarifas justas y márgenes protegidos bajo el costo real de reposición en ${getCachedActiveCountryProfile().name}. Además, contamos con escalas mayoristas y descuentos por empaque que permiten ahorrar más por volumen. Queremos escucharte y ofrecerte la mejor opción comercial en tu próxima compra; por favor escríbenos directamente. ¡Muchas gracias por tu preferencia!`;
     }
 
     return `Estimado/a ${clientName}: Muchísimas gracias por hacernos saber tu experiencia. En ${storeName} nos tomamos cada comentario con la máxima seriedad y lamentamos de corazón que este pedido no haya cumplido plenamente con el estándar de excelencia que nos exigimos. Queremos resolver cualquier detalle y brindarte una atención preferencial: por favor contáctanos por WhatsApp para atenderte de inmediato. ¡Agradecemos tu confianza y trabajamos para servirte cada día mejor!`;
