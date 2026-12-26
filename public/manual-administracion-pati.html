@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manual de Administración Global de la Plaza (v1.0.0)</title>
+  <title>Manual de Administración Global de la Plaza (v1.2.0)</title>
   <style>
     :root { --accent: #b45309; }
     * { box-sizing: border-box; }
@@ -98,48 +98,59 @@
 </head>
 <body>
   <div class="toolbar">
-    <div><strong>Manual de Administración</strong> · v1.0.0 · 24 de diciembre de 2026</div>
+    <div><strong>Manual de Administración</strong> · v1.2.0 · 25 de diciembre de 2026</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="secondary" href="/manual-administracion-pati.pdf" download="Manual-Administracion-PaTi-v1.0.pdf">Descargar PDF</a>
+      <a class="secondary" href="/manual-administracion-pati.pdf" download="Manual-Administracion-PaTi-v1.2.pdf">Descargar PDF</a>
       <button onclick="window.print()">Imprimir / Guardar PDF</button>
     </div>
   </div>
   <main>
-    <div class="meta-bar">PaTí Plaza Digital · Versión 1.0.0 · 24 de diciembre de 2026</div>
+    <div class="meta-bar">PaTí Plaza Digital · Versión 1.2.0 · 25 de diciembre de 2026</div>
     <h1>Manual de Administración Global y Multi-País — PaTí Plaza Digital</h1>
-    <p><strong>Versión:</strong> 1.0.0</p>
-    <p><strong>Última actualización:</strong> 24 de diciembre de 2026</p>
+    <p><strong>Versión:</strong> 1.2.0</p>
+    <p><strong>Última actualización:</strong> 25 de diciembre de 2026</p>
     <p><strong>Audiencia:</strong> Exclusivamente el <strong>Propietario / Administrador Global</strong> de la plataforma. <em>(Este documento no se muestra a vendedores, clientes ni accionistas.)</em></p>
     <hr />
     <h2>1. Principios de Control y Arquitectura Eficiente</h2>
     <p>Para operar <strong>Cuba, República Dominicana, Uruguay</strong> y futuros países con el mínimo costo y mantenimiento:</p>
     <ul>
     <li><strong>1 solo repositorio maestro en GitHub (rama <code>main</code>)</strong>: cuando haces una mejora en AI Studio y sincronizas con <code>main</code>, todos los países conectados se actualizan automáticamente sin repetir cambios en varios repositorios.</li>
-    <li><strong>1 servicio Web en Render por país</strong>: cada servicio apunta a la misma rama <strong><code>main</code></strong>, conservando su URL fija (por ejemplo <code>plaza-pati.onrender.com</code> para Cuba, <code>pati-plaza-do.onrender.com</code> para RD, <code>pati-plaza-uy.onrender.com</code> para Uruguay).</li>
-    <li><strong>1 proyecto Firebase independiente por país</strong>: garantiza aislamiento total de clientes, tiendas, pedidos, pagos y reglas de seguridad.</li>
+    <li><strong>1 servicio Web en Render por país</strong>: cada servicio apunta a la misma rama <strong><code>main</code></strong>, conservando su URL fija y nomenclatura oficial por país (por ejemplo <code>plaza-pati.onrender.com</code> para Cuba, <code>pati-plaza-rd.onrender.com</code> para República Dominicana, <code>pati-plaza-uy.onrender.com</code> para Uruguay).</li>
+    <li><strong>1 proyecto Firebase independiente por país</strong>: garantiza aislamiento total de clientes, tiendas, pedidos, pagos y reglas de seguridad. <em>(En proyectos nuevos, la base llamada <code>(default)</code> es la correcta.)</em></li>
     <li><strong>1 sola app publicada gratis en AI Studio</strong>: mantén esta versión multi-país como tu único taller/publicación en AI Studio y reserva tu otro cupo gratuito para un proyecto distinto. Los clientes reales de cada país entran siempre por Render o dominio propio.</li>
-    <li><strong>Control total del propietario</strong>: el propietario es siempre el único administrador global (<code>superadmin</code>). El <strong>Accionista</strong> solo tiene acceso de lectura a estadísticas, balance de reparto y pagos documentados.</li>
+    <li><strong>Control total del propietario</strong>: el propietario es siempre el único administrador global (<code>superadmin</code>). El <strong>Accionista</strong> solo tiene acceso de lectura a estadísticas, balance de reparto, sus redes sociales y pagos documentados.</li>
     </ul>
     <hr />
     <h2>2. Módulos Exclusivos del Panel de Administración Global (<code>/Dashboard</code>)</h2>
     <h3>2.1 Inicio (Resumen Global)</h3>
-    <p>Muestra en tiempo real tiendas, pedidos, ventas en red, comisiones acumuladas, pendientes e ingresos de hoy. <strong>Todas las cifras monetarias muestran simultáneamente la moneda local del país + USD + EUR</strong> según las tasas configuradas.</p>
+    <p>Muestra en tiempo real tiendas, pedidos, ventas en red, comisiones acumuladas, pendientes e ingresos de hoy. <strong>Todas las cifras monetarias muestran simultáneamente la moneda local del país + USD + EUR</strong> según las tasas configuradas. La cabecera superior se adapta automáticamente en escritorio y móvil para evitar solapamientos entre accesos rápidos y <strong>Guía Admin</strong>.</p>
     <h3>2.2 Panel Maestro Multi-País (<code>/Dashboard/master</code>)</h3>
     <p>Centro de mando único para supervisar todos los países desplegados:</p>
     <ul>
     <li><strong>KPIs consolidados en USD y EUR</strong>: tiendas activas, ingresos mensuales estimados, comisiones y saldo pendiente por liquidar con accionistas.</li>
-    <li><strong>Instancia actual en vivo</strong>: detecta automáticamente si la instancia apunta a la base original de <strong>PaTí Cuba</strong> y te advierte si un país distinto intenta usar la misma base.</li>
-    <li><strong>Plantillas rápidas para RD y Uruguay</strong>: permiten simular localmente cómo se verá cada país, anotarlo en el panel o abrir directamente el <strong>Asistente Nuevo País</strong>.</li>
-    <li><strong>Registro y verificación remota</strong>: guarda el directorio de países en <code>/master_instances</code> (acceso exclusivo del propietario) y prueba salud/resumen agregado de cada país sin exponer datos personales de clientes.</li>
+    <li><strong>Alertas claras ante errores de lectura:</strong> si alguna lectura de red o de Firestore falla, se muestra un aviso ámbar con el botón <strong>Reintentar</strong> (nunca ceros silenciosos engañosos).</li>
+    <li><strong>Instancia actual en vivo</strong>: detecta automáticamente si la instancia apunta a la base original de <strong>PaTí Cuba</strong> (<code>woven-stacker-3cf5x</code>) y te advierte si un país distinto intenta usar la misma base.</li>
+    <li><strong>Plantillas y accesos rápidos (<code>pati-plaza-rd</code>, <code>pati-plaza-uy</code>):</strong> permiten simular localmente cómo se verá cada país, anotarlo en el panel, abrir Render (<code>Abrir Render</code> / <code>Copiar enlace Render</code>) o lanzar el <strong>Asistente Nuevo País</strong>.</li>
+    <li><strong>Registro y verificación remota</strong>: guarda el directorio de países en <code>/master_instances</code> (acceso exclusivo del propietario) y prueba salud/resumen agregado de cada país con <code>MASTER_HUB_TOKEN</code>, sin exponer datos personales de clientes.</li>
     </ul>
     <h3>2.3 Finanzas &amp; Liquidación y Comisiones Tiendas</h3>
     <ul>
     <li><strong>Finanzas &amp; Liquidación:</strong> ingresos brutos, costo de mercancía, comisiones de plataforma, rentabilidad neta y liquidez por canal (efectivo, banca local y divisas). Cada indicador y tarjeta de liquidez muestra <strong>moneda local + USD + EUR</strong>.</li>
     <li><strong>Comisiones Tiendas:</strong> ajuste de tasa por comercio, seguimiento de montos liquidados y alertas de cobro.</li>
     </ul>
-    <h3>2.4 Negocios (Gestión y Asistencia a Tiendas)</h3>
+    <h3>2.4 Marketing Kit de la Plaza (<code>/Dashboard/marketing</code>)</h3>
+    <p>Centro de promoción y publicidad exclusivo del propietario (accesible desde el menú izquierdo <strong>Marketing Kit</strong>), con <strong>4 pestañas</strong>:</p>
+    <ol>
+    <li><strong>Calendario y Guiones:</strong> programa maestro sincronizado automáticamente con tu fecha de lanzamiento <strong><code>T0</code> (Inicio de la prueba)</strong>, con vistas separadas para <strong>País Accionista</strong> y <strong>Cuba</strong> (evita mezclar teléfonos o precios entre países).</li>
+    <li><strong>Promotor Diario (1–2/día):</strong> selecciona cada día 1 o 2 productos distintos rotando entre tiendas activas, genera el texto listo para copiar con enlace directo al producto, enlace al catálogo y tus redes al pie, permite descargar la foto y marcar cada publicación como <strong>Publicado hoy</strong>.</li>
+    <li><strong>Flyers e Imágenes:</strong> reúne las <strong>6 nuevas ilustraciones oficiales</strong> (1:1, 16:9 y 9:16, sin fechas ni precios fijos para reutilizar en cualquier país) y el <strong>Estudio de Flyers</strong> con <strong>12 plantillas PNG editables</strong> (5 para vendedores, 4 para clientes y 3 de lanzamiento) que se rellenan dinámicamente según el país activo.</li>
+    <li><strong>Generador IA de Textos:</strong> redacta anuncios persuasivos y campañas de ahorro por volumen adaptadas a WhatsApp, Facebook, Instagram y Telegram.</li>
+    <li><strong>Texto sobre la imagen propuesta (Canvas):</strong> tanto en <strong>Calendario y Guiones</strong>, <strong>Promotor Diario</strong> como en el banco visual puedes abrir el editor integrado (<strong>Poner texto en imagen / Texto en foto</strong>), ajustar diseño, tema y formato (<code>1:1</code>, <code>9:16</code>, <code>16:9</code>) y descargar el PNG listo para publicar.</li>
+    </ol>
+    <p><em>(El respaldo imprimible del calendario y los guiones vive en <code>docs/guion-redes-lanzamiento.md</code>.)</em></p>
+    <h3>2.5 Negocios (Gestión y Asistencia a Tiendas)</h3>
     <p>Revisa tiendas reales y de prueba, activa o suspende estados, controla suscripciones <strong>PaTí+</strong> y entra a gestionar cualquier comercio con un clic (con botón <strong>Volver al Control Global</strong>).</p>
-    <h3>2.5 Categorías Maestras, Auditoría y Métricas</h3>
+    <h3>2.6 Categorías Maestras, Auditoría y Métricas</h3>
     <ul>
     <li><strong>Categorías:</strong> estandariza la taxonomía de la Plaza para el buscador global y el comparador.</li>
     <li><strong>Métricas:</strong> gráficas ejecutivas de evolución comercial.</li>
@@ -155,47 +166,64 @@
     <li>Fuera de Cuba se adapta como <strong>Cuenta USD / Zelle (Administrador)</strong>.</li>
     <li>Permite definir nombre comercial, banco/emisor, número de tarjeta/cuenta, titular, instrucciones, monedas aplicables (<code>USD</code>, <code>ZELLE</code>, <code>EUR</code>) y en qué países es visible.</li>
     <li><strong>Visibilidad para Accionistas:</strong> cuando está activa, aparece también en el <strong>Panel de Accionistas</strong> con botón de copiar para pagos y liquidaciones hacia el propietario.</li>
-    <li><strong>Cuentas SaaS de la Plaza y tarifas editables:</strong> define las cuentas de suscripción, WhatsApp oficial de facturación y precios mensuales/anuales de los planes <strong>PaTí+</strong> (incluida oferta Fundador y meses de bono Pro + IA).</li>
+    <li><strong>Cuentas SaaS, tarifas editables y Calendario de Lanzamiento:</strong> define las cuentas de suscripción, WhatsApp oficial de facturación, precios mensuales/anuales de los planes <strong>PaTí+</strong>, fecha <strong><code>T0</code> (Inicio de la prueba)</strong>, duración de la oferta Fundador y meses de bono Pro + IA. Todas las fechas del <strong>Marketing Kit</strong> se recalculan automáticamente.</li>
     </ul>
-    <h3>3.2 Configuración Multi-País y Despliegue Seguro</h3>
+    <h3>3.2 Mis Redes Sociales Oficiales (Configurables)</h3>
     <ul>
+    <li>Desde <strong>Configuración → Mis Redes Sociales Oficiales</strong> puedes cargar tus canales base (Facebook, WhatsApp y feed RSS de Podcast) y añadir o quitar cualquier otra red (Instagram, TikTok, Telegram, YouTube, X, LinkedIn, Threads, etc.) para que aparezcan al pie de tus campañas del <strong>Marketing Kit</strong>.</li>
+    </ul>
+    <h3>3.3 Herencia de Datos del Administrador, Tasas Automáticas y Despliegue Seguro</h3>
+    <ul>
+    <li><strong>Datos globales heredados desde Cuba:</strong> contacto/WhatsApp oficial (<code>+53 5466-1605</code>), correo, Telegram, comisiones base y redes sociales oficiales del propietario se reutilizan automáticamente en cada nuevo país (también puedes aplicarlos en 1 clic con <strong><code>Cargar datos base del Admin (Cuba)</code></strong>).</li>
+    <li><strong>Campos locales vacíos por país:</strong> dirección/ciudad local, cuenta bancaria receptora del socio, instrucciones locales de transferencia y datos fiscales del país quedan intencionalmente vacíos para no mezclar datos cubanos fuera de Cuba.</li>
     <li><strong>Modo Simulación Local en Navegador:</strong> elige cualquier país en el desplegable para revisar portada, plaza, mapa, monedas, carrito, checkout y logos <strong>sin alterar la base de datos de PaTí Cuba</strong>.</li>
-    <li><strong>Indicador de base de datos:</strong> confirma al instante si estás usando la base original de Cuba o un proyecto Firebase independiente cargado desde <strong>Variables de entorno (Render)</strong>.</li>
-    <li><strong>Tasas globales USD y EUR:</strong> se reflejan en Resumen, Finanzas, Panel de Accionistas y Panel Maestro.</li>
+    <li><strong>Indicador de base de datos:</strong> confirma al instante si estás usando la base original de Cuba o un proyecto Firebase independiente cargado desde <strong>Variables de entorno (Render)</strong> (<code>VITE_COUNTRY_CODE</code>).</li>
+    <li><strong>Tasas globales USD y EUR (automáticas en vivo + manual):</strong> pulsa <strong><code>Actualizar en vivo</code></strong> para consultar el cambio real del país desde servidor (en <strong>Cuba <code>CUP</code></strong> se muestra aviso de que es <em>referencia bancaria internacional</em>). Tanto el <strong>Administrador Global</strong> como el <strong>Accionista / Socio activo</strong> pueden actualizar y guardar la tasa de su país.</li>
     </ul>
     <hr />
     <h2>4. Accionistas y Liquidación Externa (<code>/Dashboard/shareholders</code>)</h2>
-    <p>El módulo de Accionistas permite operar en países donde un socio aporta la cuenta bancaria local sin perder nunca el control técnico ni administrativo:</p>
+    <p>El módulo de Accionistas separa con precisión las responsabilidades de cada rol para operar en RD, Uruguay y otros países sin perder nunca el control técnico ni administrativo:</p>
     <ol>
-    <li><strong>Crear perfil del accionista:</strong> nombre, correo Google verificado (para acceso de solo lectura), país, banco, titular, tipo y número de cuenta bancaria.</li>
-    <li><strong>Activar como cuenta receptora pública:</strong> los comerciantes del país verán esa cuenta al pagar suscripciones o comisiones.</li>
-    <li><strong>Porcentajes de reparto:</strong> define de forma independiente el reparto sobre <strong>suscripciones</strong> y sobre <strong>comisiones</strong>.</li>
-    <li><strong>Cuenta USD del administrador visible al accionista:</strong> para facilitar liquidaciones en USD con botón de copiar.</li>
-    <li><strong>Moneda triple permanente:</strong> todos los KPIs, desgloses (<em>Suscripciones brutas</em>, <em>Comisiones brutas</em>, <em>Parte Accionista</em>, <em>Parte Administrador</em>, <em>Pagos externos ya registrados</em>) y liquidaciones muestran <strong>moneda local del país + USD + EUR</strong>.</li>
-    <li><strong>Pagos externos con respaldo:</strong> registra cada transferencia o pago realizado fuera de la plataforma junto con su periodo, monto, moneda, referencia y enlace/documento de respaldo.</li>
-    </ol>
-    <hr />
-    <h2>5. Lanzar un Nuevo País de Forma Sencilla (Asistente de 3 Pasos)</h2>
-    <p>Desde el <strong>Panel Maestro</strong> (<code>/Dashboard/master</code>), pulsa el botón verde <strong><code>Asistente Nuevo País</code></strong> (o <strong><code>Preparar para Render</code></strong> en la tarjeta de República Dominicana / Uruguay):</p>
-    <ol>
-    <li><strong>Paso 1 — País:</strong> elige el país y el nombre de la plataforma. El asistente sugiere el nombre del servicio en Render (ej. <code>pati-plaza-do</code>, <code>pati-plaza-uy</code>).</li>
-    <li><strong>Paso 2 — Firebase:</strong> crea un proyecto nuevo en Firebase Console, activa <strong>Authentication (Google)</strong> y <strong>Firestore Database</strong>, registra una app <strong>Web</strong> y pega el recuadro completo que entrega Google.</li>
+    <li><strong>Administrador Global (control total):</strong> código, GitHub, Render, Firebase, datos globales heredados de Cuba, Cuenta USD del Administrador, tarifas/fechas de lanzamiento, porcentajes de reparto, alta bancaria de socios, pagos externos y Panel Maestro.</li>
+    <li><strong>Accionista / Socio (<code>Socio · Tasa y Redes</code>):</strong></li>
     </ol>
     <ul>
-    <li>El asistente separa y valida todo automáticamente en tu navegador.</li>
-    <li>Te advierte de inmediato si pegaste por error la base de <strong>PaTí Cuba</strong>.</li>
-    <li>Pulsa <strong><code>Copiar reglas</code></strong> y pégalas en Firebase → Firestore → Reglas → Publicar.</li>
+    <li>Consulta en <strong>solo lectura</strong> estadísticas de su país, reparto acordado, pagos externos documentados y la <strong>Cuenta USD del Administrador</strong> para liquidaciones.</li>
+    <li><strong>Edita sus propias redes sociales locales</strong> desde su ficha/portal sin tocar cuentas bancarias ni porcentajes.</li>
+    <li><strong>Actualiza la tasa de cambio (<code>USD / EUR</code>) de su país</strong> (automática en vivo o manual) mediante ruta verificada en servidor.</li>
     </ul>
     <ol>
-    <li><strong>Paso 3 — Pegar en Render:</strong> pulsa <strong><code>Copiar todo para Render</code></strong> (o descarga el archivo <code>.env</code>). En Render crea un Web Service conectado a tu misma rama <strong><code>main</code></strong>, entra a <strong>Environment → Add from .env</strong>, pega todo <strong>de una sola vez</strong>, completa tu <code>GEMINI_API_KEY</code> y guarda.</li>
+    <li><strong>Matriz oficial visible en el panel:</strong> el propio módulo muestra una tabla clara con el área, el acceso del Administrador, el acceso del Accionista y los campos que quedan vacíos por país.</li>
+    <li><strong>Moneda triple permanente y pagos externos con respaldo:</strong> todos los KPIs, desgloses y liquidaciones muestran <strong>moneda local del país + USD + EUR</strong>, junto con la referencia y documento de cada pago externo.</li>
+    </ol>
+    <hr />
+    <h2>5. Lanzar un Nuevo País de Forma Sencilla (Asistente de 4 Pasos)</h2>
+    <p>Desde el <strong>Panel Maestro</strong> (<code>/Dashboard/master</code>), pulsa el botón verde <strong><code>Asistente Nuevo País</code></strong> (o <strong><code>Preparar para Render</code></strong> en la tarjeta de República Dominicana / Uruguay):</p>
+    <ol>
+    <li><strong>Paso 1 — País:</strong> elige el país y el nombre de la plataforma. El asistente sugiere la sigla oficial del servicio en Render (ej. <strong><code>pati-plaza-rd</code></strong> para <code>DO</code>, <strong><code>pati-plaza-uy</code></strong> para <code>UY</code>).</li>
+    <li><strong>Paso 2 — Firebase:</strong> crea un proyecto nuevo en Firebase Console, activa <strong>Authentication (Google)</strong> y <strong>Firestore Database</strong> (<code>(default)</code> es normal), registra una app <strong>Web</strong> y pega el recuadro <code>firebaseConfig</code>.</li>
     </ol>
     <ul>
-    <li>Para que tu Panel Maestro lea el resumen del país nuevo, usa la misma llave <code>MASTER_HUB_TOKEN</code> en el servicio de Cuba y en el del país nuevo.</li>
-    <li>Finalmente registra la nueva URL en el Panel Maestro.</li>
+    <li>El asistente separa y valida todo en memoria en tu navegador y te avisa si pegaste por error la base de <strong>PaTí Cuba</strong>.</li>
+    <li>Pulsa <strong><code>Copiar reglas</code></strong> y pégalas en Firebase → Firestore → Rules / Reglas → Publicar.</li>
+    </ul>
+    <ol>
+    <li><strong>Paso 3 — Render:</strong> usa <strong><code>Copiar todo</code></strong> (o descarga el <code>.env</code>) y crea un Web Service en Render apuntando al mismo repositorio maestro (rama <strong><code>main</code></strong>).</li>
+    </ol>
+    <ul>
+    <li>Incluye automáticamente <strong><code>VITE_COUNTRY_CODE</code></strong> (por ejemplo <code>DO</code>) para que la app abra directo en la moneda e idioma local sin mezclar nada de Cuba, más un <code>MASTER_HUB_TOKEN</code> listo y <code>GEMINI_API_KEY</code> opcional.</li>
+    <li>En Render, usa <strong>Environment → Add from .env</strong> y verifica <code>Build Command</code> (<code>npm install &amp;&amp; npm run build</code>) y <code>Start Command</code> (<code>npm start</code>). <em>(Si un servicio anterior usa <code>bun</code> en vez de <code>npm</code>, funciona mientras instale/compile correctamente, pero se recomienda <code>npm</code> como estándar unificado en todos los países.)</em></li>
+    <li>Si cambias cualquier variable <code>VITE_*</code> después de desplegar, ejecuta <strong>Manual Deploy → Clear build cache &amp; deploy</strong>.</li>
+    </ul>
+    <ol>
+    <li><strong>Paso 4 — Activar acceso:</strong> copia el dominio limpio de Render <strong>sin</strong> <code>https://</code> (ej. <code>pati-plaza-rd.onrender.com</code>), agrégalo en Firebase → <strong>Authentication → Settings → Authorized domains / Dominios autorizados</strong>, y registra la URL en el <strong>Panel Maestro</strong>.</li>
+    </ol>
+    <ul>
+    <li>Para consolidar cifras en vivo entre países, configura la <strong>misma</strong> llave <code>MASTER_HUB_TOKEN</code> en el servicio de Cuba y en el del país nuevo.</li>
     </ul>
     <h3>Seguridad Aplicada en el Proceso</h3>
     <ul>
-    <li>El bloque de Firebase pegado en el asistente y la llave generada se procesan solo en la memoria de tu navegador; no se guardan en Firestore.</li>
+    <li>El bloque de Firebase pegado en el asistente y la <code>GEMINI_API_KEY</code> opcional se procesan solo en la memoria de tu navegador; no se guardan en Firestore.</li>
     <li>La lectura de reglas (<code>/api/master/firestore-rules</code>) y la verificación de otros países (<code>/api/master/probe</code>) están restringidas únicamente al propietario.</li>
     <li>El resumen entre países (<code>/api/master/summary</code>) solo entrega totales agregados sin datos personales de clientes.</li>
     </ul>
@@ -208,8 +236,8 @@
     </ol>
     <ul>
     <li>Cambios para vendedores o clientes → <code>MANUAL_DE_OPERACIONES.md</code>.</li>
-    <li>Cambios de administración global, monedas, accionistas o Panel Maestro → <code>MANUAL_ADMINISTRACION_PLAZA.md</code>.</li>
-    <li>Cambios de despliegue en GitHub / Render / Firebase → <code>MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md</code>.</li>
+    <li>Cambios de administración global, Marketing Kit, tasas, accionistas o Panel Maestro → <code>MANUAL_ADMINISTRACION_PLAZA.md</code>.</li>
+    <li>Cambios de despliegue en GitHub / Render / Firebase → <code>MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md</code> (y <code>docs/guia-instalar-pais.md</code> si aplica).</li>
     </ul>
     <ol>
     <li><strong>Ayuda guiada dentro de la app:</strong></li>
@@ -217,13 +245,19 @@
     <ul>
     <li>Tour de propietario y vendedores → <code>src/components/dashboard/WelcomeTutorial.tsx</code>.</li>
     <li>Tours de comprador (plaza, catálogo, carrito, checkout) → <code>src/utils/shepherdTour.ts</code>.</li>
-    <li>Base de conocimiento interna → <code>src/data/userManualData.ts</code>.</li>
+    <li>Base de conocimiento interna y asistente → <code>src/data/userManualData.ts</code>.</li>
     </ul>
     <ol>
     <li><strong>Regenerar todos los PDF y HTML en un solo comando:</strong></li>
     </ol>
     <ul>
     <li>Ejecutar <strong><code>npm run docs:build</code></strong> para actualizar automáticamente los PDF y versiones imprimibles de los 3 manuales en <code>public/</code>.</li>
+    </ul>
+    <ol>
+    <li><strong>Sincronizar con GitHub (<code>main</code>):</strong></li>
+    </ol>
+    <ul>
+    <li>Recuerda publicar tus cambios en GitHub para que todos los servicios de Render (Cuba, RD y futuros países) reciban los manuales, tutoriales y mejoras actualizados.</li>
     </ul>
   </main>
 </body>

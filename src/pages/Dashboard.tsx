@@ -189,8 +189,9 @@ export default function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, loading, isPlatformOwner, isAdmin, isShareholder } = useAuth();
+  const { user, loading, isPlatformOwner, isAdmin, isShareholder, shareholderAccess } = useAuth();
   const isPlatformAdminBypass = isPlatformOwner || isAdmin;
+  const [pureShareholderTab, setPureShareholderTab] = useState<'portal' | 'marketing'>('portal');
   
   // Platform owner might be managing a specific store passed in URL
   const manageStoreId = searchParams.get('manageStoreId');
@@ -850,9 +851,9 @@ export default function Dashboard() {
       <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 flex flex-col">
         <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-border px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <PlatformLogo variant="header" size="sm" to="/Dashboard" />
+            <PlatformLogo variant="header" size="sm" to="/plaza" />
             <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider shrink-0">
-              Portal Accionista · Solo lectura
+              Portal Accionista · Socio
             </Badge>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -883,9 +884,52 @@ export default function Dashboard() {
             </Button>
           </div>
         </header>
+        <div className="border-b border-border bg-white/80 dark:bg-slate-900/80 px-4 sm:px-6 py-2.5">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPureShareholderTab('portal')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+                pureShareholderTab === 'portal'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Landmark className="h-3.5 w-3.5" />
+              Portal Accionista
+            </button>
+            <button
+              type="button"
+              onClick={() => setPureShareholderTab('marketing')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+                pureShareholderTab === 'marketing'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Megaphone className="h-3.5 w-3.5" />
+              Marketing Kit
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-white/20 border border-current/20">
+                Temporal
+              </span>
+            </button>
+          </div>
+        </div>
         <main className="flex-1 p-3 sm:p-6 md:p-10 w-full max-w-7xl mx-auto pb-16 min-w-0">
           <Suspense fallback={<DashboardTabLoadingFallback />}>
-            <ShareholderManager />
+            {pureShareholderTab === 'marketing' ? (
+              <MarketingKitManager
+                platformMode
+                shareholderTempAccess
+                shareholderEmail={user?.email || undefined}
+                shareholderId={shareholderAccess?.shareholderId}
+                storeName="PaTí Plaza Digital"
+                storeSlug=""
+                canUseAi={false}
+              />
+            ) : (
+              <ShareholderManager />
+            )}
           </Suspense>
         </main>
       </div>
@@ -1407,7 +1451,10 @@ export default function Dashboard() {
   ] : [
     { label: 'Inicio', icon: LayoutDashboard, path: '/Dashboard', featureKey: 'core_store' },
     { label: 'Vista Previa Tienda', icon: ExternalLink, path: previewStorePath, featureKey: 'core_store' },
-    ...(isShareholder ? [{ label: 'Panel Accionista', icon: Landmark, path: '/Dashboard/shareholders', featureKey: 'core_store' as SaasFeatureKey }] : []),
+    ...(isShareholder ? [
+      { label: 'Panel Accionista', icon: Landmark, path: '/Dashboard/shareholders', featureKey: 'core_store' as SaasFeatureKey },
+      { label: 'Marketing País (Temp.)', icon: Megaphone, path: '/Dashboard/shareholder-marketing', featureKey: 'core_store' as SaasFeatureKey },
+    ] : []),
     { label: 'Finanzas & Cuadre', icon: DollarSign, path: '/Dashboard/finance', featureKey: 'finance_reports', planTag: 'Estándar' },
     { label: 'Rentabilidad & Precios', icon: BarChart3, path: '/Dashboard/profitability', featureKey: 'protected_pricing', planTag: 'Estándar' },
     { label: 'Métricas Recharts', icon: TrendingUp, path: '/Dashboard/metrics', featureKey: 'finance_reports', planTag: 'Estándar' },
@@ -1606,7 +1653,7 @@ export default function Dashboard() {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <PlatformLogo variant="header" size="sm" to="/Dashboard" />
+            <PlatformLogo variant="header" size="sm" to="/plaza" />
             <Badge className="bg-primary/10 text-primary border-none rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-widest max-w-[180px] truncate shrink-0">
               {showPlatformOwnerView ? 'Panel de Plataforma' : `Tienda: ${activeStore?.name}`}
             </Badge>
@@ -1770,7 +1817,7 @@ export default function Dashboard() {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <PlatformLogo variant="default" size="xs" to="/Dashboard" showSubtitle={false} />
+            <PlatformLogo variant="default" size="xs" to="/plaza" showSubtitle={false} />
             <Badge id="tour-dashboard-mobile-badge" className="bg-primary/10 text-primary border-none rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider max-w-[110px] sm:max-w-[180px] truncate shrink-0">
               {showPlatformOwnerView ? 'Plaza' : activeStore?.name}
             </Badge>
@@ -2070,6 +2117,17 @@ export default function Dashboard() {
                   } />
                   <Route path="commissions" element={<Navigate to="/Dashboard" replace />} />
                   <Route path="shareholders" element={isShareholder ? <ShareholderManager /> : <Navigate to="/Dashboard" replace />} />
+                  <Route path="shareholder-marketing" element={isShareholder ? (
+                    <MarketingKitManager
+                      platformMode
+                      shareholderTempAccess
+                      shareholderEmail={user?.email || undefined}
+                      shareholderId={shareholderAccess?.shareholderId}
+                      storeName="PaTí Plaza Digital"
+                      storeSlug=""
+                      canUseAi={false}
+                    />
+                  ) : <Navigate to="/Dashboard" replace />} />
                   <Route path="metrics" element={
                     <PlanFeatureGate store={activeStore} featureKey="finance_reports" moduleTitle="Métricas Recharts" isAdminBypass={isPlatformAdminBypass}>
                       <StoreMetricsRecharts storeId={activeStore?.id} storeName={activeStore?.name} />
@@ -2337,7 +2395,7 @@ function Sidebar({ settings, navItems, location, onLogout, onSwitchAccount, isAd
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 border-r dark:border-slate-800">
-      <Link to={`/Dashboard${searchSuffix}`} onClick={onItemClick} className="p-5 flex flex-col items-center text-center gap-2.5 border-b dark:border-slate-800 group shrink-0">
+      <Link to={isAdmin ? '/plaza' : `/Dashboard${searchSuffix}`} onClick={onItemClick} className="p-5 flex flex-col items-center text-center gap-2.5 border-b dark:border-slate-800 group shrink-0">
         <div className={cn(
           "h-14 w-14 aspect-square shrink-0 rounded-2xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-105 rotate-2 overflow-hidden bg-[#fdfbf8] border-2 border-amber-500/30",
           logoToShow && "p-1"

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { collection, doc, getDoc, getDocs, limit, query } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, query, where } from 'firebase/firestore';
 import {
   CalendarDays,
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
   Share2,
   Sparkles,
   Store as StoreIcon,
+  Type,
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -45,11 +46,19 @@ import {
 } from '../../utils/dailyProductPromoter';
 import { getSocialNetworkOption, normalizeSocialProfiles } from '../../utils/socialProfiles';
 import { PromoFlyerStudio } from './PromoFlyerStudio';
+import { ImageTextComposerModal } from './ImageTextComposerModal';
+import {
+  ImageTextOverlayDraft,
+  extractOverlayTextFromCopy,
+} from '../../utils/marketingImageOverlay';
 
 export type SocialHubSection = 'calendar' | 'daily' | 'gallery';
 
 interface SocialCampaignHubProps {
   section: SocialHubSection;
+  shareholderOnly?: boolean;
+  shareholderEmail?: string;
+  shareholderId?: string;
 }
 
 const DAILY_LOG_STORAGE_KEY = 'pati_daily_promo_published_log_v1';
@@ -85,7 +94,12 @@ function triggerMarkdownDownload(content: string, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
+export function SocialCampaignHub({
+  section,
+  shareholderOnly = false,
+  shareholderEmail,
+  shareholderId,
+}: SocialCampaignHubProps) {
   const [loading, setLoading] = useState(true);
   const [platformSettings, setPlatformSettings] = useState<Partial<PlatformSettings> | null>(null);
   const [shareholders, setShareholders] = useState<ShareholderProfile[]>([]);
@@ -103,6 +117,7 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
   const [rerollOffset, setRerollOffset] = useState<number>(0);
   const [promoChannel, setPromoChannel] = useState<PromoChannel>('facebook');
   const [publishedLog, setPublishedLog] = useState<Record<string, string[]>>(() => loadPublishedLog());
+  const [composerDraft, setComposerDraft] = useState<ImageTextOverlayDraft | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -124,11 +139,23 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
         } catch {}
 
         try {
-          const shSnap = await getDocs(query(collection(db, 'shareholders'), limit(50)));
-          if (active) {
-            const list = shSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ShareholderProfile, 'id'>) }));
-            setShareholders(list);
-            if (list.length > 0) setSelectedShareholderId(list[0].id);
+          const normalizedEmail = (shareholderEmail || '').trim().toLowerCase();
+          const shQuery = shareholderOnly
+            ? normalizedEmail
+              ? query(collection(db, 'shareholders'), where('email', '==', normalizedEmail), limit(10))
+              : null
+            : query(collection(db, 'shareholders'), limit(50));
+          if (shQuery) {
+            const shSnap = await getDocs(shQuery);
+            if (active) {
+              const list = shSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ShareholderProfile, 'id'>) }));
+              setShareholders(list);
+              if (shareholderId && list.some((s) => s.id === shareholderId)) {
+                setSelectedShareholderId(shareholderId);
+              } else if (list.length > 0) {
+                setSelectedShareholderId(list[0].id);
+              }
+            }
           }
         } catch {}
 
@@ -153,7 +180,7 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [shareholderOnly, shareholderEmail, shareholderId]);
 
   const activePlatformProfile = useMemo(
     () => resolveActiveCountryProfile(platformSettings),
@@ -362,15 +389,44 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
                       )}
                       <p className="text-[11px] text-muted-foreground">{asset.recommendedFor}</p>
                     </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => triggerDownload(asset.url, `${asset.id}.${ext}`)}
-                      className="w-full h-8 rounded-xl text-[11px] font-bold gap-1.5"
-                    >
-                      <Download className="w-3.5 h-3.5" /> Descargar imagen limpia
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() =>
+                          setComposerDraft({
+                            imageUrl: asset.url,
+                            aspect: asset.aspect === '16:9' || asset.aspect === '9:16' ? asset.aspect : '1:1',
+                            stylePreset: 'bottom_card',
+                            theme: 'dark',
+                            brandName: platformSettings?.platformBrandName || 'PaTí Plaza Digital',
+                            badge:
+                              asset.pillar === 'seller'
+                                ? 'Solución Vendedor'
+                                : asset.pillar === 'customer'
+                                ? 'Solución Cliente'
+                                : 'Lanzamiento',
+                            headline: asset.title,
+                            subtitle: asset.recommendedFor,
+                            ctaText: '¡Únete hoy!',
+                            footerText: typeof window !== 'undefined' ? window.location.host : 'PaTí Plaza Digital',
+                            suggestedFilename: asset.id,
+                          })
+                        }
+                        className="flex-1 h-8 rounded-xl text-[11px] font-black gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950"
+                      >
+                        <Type className="w-3.5 h-3.5" /> Poner texto
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => triggerDownload(asset.url, `${asset.id}.${ext}`)}
+                        className="h-8 rounded-xl text-[11px] font-bold gap-1.5"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Limpia
+                      </Button>
+                    </div>
                   </div>
                 </div>
               );
@@ -427,6 +483,7 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
             </CardContent>
           </Card>
         )}
+        <ImageTextComposerModal draft={composerDraft} onClose={() => setComposerDraft(null)} />
       </div>
     );
   }
@@ -606,6 +663,30 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
                       <Button
                         type="button"
                         size="sm"
+                        onClick={() =>
+                          setComposerDraft({
+                            imageUrl: item.imageUrl,
+                            aspect: '1:1',
+                            stylePreset: 'top_bottom',
+                            theme: 'dark',
+                            brandName: platformSettings?.platformBrandName || 'PaTí Plaza Digital',
+                            badge: item.store.name,
+                            headline: item.product.name,
+                            subtitle: extractOverlayTextFromCopy(promo.body, 120) || 'Disponible ahora en PaTí Plaza Digital.',
+                            priceTag: item.priceLabel,
+                            ctaText: '¡Pídelo hoy!',
+                            footerText: typeof window !== 'undefined' ? window.location.host : item.store.name,
+                            suggestedFilename: `producto-${item.product.id}-texto`,
+                            fullCopyToShare: promo.fullText,
+                          })
+                        }
+                        className="h-8 rounded-xl text-[11px] font-black gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950"
+                      >
+                        <Type className="w-3.5 h-3.5" /> Texto en foto
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
                         variant="outline"
                         onClick={() => triggerDownload(item.imageUrl, `producto-${item.product.id}.png`)}
                         className="h-8 rounded-xl text-[11px] font-bold gap-1.5"
@@ -647,6 +728,7 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
             })}
           </div>
         )}
+        <ImageTextComposerModal draft={composerDraft} onClose={() => setComposerDraft(null)} />
       </div>
     );
   }
@@ -793,15 +875,48 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
                     <div className="rounded-2xl overflow-hidden border border-border bg-background max-h-52 flex items-center justify-center">
                       <img src={post.asset.url} alt={post.asset.title} className="w-full h-full object-contain max-h-52" />
                     </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => triggerDownload(post.asset.url, `${post.id}-${post.asset.id}.png`)}
-                      className="w-full h-8 rounded-xl text-[11px] font-bold gap-1.5"
-                    >
-                      <Download className="w-3.5 h-3.5" /> Descargar imagen sugerida
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() =>
+                          setComposerDraft({
+                            imageUrl: post.asset.url,
+                            aspect:
+                              post.asset.aspect === '16:9' || post.asset.aspect === '9:16'
+                                ? post.asset.aspect
+                                : '1:1',
+                            stylePreset: 'bottom_card',
+                            theme: 'dark',
+                            brandName: platformSettings?.platformBrandName || 'PaTí Plaza Digital',
+                            badge: `${post.stageLabel} · ${post.dateLabel}`,
+                            headline: post.title,
+                            subtitle: extractOverlayTextFromCopy(post.copy, 155) || post.objective,
+                            ctaText: '¡Descúbrelo hoy!',
+                            footerText:
+                              activeSocials[0]?.handleOrUrl && !activeSocials[0].handleOrUrl.startsWith('http')
+                                ? activeSocials[0].handleOrUrl
+                                : typeof window !== 'undefined'
+                                ? window.location.host
+                                : 'PaTí Plaza Digital',
+                            suggestedFilename: `${post.id}-${post.asset.id}-con-texto`,
+                            fullCopyToShare: fullCopy,
+                          })
+                        }
+                        className="flex-1 h-8 rounded-xl text-[11px] font-black gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950"
+                      >
+                        <Type className="w-3.5 h-3.5" /> Poner texto en imagen
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => triggerDownload(post.asset.url, `${post.id}-${post.asset.id}.png`)}
+                        className="h-8 rounded-xl text-[11px] font-bold gap-1.5"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Limpia
+                      </Button>
+                    </div>
                   </div>
                 </div>
                 <div className="lg:col-span-8 p-4 sm:p-5 flex flex-col justify-between gap-3">
@@ -832,6 +947,7 @@ export function SocialCampaignHub({ section }: SocialCampaignHubProps) {
           );
         })}
       </div>
+      <ImageTextComposerModal draft={composerDraft} onClose={() => setComposerDraft(null)} />
     </div>
   );
 }

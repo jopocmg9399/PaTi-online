@@ -298,15 +298,16 @@ export default function NewCountryWizardModal({
                   ¿Qué país quieres instalar?
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {COUNTRY_PRESET_LIST.filter((p) => p.code !== 'CU' && p.code !== 'CUSTOM').map((p) => {
+                  {COUNTRY_PRESET_LIST.filter((p) => p.code !== 'CU').map((p) => {
                     const selected = countryCode === p.code;
+                    const displayName = p.code === 'CUSTOM' ? 'Otros' : p.name;
                     return (
                       <button
                         key={p.code}
                         type="button"
                         onClick={() => {
                           setCountryCode(p.code);
-                          setInstanceName(`PaTí ${p.name}`);
+                          setInstanceName(p.code === 'CUSTOM' ? 'PaTí' : `PaTí ${p.name}`);
                         }}
                         className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
                           selected
@@ -316,8 +317,8 @@ export default function NewCountryWizardModal({
                       >
                         <CountryFlagBadge countryCode={p.code} className="w-6 h-4 shrink-0" />
                         <div className="min-w-0">
-                          <div className="text-xs font-black text-foreground truncate">{p.name}</div>
-                          <div className="text-[10px] text-muted-foreground">{p.defaultCurrency}</div>
+                          <div className="text-xs font-black text-foreground truncate">{displayName}</div>
+                          <div className="text-[10px] text-muted-foreground">{p.code === 'CUSTOM' ? 'Otro país' : p.defaultCurrency}</div>
                         </div>
                       </button>
                     );

@@ -30,6 +30,7 @@ export const DEFAULT_USD_RATE_BY_CURRENCY: Record<Currency, number> = {
   MXN: 18,
   COP: 4200,
   ARS: 1050,
+  GYD: 209,
 };
 
 /**
@@ -46,6 +47,7 @@ export const DEFAULT_EUR_RATE_BY_CURRENCY: Record<Currency, number> = {
   MXN: 19.5,
   COP: 4550,
   ARS: 1140,
+  GYD: 226,
 };
 
 export interface ResolvedPlatformRates {
@@ -160,7 +162,7 @@ export function convertPlatformCurrency(
 }
 
 export function roundCurrencyAmount(amount: number, currency: Currency): number {
-  if (currency === 'CUP' || currency === 'COP' || currency === 'ARS') {
+  if (currency === 'CUP' || currency === 'COP' || currency === 'ARS' || currency === 'GYD') {
     return Math.round(amount);
   }
   return Math.round(amount * 100) / 100;
@@ -174,7 +176,7 @@ export function formatPlatformAmount(
   const includeCode = options?.includeCode !== false;
   const sym = resolveCurrencySymbol(currency);
   const safe = Number.isFinite(Number(amount)) ? Number(amount) : 0;
-  const isWhole = currency === 'CUP' || currency === 'COP' || currency === 'ARS';
+  const isWhole = currency === 'CUP' || currency === 'COP' || currency === 'ARS' || currency === 'GYD';
   const formattedNum = safe.toLocaleString('es', {
     minimumFractionDigits: 0,
     maximumFractionDigits: options?.maximumFractionDigits ?? (isWhole ? 0 : 2),

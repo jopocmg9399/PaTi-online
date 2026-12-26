@@ -69,7 +69,7 @@ export interface SaasPlanPricingOverrides {
   launchCampaigns?: SaasLaunchCampaign[];
 }
 
-export type CountryCode = 'CU' | 'DO' | 'UY' | 'MX' | 'CO' | 'ES' | 'PA' | 'AR' | 'CUSTOM';
+export type CountryCode = 'CU' | 'DO' | 'UY' | 'MX' | 'CO' | 'ES' | 'PA' | 'GY' | 'US' | 'CUSTOM';
 
 export interface CountryPaymentLabels {
   transferLabel: string;
@@ -116,6 +116,11 @@ export interface PlatformExchangeRates {
   eurRate: number; // 1 EUR = X baseCurrency
   updatedAt?: number;
   notes?: string;
+  source?: 'auto' | 'manual' | 'default';
+  provider?: string;
+  updatedByEmail?: string;
+  updatedByRole?: 'admin' | 'shareholder';
+  autoSyncEnabled?: boolean;
 }
 
 export interface AdminUsdCommissionAccount {
@@ -462,7 +467,7 @@ export interface StoreCoupon {
   createdAt: number;
 }
 
-export type Currency = 'CUP' | 'MLC' | 'USD' | 'EUR' | 'ZELLE' | 'DOP' | 'UYU' | 'MXN' | 'COP' | 'ARS';
+export type Currency = 'CUP' | 'MLC' | 'USD' | 'EUR' | 'ZELLE' | 'DOP' | 'UYU' | 'MXN' | 'COP' | 'ARS' | 'GYD';
 
 export interface WholesaleTier {
   id: string;

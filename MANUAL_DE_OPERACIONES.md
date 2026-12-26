@@ -1,7 +1,7 @@
 # Manual de Operaciones — Vendedores y Clientes (PaTí Plaza Digital)
 
-**Versión:** 1.4.0  
-**Última actualización:** 24 de diciembre de 2026  
+**Versión:** 1.5.0  
+**Última actualización:** 25 de diciembre de 2026  
 **Audiencia:** Compradores finales, dueños de tiendas, emprendedores, personal de almacén y repartidores.  
 *(Las funciones exclusivas del propietario global de la Plaza se documentan aparte en el **Manual de Administración Global**.)*
 
@@ -80,7 +80,7 @@ Desde **Crear Tienda** o **Mis Tiendas**:
 
 ## 5. Panel de Tienda — Guía para Vendedores y Equipo
 
-Al entrar por primera vez a tu tienda, se inicia la **Guía Admin** interactiva (puedes repetirla cuando quieras desde el botón superior **Guía Admin**). También dispones de **Vista Previa Tienda** y modo **Pantalla Completa**.
+Al entrar por primera vez a tu tienda, se inicia la **Guía Admin** interactiva (puedes repetirla cuando quieras desde el botón superior **Guía Admin**). También dispones de **Vista Previa Tienda** y modo **Pantalla Completa**, con barra superior limpia que evita solapamientos tanto en móvil como en escritorio.
 
 ### 5.1 Inicio (Resumen)
 Muestra tiendas/pedidos activos, ventas totales, comisiones estimadas y ventas del día en **moneda local + USD + EUR** según las tasas vigentes, además de alertas de stock bajo y reporte PDF diario.
@@ -104,7 +104,10 @@ Todas las rebajas, cupones y escalas mayoristas respetan el **Margen Mínimo de 
 ### 5.6 Categorías, Cupones, Promociones y Marketing Kit
 - **Categorías:** alinea tus secciones con las categorías oficiales de la Plaza.
 - **Cupones & Promociones:** códigos de descuento y ofertas (2x1, 3x2, rebajas por tiempo limitado) siempre protegidas contra ventas a pérdida.
-- **Marketing Kit:** mensajes e invitaciones listas para compartir tu catálogo por WhatsApp o redes.
+- **Marketing Kit (Promoción & Redes):**
+  - **Enlace oficial de tu tienda** listo para copiar y compartir por WhatsApp, estados y redes.
+  - **Estrategia de rotación por volumen:** selecciona productos lentos o con alto inventario para preparar textos enfocados en ahorro por caja, bulto o compras en grupo, evitando rebajar innecesariamente tu margen al detalle.
+  - **Redacción asistida para canales:** genera mensajes listos para **WhatsApp, Facebook, Telegram e Instagram** (con funciones de IA disponibles en planes **Pro + IA**, **Diáspora** y **Fundador**).
 
 ### 5.7 Chat Clientes, Afiliados y Proveedores
 - **Chat Clientes:** responde consultas directas enviadas desde tu vitrina.
@@ -132,22 +135,22 @@ Todas las rebajas, cupones y escalas mayoristas respetan el **Margen Mínimo de 
 
 ### 5.12 Configuración de la Tienda
 - **Datos e identidad visual:** Logo (`400 × 400 px`), Banner panorámico (`1200 × 500 px`) y Foto de portada (`800 × 600 px`).
-- **Monedas y tasas de cambio:** moneda principal del país y equivalencias USD / EUR.
+- **Monedas y tasas de cambio:** moneda principal del país y equivalencias **USD / EUR** con edición fluida (puedes borrar y escribir valores decimales con comodidad y recibirás confirmación real al guardar).
 - **Métodos de pago:** activa únicamente los medios aceptados por tu negocio.
 - **Ubicación y GPS exacto:** selector regional del país, **Detectar GPS aquí** y enlace de mapa.
 - **Envíos:** por distancia en km, tarifa fija (incluido `$0` gratis), por zonas o a consultar.
 - **Impresora térmica:** ancho **58 mm** u **80 mm**, datos fiscales y pie del comprobante.
 
 ### 5.13 Planes PaTí+, Cobros y Comisiones
-- **Prueba Gratis (14 días):** catálogo público y pedidos por WhatsApp.
+- **Prueba Gratis (14 días):** catálogo público y pedidos por WhatsApp (fechas de apertura y duración según el calendario de lanzamiento vigente en tu país).
 - **Plan Estándar:** habilita de forma permanente margen protegido, almacén, finanzas, cierre diario y tickets 58/80 mm.
-- **Plan Pro + IA y Plan Diáspora:** desbloquean Lotes/Consignación, Afiliados, Despacho GPS y herramientas inteligentes.
-- **Plan Fundador (oferta temporal):** acceso Pro + IA desde el día 1 y bono adicional al pasar a tarifa Estándar.
+- **Plan Pro + IA y Plan Diáspora:** desbloquean Lotes/Consignación, Afiliados, Despacho GPS y herramientas inteligentes de promoción.
+- **Plan Fundador (oferta temporal programable):** acceso Pro + IA desde el día 1 y bono adicional al pasar a tarifa Estándar.
 - **Alertas de vencimiento:** cuando faltan 5 días o menos se envían recordatorios asistidos por WhatsApp o SMS.
 - **Comisiones y cuentas de pago:** la suscripción **PaTí+** es independiente de la comisión por ventas de la Plaza. Al pagar tu plan o liquidar comisiones verás la **cuenta receptora activa del país** (y, si vendes en **USD o ZELLE**, la **cuenta USD oficial de la Plaza**, por ejemplo *Tarjeta CLÁSICA* en Cuba cuando corresponda).
 
 ### 5.14 Ayuda, Soporte y Manual Actualizado
-En **Manual y Ayuda** encontrarás el canal oficial de soporte por WhatsApp (**+53 5466 1605**), el botón **Guía Admin** y la descarga actualizada de este manual en **PDF** o versión **Web / Imprimir**.
+En **Manual y Ayuda** encontrarás el canal oficial de soporte por WhatsApp (**+53 5466 1605**), el botón **Guía Admin** actualizado (incluye recorrido por **Marketing Kit**) y la descarga directa de este **Manual de Operaciones (v1.5)** en **PDF** o versión **Web / Imprimir**.
 
 ---
 

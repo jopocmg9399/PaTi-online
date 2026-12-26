@@ -51,7 +51,7 @@ interface MultiCountrySettingsCardProps {
   onChange: (patch: Record<string, any>) => void;
 }
 
-const SELECTABLE_CURRENCIES: Currency[] = ['CUP', 'DOP', 'UYU', 'MXN', 'COP', 'ARS', 'USD', 'EUR'];
+const SELECTABLE_CURRENCIES: Currency[] = ['CUP', 'DOP', 'UYU', 'GYD', 'MXN', 'COP', 'USD', 'EUR'];
 
 export default function MultiCountrySettingsCard({ formData, onChange }: MultiCountrySettingsCardProps) {
   const [showChecklist, setShowChecklist] = useState(true);

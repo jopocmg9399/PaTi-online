@@ -33,6 +33,7 @@ import {
 } from "./serverDb";
 import compression from "compression";
 import {
+  extractBearerToken,
   requireFirebaseAuth,
   requirePlatformAdmin,
   verifyOptionalFirebaseAuth
@@ -40,6 +41,13 @@ import {
 import { registerAiCommerceRoutes } from "./serverAiCommerce";
 import { resolveSeoMetadata, injectSeoMetadataIntoHtml } from "./serverSeo";
 import { normalizeSocialProfiles } from "./src/utils/socialProfiles";
+import { applyGlobalAdminDefaults } from "./src/config/globalAdminDefaults";
+import {
+  SUPPORTED_AUTO_FX_CURRENCIES,
+  computeCrossRatesFromUsdMap,
+  isCubaReferenceOnlyCurrency,
+  validateExchangeRatePair
+} from "./src/utils/exchangeRateAuto";
 import {
   addCalendarMonths,
   computeSaasPlanAmount,
@@ -2123,9 +2131,177 @@ app.get("/api/platform-settings", async (_req: Request, res: Response) => {
     if (settings.storeImage && !isExistingUpload(settings.storeImage)) {
       settings.storeImage = "";
     }
-    res.json(settings);
+    const withDefaults = applyGlobalAdminDefaults(
+      settings,
+      resolveActiveCountryProfile(settings)
+    );
+    res.json(withDefaults);
   } catch (err: any) {
     res.status(500).json({ error: err?.message || "Error al obtener configuración de la plataforma" });
+  }
+});
+
+// Cache en memoria para tasas de cambio automáticas (2 horas)
+let fxRatesCache: { fetchedAt: number; rates: Record<string, unknown> } | null = null;
+const FX_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+
+async function fetchUsdFxRatesMap(): Promise<{ fetchedAt: number; rates: Record<string, unknown> }> {
+  const now = Date.now();
+  if (fxRatesCache && now - fxRatesCache.fetchedAt < FX_CACHE_TTL_MS) {
+    return fxRatesCache;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch("https://open.er-api.com/v6/latest/USD", {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) {
+      throw new Error(`Proveedor de divisas respondió HTTP ${response.status}`);
+    }
+    const payload = (await response.json()) as { result?: string; rates?: Record<string, unknown> };
+    if (!payload || payload.result !== "success" || !payload.rates || typeof payload.rates !== "object") {
+      throw new Error("Respuesta inválida del proveedor de divisas");
+    }
+    fxRatesCache = { fetchedAt: now, rates: payload.rates };
+    return fxRatesCache;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function verifyActiveShareholderInFirestore(email: string, idToken: string): Promise<boolean> {
+  const projectId = (firebaseConfig as any)?.projectId;
+  const apiKey = (firebaseConfig as any)?.apiKey;
+  if (!projectId || !apiKey || !email || !idToken) return false;
+  const rawDb = (firebaseConfig as any)?.firestoreDatabaseId;
+  const dbId = rawDb && rawDb !== "(default)" ? rawDb : "(default)";
+  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(dbId)}/documents`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(`${baseUrl}:runQuery?key=${encodeURIComponent(String(apiKey))}`, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: "shareholders" }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: "email" },
+              op: "EQUAL",
+              value: { stringValue: email.toLowerCase().trim() },
+            },
+          },
+          limit: 5,
+        },
+      }),
+    });
+    if (!res.ok) return false;
+    const rows = (await res.json()) as Array<{ document?: { fields?: Record<string, any> } }>;
+    if (!Array.isArray(rows)) return false;
+    return rows.some((row) => {
+      const fields = row?.document?.fields;
+      if (!fields) return false;
+      const activeFlag = fields.active?.booleanValue;
+      return activeFlag !== false;
+    });
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Live automatic exchange rate reference for the active country currency
+app.get("/api/exchange-rates/latest", async (req: Request, res: Response) => {
+  try {
+    const rawCur = String(req.query.currency || "DOP").toUpperCase().trim() as any;
+    if (!SUPPORTED_AUTO_FX_CURRENCIES.has(rawCur)) {
+      return res.status(400).json({ error: "Moneda no soportada para consulta automática." });
+    }
+    const mapData = await fetchUsdFxRatesMap();
+    const computed = computeCrossRatesFromUsdMap(rawCur, mapData.rates);
+    if (!computed) {
+      return res.status(502).json({ error: `No se pudo calcular la tasa automática para ${rawCur}.` });
+    }
+    res.setHeader("Cache-Control", "public, max-age=1800");
+    return res.json({
+      baseCurrency: rawCur,
+      usdRate: computed.usdRate,
+      eurRate: computed.eurRate,
+      provider: "open.er-api.com",
+      fetchedAt: mapData.fetchedAt,
+      isOfficialReferenceOnly: isCubaReferenceOnlyCurrency(rawCur),
+    });
+  } catch (err: any) {
+    return res.status(502).json({
+      error: err?.message || "No se pudo consultar la tasa de cambio en vivo en este momento.",
+    });
+  }
+});
+
+// Role-verified endpoint: allows Platform Admin OR verified active Shareholder to update country exchange rates only
+app.post("/api/shareholders/exchange-rates", async (req: Request, res: Response) => {
+  try {
+    const verifiedUser = await requireFirebaseAuth(req, res);
+    if (!verifiedUser) return;
+    if (!verifiedUser.emailVerified || !verifiedUser.email) {
+      return res.status(403).json({ error: "Necesitas una cuenta de Google con correo verificado." });
+    }
+
+    const idToken = extractBearerToken(req) || "";
+    let role: "admin" | "shareholder" | null = null;
+    if (verifiedUser.isPlatformAdmin) {
+      role = "admin";
+    } else {
+      const isSh = await verifyActiveShareholderInFirestore(verifiedUser.email, idToken);
+      if (isSh) role = "shareholder";
+    }
+    if (!role) {
+      return res.status(403).json({
+        error: "Solo el Administrador Global o un Accionista/Socio activo pueden actualizar la tasa de cambio.",
+      });
+    }
+
+    const body = req.body || {};
+    const rawCur = String(body.baseCurrency || "DOP").toUpperCase().trim() as any;
+    if (!SUPPORTED_AUTO_FX_CURRENCIES.has(rawCur)) {
+      return res.status(400).json({ error: "Moneda base inválida." });
+    }
+
+    const validated = validateExchangeRatePair(rawCur, body.usdRate, body.eurRate);
+    if (!validated.ok) {
+      return res.status(400).json({ error: validated.error });
+    }
+
+    const nextRates = {
+      baseCurrency: rawCur,
+      usdRate: validated.usdRate,
+      eurRate: validated.eurRate,
+      updatedAt: Date.now(),
+      notes: typeof body.notes === "string" ? body.notes.slice(0, 300) : "",
+      source: body.source === "auto" ? "auto" : "manual",
+      provider: typeof body.provider === "string" ? body.provider.slice(0, 80) : undefined,
+      autoSyncEnabled: Boolean(body.autoSyncEnabled),
+      updatedByEmail: verifiedUser.email,
+      updatedByRole: role,
+    };
+
+    saveServerPlatformSettings({ platformExchangeRates: nextRates });
+    return res.json({
+      success: true,
+      platformExchangeRates: nextRates,
+      updatedByRole: role,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || "No se pudo guardar la tasa de cambio." });
   }
 });
 
@@ -2166,6 +2342,11 @@ app.post("/api/platform-settings", async (req: Request, res: Response) => {
         eurRate: Number.isFinite(eurRate) && eurRate > 0 ? eurRate : 1,
         updatedAt: Date.now(),
         ...(typeof er.notes === "string" ? { notes: er.notes.slice(0, 300) } : {}),
+        ...(er.source === "auto" || er.source === "manual" || er.source === "default" ? { source: er.source } : {}),
+        ...(typeof er.provider === "string" ? { provider: er.provider.slice(0, 80) } : {}),
+        ...(typeof er.autoSyncEnabled === "boolean" ? { autoSyncEnabled: er.autoSyncEnabled } : {}),
+        updatedByEmail: adminUser.email,
+        updatedByRole: "admin",
       };
     }
     if (incoming.adminUsdCommissionAccount && typeof incoming.adminUsdCommissionAccount === "object") {

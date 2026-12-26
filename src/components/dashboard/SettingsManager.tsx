@@ -21,6 +21,7 @@ import { MAX_PROTECTED_MARGIN, clampProtectedMargin } from '../../utils/financia
 import { processAndUploadImage, IMAGE_TARGET_SPECS } from '../../utils/imageOptimizer';
 import { CUBAN_PROVINCES_MUNICIPALITIES } from '../../data/cubanLocations';
 import { getEffectivePlatformSettings, getEnvDefaultCountryCode, isCubaProfile, resolveActiveCountryProfile } from '../../config/countryProfiles';
+import { applyGlobalAdminDefaults, GLOBAL_ADMIN_DEFAULTS } from '../../config/globalAdminDefaults';
 import MultiCountrySettingsCard from './MultiCountrySettingsCard';
 import PlatformCurrencyRatesCard from './PlatformCurrencyRatesCard';
 import AdminUsdCommissionAccountCard from './AdminUsdCommissionAccountCard';
@@ -154,16 +155,20 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
     aboutMission: '',
     aboutStory: '',
     aboutValues: '',
-    supportPhone: '+53 5466-1605',
-    supportWhatsapp: '+53 5466-1605',
-    supportTelegram: '@PaTiSoporteOficial',
-    supportEmail: 'ventasymercadeo.pati@gmail.com',
-    supportAddress: 'Calle Línea y L, Vedado, Plaza de la Revolución, La Habana, Cuba',
+    supportPhone: GLOBAL_ADMIN_DEFAULTS.supportPhone,
+    supportWhatsapp: GLOBAL_ADMIN_DEFAULTS.supportWhatsapp,
+    supportTelegram: GLOBAL_ADMIN_DEFAULTS.supportTelegram,
+    supportEmail: GLOBAL_ADMIN_DEFAULTS.supportEmail,
+    supportAddress: isCubaProfile(resolveActiveCountryProfile({ countryCode: getEnvDefaultCountryCode() }))
+      ? GLOBAL_ADMIN_DEFAULTS.cubaSupportAddress
+      : '',
     platformTransferCard: '',
-    platformTransferPhone: '+53 5466-1605',
+    platformTransferPhone: isCubaProfile(resolveActiveCountryProfile({ countryCode: getEnvDefaultCountryCode() }))
+      ? GLOBAL_ADMIN_DEFAULTS.platformTransferPhone
+      : '',
     platformEnzonaAccount: '',
     platformZelleAccount: '',
-    platformBillingWhatsapp: '+53 5466-1605',
+    platformBillingWhatsapp: GLOBAL_ADMIN_DEFAULTS.platformBillingWhatsapp,
     saasPlanPricing: DEFAULT_SAAS_PLAN_PRICING as SaasPlanPricingOverrides,
     countryCode: getEnvDefaultCountryCode(),
     countryConfig: undefined as CountryConfigOverride | undefined,
@@ -312,20 +317,23 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
             const globalSnap = await getDoc(doc(db, 'platform_settings', 'global'));
             if (globalSnap.exists()) {
               const gData = globalSnap.data();
-              setFormData((prev) => ({
-                ...prev,
-                ...gData,
-                defaultCommissionMaxDays:
-                  typeof gData?.defaultCommissionMaxDays === 'number'
-                    ? gData.defaultCommissionMaxDays
-                    : prev.defaultCommissionMaxDays,
-                defaultCommissionAlertThresholdCUP:
-                  typeof gData?.defaultCommissionAlertThresholdCUP === 'number'
-                    ? gData.defaultCommissionAlertThresholdCUP
-                    : prev.defaultCommissionAlertThresholdCUP,
-                saasPlanPricing: normalizeSaasPlanPricingOverrides(gData?.saasPlanPricing || prev.saasPlanPricing),
-                socialProfiles: gData?.socialProfiles !== undefined ? normalizeSocialProfiles(gData.socialProfiles) : prev.socialProfiles,
-              }));
+              setFormData((prev) => {
+                const merged = {
+                  ...prev,
+                  ...gData,
+                  defaultCommissionMaxDays:
+                    typeof gData?.defaultCommissionMaxDays === 'number'
+                      ? gData.defaultCommissionMaxDays
+                      : prev.defaultCommissionMaxDays,
+                  defaultCommissionAlertThresholdCUP:
+                    typeof gData?.defaultCommissionAlertThresholdCUP === 'number'
+                      ? gData.defaultCommissionAlertThresholdCUP
+                      : prev.defaultCommissionAlertThresholdCUP,
+                  saasPlanPricing: normalizeSaasPlanPricingOverrides(gData?.saasPlanPricing || prev.saasPlanPricing),
+                  socialProfiles: gData?.socialProfiles !== undefined ? normalizeSocialProfiles(gData.socialProfiles) : prev.socialProfiles,
+                };
+                return applyGlobalAdminDefaults(merged, resolveActiveCountryProfile(merged));
+              });
             } else {
               const legacySnap = await getDoc(doc(db, 'platform_settings', 'general'));
               if (legacySnap.exists()) {
@@ -2366,6 +2374,25 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                   formData={formData}
                   onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
                 />
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-amber-500/5 border border-amber-500/25 text-xs">
+                  <span className="text-muted-foreground">
+                    Los datos globales del administrador se heredan desde Cuba; solo la dirección y cuentas bancarias locales quedan vacías para cada país.
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setFormData((prev) =>
+                        applyGlobalAdminDefaults(prev, resolveActiveCountryProfile(prev))
+                      );
+                      toast.success('Datos base del Administrador (Cuba) aplicados. Pulsa Guardar para confirmar.');
+                    }}
+                    className="h-8 rounded-xl text-[11px] font-bold border-amber-500/40"
+                  >
+                    Cargar datos base del Admin (Cuba)
+                  </Button>
+                </div>
                 <PlatformCurrencyRatesCard
                   formData={formData}
                   onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}

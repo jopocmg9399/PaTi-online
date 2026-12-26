@@ -67,19 +67,30 @@ export default function WelcomeTutorial({
         {
           id: 'platform-master',
           badge: 'Multi-País',
-          title: 'Panel Maestro y Asistente Nuevo País',
-          text: 'Supervisa Cuba, República Dominicana, Uruguay y otros países desde un solo lugar. Usa el botón "Asistente Nuevo País" para preparar cualquier país en 3 pasos sencillos.',
-          tip: 'Todos los países comparten tu mismo repositorio maestro (rama main) con bases de Firebase independientes.',
+          title: 'Panel Maestro y Asistente Nuevo País (4 Pasos)',
+          text: 'Supervisa Cuba, República Dominicana (pati-plaza-rd), Uruguay y otros países desde un solo lugar. Usa "Asistente Nuevo País" para completar país, Firebase, Render (con VITE_COUNTRY_CODE) y dominios autorizados en 4 pasos bilingües.',
+          tip: 'Usa la misma llave MASTER_HUB_TOKEN en ambos servicios de Render para sincronizar resúmenes sin mezclar bases de datos.',
           attachTo: {
             element: ['[data-tour-nav="master"]', '#tour-dashboard-mobile-menu-btn'],
             on: 'right',
           },
         },
         {
+          id: 'platform-marketing',
+          badge: 'Promoción y Publicidad',
+          title: 'Marketing Kit: Calendario, Promotor y Flyers',
+          text: 'Aquí tienes todo lo listo para redes: Calendario y Guiones sincronizados con tu fecha de lanzamiento, Promotor Diario (1–2 productos/día con enlace al catálogo), Flyers e Imágenes (12 plantillas PNG + 6 ilustraciones nuevas) y Generador IA de Textos.',
+          tip: 'Cambia entre País Accionista y Cuba para nunca mezclar teléfonos, monedas ni ofertas entre países.',
+          attachTo: {
+            element: ['[data-tour-nav="marketing"]', '#tour-dashboard-mobile-menu-btn'],
+            on: 'right',
+          },
+        },
+        {
           id: 'platform-shareholders',
           badge: 'Accionistas',
-          title: 'Accionistas, Reparto y Pagos Externos',
-          text: 'Gestiona la cuenta bancaria receptora del socio del país, el porcentaje de reparto, tu cuenta USD visible para pagos y los comprobantes externos — siempre en moneda local, USD y EUR.',
+          title: 'Accionistas, Redes, Reparto y Pagos Externos',
+          text: 'Gestiona la cuenta bancaria receptora del socio del país, sus redes sociales locales, el porcentaje de reparto, tu cuenta USD visible para pagos y los comprobantes externos — siempre en moneda local, USD y EUR.',
           attachTo: {
             element: ['[data-tour-nav="shareholders"]', '#tour-dashboard-mobile-menu-btn'],
             on: 'right',
@@ -108,14 +119,14 @@ export default function WelcomeTutorial({
         {
           id: 'platform-settings',
           badge: 'Configuración Global',
-          title: 'Monedas, Cuenta USD y Parámetros de la Plaza',
-          text: 'Actualiza el país, las tasas USD/EUR, tu cuenta USD directa (ubicada justo debajo de la cuenta local/CUP), los planes PaTí+ y simula otros países sin afectar Cuba.',
+          title: 'Monedas, Lanzamiento, Redes y Cuenta USD',
+          text: 'Actualiza el país, las tasas USD/EUR (con guardado verificado), tu Cuenta USD directa, tus Redes Sociales Oficiales y las fechas programables de Prueba Gratis y Plan Fundador.',
           attachTo: {
             element: ['[data-tour-nav="platform-settings"]', '#tour-dashboard-mobile-menu-btn'],
             on: 'right',
           },
-          navigatePath: '/Dashboard/master',
-          navigateLabel: 'Abrir Panel Maestro',
+          navigatePath: '/Dashboard/marketing',
+          navigateLabel: 'Abrir Marketing Kit',
         },
       ];
     }
@@ -127,7 +138,7 @@ export default function WelcomeTutorial({
         id: 'admin-welcome',
         badge: 'Primer Inicio de Sesión',
         title: `¡Bienvenido al Panel de ${displayStore}!`,
-        text: 'Este es tu centro de mando. En menos de 1 minuto te mostramos dónde cargar productos, controlar tu almacén con QR, imprimir tiques térmicos, ver tus finanzas en moneda local/USD/EUR y configurar envíos GPS.',
+        text: 'Este es tu centro de mando. En menos de 1 minuto te mostramos dónde cargar productos, controlar tu almacén con QR, promocionar en redes, imprimir tiques térmicos, ver tus finanzas en moneda local/USD/EUR y configurar envíos GPS.',
         tip: 'Puedes saltar en cualquier momento o repetir este recorrido desde "Guía Admin".',
         attachTo: {
           element: ['#tour-dashboard-store-info', '#tour-dashboard-mobile-badge'],
@@ -186,11 +197,21 @@ export default function WelcomeTutorial({
         },
       },
       {
+        id: 'admin-marketing',
+        badge: 'Paso 6 • Promoción y Redes',
+        title: 'Marketing Kit: Comparte y Rota Inventario',
+        text: 'Copia el enlace oficial de tu tienda y prepara textos comerciales para WhatsApp, Facebook, Instagram y Telegram enfocados en ahorro por volumen y rotación de stock.',
+        attachTo: {
+          element: ['[data-tour-nav="marketing"]', '#tour-dashboard-mobile-menu-btn'],
+          on: 'right',
+        },
+      },
+      {
         id: 'admin-settings',
-        badge: 'Paso 6 • Ajustes Esenciales',
+        badge: 'Paso 7 • Ajustes Esenciales',
         title: 'GPS, Tarifas, Monedas y Plan PaTí+',
-        text: 'Fija el punto GPS exacto de tu negocio, tus tarifas de envío, métodos de pago locales, impresora térmica (58/80 mm) y consulta tu suscripción PaTí+ o manuales en Soporte.',
-        tip: 'Puedes descargar el Manual de Operaciones actualizado en PDF desde la sección Soporte.',
+        text: 'Fija el punto GPS exacto de tu negocio, tus tarifas de envío, métodos de pago locales, tasas USD/EUR, impresora térmica (58/80 mm) y consulta tu suscripción PaTí+ o manuales en Manual y Ayuda.',
+        tip: 'Puedes descargar el Manual de Operaciones actualizado (v1.5) en PDF desde Manual y Ayuda.',
         attachTo: {
           element: ['[data-tour-nav="settings"]', '#tour-dashboard-mobile-menu-btn'],
           on: 'right',

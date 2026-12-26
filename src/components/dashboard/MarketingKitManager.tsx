@@ -23,6 +23,9 @@ import { SocialCampaignHub } from './SocialCampaignHub';
 
 interface MarketingKitManagerProps {
   platformMode?: boolean;
+  shareholderTempAccess?: boolean;
+  shareholderEmail?: string;
+  shareholderId?: string;
   storeId?: string;
   storeName?: string;
   storeSlug?: string;
@@ -31,6 +34,9 @@ interface MarketingKitManagerProps {
 
 export default function MarketingKitManager({
   platformMode = false,
+  shareholderTempAccess = false,
+  shareholderEmail,
+  shareholderId,
   storeId,
   storeName = 'Mi Negocio',
   storeSlug = '',
@@ -212,15 +218,23 @@ export default function MarketingKitManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
-          <span>{platformMode ? 'Kit de Marketing de la Plaza' : `Kit de Marketing de ${storeName}`}</span>
+        <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-2 flex-wrap">
+          <span>
+            {platformMode
+              ? shareholderTempAccess
+                ? 'Marketing Kit — Acceso Temporal del Socio'
+                : 'Kit de Marketing de la Plaza'
+              : `Kit de Marketing de ${storeName}`}
+          </span>
           <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs font-bold">
-            Promoción & Redes
+            {shareholderTempAccess ? 'Acceso Temporal · Socio' : 'Promoción & Redes'}
           </Badge>
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           {platformMode
-            ? 'Guión y calendario de lanzamiento sincronizados, promotor diario de 1–2 productos con enlace al catálogo, banco visual y generador IA.'
+            ? shareholderTempAccess
+              ? 'Acceso temporal habilitado mientras se integra el agente de automatización de publicaciones. Usa el calendario, promotor diario y flyers con texto en imagen.'
+              : 'Guión y calendario de lanzamiento sincronizados, promotor diario de 1–2 productos con enlace al catálogo, banco visual y generador IA.'
             : 'Estrategias comerciales, enlaces oficiales y generador con IA para rotar inventario lento mediante ahorro por volumen.'}
         </p>
       </div>
@@ -231,7 +245,9 @@ export default function MarketingKitManager({
             { id: 'calendar' as const, label: 'Calendario y Guiones' },
             { id: 'daily' as const, label: 'Promotor Diario (1–2/día)' },
             { id: 'gallery' as const, label: 'Flyers e Imágenes' },
-            { id: 'ai' as const, label: 'Generador IA de Textos' },
+            ...(!shareholderTempAccess || Boolean(storeId)
+              ? [{ id: 'ai' as const, label: 'Generador IA de Textos' }]
+              : []),
           ].map((tab) => (
             <button
               key={tab.id}
@@ -250,7 +266,12 @@ export default function MarketingKitManager({
       )}
 
       {platformMode && platformSection !== 'ai' ? (
-        <SocialCampaignHub section={platformSection} />
+        <SocialCampaignHub
+          section={platformSection}
+          shareholderOnly={shareholderTempAccess}
+          shareholderEmail={shareholderEmail}
+          shareholderId={shareholderId}
+        />
       ) : (
       <>
       {/* Mode Selector Header Banner */}

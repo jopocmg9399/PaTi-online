@@ -41,6 +41,7 @@ import {
   CountryCode,
   Currency,
   Order,
+  PlatformExchangeRates,
   PlatformSettings,
   ShareholderPayout,
   ShareholderProfile,
@@ -48,7 +49,10 @@ import {
   Store,
 } from '../../types';
 import { COUNTRY_PRESET_LIST, resolveActiveCountryProfile } from '../../config/countryProfiles';
+import { COUNTRY_LOCAL_EMPTY_FIELDS, ROLE_RESPONSIBILITY_MATRIX } from '../../config/globalAdminDefaults';
 import { SocialProfilesEditor } from './SocialProfilesEditor';
+import PlatformCurrencyRatesCard from './PlatformCurrencyRatesCard';
+import { ShareholderOnboardingTemplateModal } from './ShareholderOnboardingTemplateModal';
 import { getSocialNetworkOption, normalizeSocialProfiles, resolveSocialProfileHref } from '../../utils/socialProfiles';
 import {
   convertPlatformCurrency,
@@ -90,6 +94,8 @@ export default function ShareholderManager() {
   const [showShareholderForm, setShowShareholderForm] = useState(false);
   const [editingShareholderId, setEditingShareholderId] = useState<string | null>(null);
   const [savingShareholder, setSavingShareholder] = useState(false);
+  const [savingRates, setSavingRates] = useState(false);
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [shForm, setShForm] = useState({
     name: '',
     email: '',
@@ -371,6 +377,49 @@ export default function ShareholderManager() {
     }
   };
 
+  const handleSaveCountryRates = async (nextRates: PlatformExchangeRates) => {
+    setSavingRates(true);
+    try {
+      const headers = await getAuthHeaders({ 'Content-Type': 'application/json' });
+      const res = await fetch('/api/shareholders/exchange-rates', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(nextRates),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'No se pudo guardar la tasa de cambio.');
+      }
+      const savedRates: PlatformExchangeRates = data.platformExchangeRates || nextRates;
+
+      // Si es el Administrador Global, persistimos también directo en Firestore para que sobreviva cualquier reinicio
+      if (canManage) {
+        try {
+          await setDoc(
+            doc(db, 'platform_settings', 'global'),
+            { platformExchangeRates: savedRates },
+            { merge: true }
+          );
+        } catch (fsErr) {
+          console.warn('No se pudo espejar la tasa en Firestore:', fsErr);
+        }
+      }
+
+      const nextSettings = { ...(platformSettings || {}), platformExchangeRates: savedRates };
+      setPlatformSettings(nextSettings);
+      window.dispatchEvent(new CustomEvent('pati_platform_settings_changed', { detail: nextSettings }));
+      toast.success(
+        canManage
+          ? `Tasa de cambio guardada: 1 USD = ${savedRates.usdRate} ${savedRates.baseCurrency}.`
+          : `Tasa de cambio de ${savedRates.baseCurrency} actualizada por el socio.`
+      );
+    } catch (err: any) {
+      toast.error(err?.message || 'Error guardando la tasa de cambio.');
+    } finally {
+      setSavingRates(false);
+    }
+  };
+
   const handleSaveShareholder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canManage) return;
@@ -627,7 +676,7 @@ export default function ShareholderManager() {
               {canManage ? 'Accionistas, Reparto y Liquidación Externa' : 'Portal del Accionista'}
             </h2>
             <Badge variant={canManage ? 'default' : 'outline'} className="text-[10px] font-black uppercase">
-              {canManage ? 'Administrador' : 'Solo Lectura'}
+              {canManage ? 'Administrador Global' : 'Socio · Tasa y Redes'}
             </Badge>
             <Badge variant="outline" className="text-[10px] font-black">
               Base: {rates.baseCurrency} · 1 USD = {rates.usdRate} · 1 EUR = {rates.eurRate}
@@ -635,13 +684,23 @@ export default function ShareholderManager() {
           </div>
           <p className="text-xs text-muted-foreground mt-1">
             {canManage
-              ? 'Define qué accionista aporta la cuenta bancaria para cobrar suscripciones y comisiones, el porcentaje de reparto y el registro documental de los pagos externos hacia ti.'
-              : 'Consulta en tiempo real las estadísticas de la plataforma, tu participación acordada y los pagos externos documentados.'}
+              ? 'Define qué accionista aporta la cuenta bancaria local, su reparto y envíale la plantilla de incorporación. Tus datos globales de administrador se heredan desde Cuba.'
+              : 'Consulta tus cifras en solo lectura, edita tus redes sociales locales, actualiza la tasa de cambio (USD / EUR) y usa el Marketing Kit temporal.'}
           </p>
         </div>
 
         {canManage && (
           <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setShowTemplateModal(true)}
+              className="h-9 rounded-xl text-xs font-black gap-1.5 border-sky-500/40 text-sky-700 dark:text-sky-300"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Plantilla para Socio
+            </Button>
             <Button
               type="button"
               size="sm"
@@ -792,6 +851,78 @@ export default function ShareholderManager() {
           )}
         </div>
       )}
+
+      {/* Tasa de Cambio del País (Editable por Admin y por Accionista/Socio) */}
+      {(canManage || Boolean(selectedShareholder)) && (
+        <Card className="rounded-3xl border-sky-500/30 bg-sky-500/5">
+          <CardContent className="p-4 sm:p-5">
+            <PlatformCurrencyRatesCard
+              compactHeader
+              formData={{
+                countryCode: (platformSettings?.countryCode || activeCountryProfile.code) as CountryCode,
+                countryConfig: platformSettings?.countryConfig,
+                platformExchangeRates: platformSettings?.platformExchangeRates,
+              }}
+              onChange={(patch) =>
+                setPlatformSettings((prev) => ({
+                  ...(prev || {}),
+                  platformExchangeRates: patch.platformExchangeRates,
+                }))
+              }
+              onSaveRates={handleSaveCountryRates}
+              savingRates={savingRates}
+            />
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Matriz Oficial de Roles: Administrador Global vs Accionista / Socio */}
+      <Card className="rounded-3xl border-border">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            Roles y Responsabilidades: Administrador Global vs. Accionista / Socio
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Los datos globales del administrador se heredan desde Cuba; en cada país nuevo solo se completan los campos locales y del socio.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="overflow-x-auto rounded-2xl border border-border">
+            <table className="w-full text-xs">
+              <thead className="bg-muted/50 text-left">
+                <tr>
+                  <th className="px-3 py-2.5 font-black">Área</th>
+                  <th className="px-3 py-2.5 font-black">Administrador Global</th>
+                  <th className="px-3 py-2.5 font-black">Accionista / Socio</th>
+                  <th className="px-3 py-2.5 font-black">Responsable</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {ROLE_RESPONSIBILITY_MATRIX.map((row) => (
+                  <tr key={row.area} className="hover:bg-muted/20">
+                    <td className="px-3 py-2 font-bold text-foreground">{row.area}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{row.adminAccess}</td>
+                    <td className="px-3 py-2 text-muted-foreground">{row.shareholderAccess}</td>
+                    <td className="px-3 py-2">
+                      <Badge
+                        variant={row.filledBy === 'Administrador Global' ? 'default' : 'outline'}
+                        className="text-[10px] font-bold whitespace-nowrap"
+                      >
+                        {row.filledBy}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="p-3 rounded-2xl bg-amber-500/5 border border-amber-500/25 text-[11px] text-muted-foreground">
+            <strong className="text-foreground">Campos que se dejan vacíos al instalar un país nuevo:</strong>{' '}
+            {COUNTRY_LOCAL_EMPTY_FIELDS.join(' · ')}.
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Shareholder Selector (when multiple) */}
       {shareholders.length > 1 && (
@@ -1165,7 +1296,7 @@ export default function ShareholderManager() {
                   onChange={(e) => setShForm({ ...shForm, accountCurrency: e.target.value as Currency })}
                   className="mt-1 w-full h-9 rounded-xl border border-input bg-background px-3 text-xs font-bold"
                 >
-                  {(['DOP', 'UYU', 'MXN', 'COP', 'ARS', 'CUP', 'USD', 'EUR'] as Currency[]).map((c) => (
+                  {(['DOP', 'UYU', 'GYD', 'MXN', 'COP', 'CUP', 'USD', 'EUR'] as Currency[]).map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
@@ -1355,6 +1486,16 @@ export default function ShareholderManager() {
             </div>
           </form>
         </div>
+      )}
+      {/* Modal: Shareholder Onboarding Template */}
+      {canManage && (
+        <ShareholderOnboardingTemplateModal
+          open={showTemplateModal}
+          onClose={() => setShowTemplateModal(false)}
+          activeCountryProfile={activeCountryProfile}
+          platformSettings={platformSettings}
+          selectedShareholder={selectedShareholder}
+        />
       )}
     </div>
   );

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guía de Despliegue Multi-País (GitHub + Render + Firebase) (v1.2.0)</title>
+  <title>Guía de Despliegue Multi-País (GitHub + Render + Firebase) (v1.3.0)</title>
   <style>
     :root { --accent: #0f766e; }
     * { box-sizing: border-box; }
@@ -98,18 +98,18 @@
 </head>
 <body>
   <div class="toolbar">
-    <div><strong>Guía Multi-País</strong> · v1.2.0 · 24 de diciembre de 2026</div>
+    <div><strong>Guía Multi-País</strong> · v1.3.0 · 25 de diciembre de 2026</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="secondary" href="/manual-despliegue-multi-pais.pdf" download="Manual-Despliegue-Multi-Pais-PaTi-v1.2.pdf">Descargar PDF</a>
+      <a class="secondary" href="/manual-despliegue-multi-pais.pdf" download="Manual-Despliegue-Multi-Pais-PaTi-v1.3.pdf">Descargar PDF</a>
       <button onclick="window.print()">Imprimir / Guardar PDF</button>
     </div>
   </div>
   <main>
-    <div class="meta-bar">PaTí Plaza Digital · Versión 1.2.0 · 24 de diciembre de 2026</div>
+    <div class="meta-bar">PaTí Plaza Digital · Versión 1.3.0 · 25 de diciembre de 2026</div>
     <h1>Guía de Despliegue Multi-País — GitHub + Render + Firebase</h1>
-    <h2>Arquitectura Unificada PaTí Plaza Digital (v1.2.0)</h2>
-    <p><strong>Versión:</strong> 1.2.0</p>
-    <p><strong>Actualizado:</strong> 24 de diciembre de 2026</p>
+    <h2>Arquitectura Unificada PaTí Plaza Digital (v1.3.0)</h2>
+    <p><strong>Versión:</strong> 1.3.0</p>
+    <p><strong>Actualizado:</strong> 25 de diciembre de 2026</p>
     <p><strong>Destinatario:</strong> Exclusivo del propietario de PaTí Plaza Digital</p>
     <p><strong>Objetivo:</strong> Desplegar nuevos países (República Dominicana, Uruguay, México, Colombia, España, Panamá, Argentina u otro) de forma <strong>simple, segura y sin clonar código</strong>, usando <strong>1 solo repositorio maestro en GitHub (rama <code>main</code>)</strong>, <strong>1 servicio Web en Render por país</strong> y <strong>1 proyecto Firebase nuevo por país</strong>, manteniendo intacta la plataforma real de <strong>PaTí Cuba</strong>.</p>
     <hr />
@@ -119,77 +119,112 @@
     <p>Por qué este modelo es más fácil y seguro:</p>
     <ul>
     <li>Cada mejora o corrección publicada en la rama <code>main</code> de GitHub <strong>actualiza automáticamente todos los países</strong> en Render.</li>
-    <li>Cada país tiene su <strong>propia base de datos Firebase</strong> y sus <strong>propias variables de entorno en Render</strong>, por lo que <strong>nunca se mezclan tiendas, usuarios, pedidos ni balances</strong>.</li>
+    <li>Cada país tiene su <strong>propia base de datos Firebase</strong> y sus <strong>propias variables de entorno en Render</strong> (incluyendo <code>VITE_COUNTRY_CODE</code>), por lo que <strong>nunca se mezclan tiendas, usuarios, pedidos ni balances</strong>.</li>
     <li><strong>PaTí Cuba (<code>plaza-pati.onrender.com</code>) permanece intacto</strong> con su configuración y base de datos original (<code>woven-stacker-3cf5x</code>).</li>
     </ul>
-    <p>Ejemplo de organización:</p>
-    <p>| País | Repositorio GitHub | Rama | Proyecto Firebase | Servicio en Render |</p>
-    <p>|---|---|---|---|---|</p>
-    <p>| Cuba <em>(original — no tocar)</em> | Repositorio maestro PaTí | <code>main</code> | <code>woven-stacker-3cf5x</code> | <code>plaza-pati</code> |</p>
-    <p>| República Dominicana | Mismo repositorio maestro | <code>main</code> | <code>pati-rd-prod</code> <em>(nuevo)</em> | <code>pati-plaza-rd</code> |</p>
-    <p>| Uruguay | Mismo repositorio maestro | <code>main</code> | <code>pati-uy-prod</code> <em>(nuevo)</em> | <code>pati-plaza-uy</code> |</p>
-    <p>| México | Mismo repositorio maestro | <code>main</code> | <code>pati-mx-prod</code> <em>(nuevo)</em> | <code>pati-plaza-mx</code> |</p>
+    <p>Ejemplo real de organización con <strong>siglas oficiales por país</strong>:</p>
+    <p>| País | Repositorio GitHub | Rama | Proyecto Firebase | <code>VITE_COUNTRY_CODE</code> | Servicio en Render |</p>
+    <p>|---|---|---|---|---|---|</p>
+    <p>| Cuba <em>(original — no tocar)</em> | Repositorio maestro PaTí | <code>main</code> | <code>woven-stacker-3cf5x</code> | <code>CU</code> | <code>plaza-pati</code> |</p>
+    <p>| República Dominicana | Mismo repositorio maestro | <code>main</code> | <code>pati-plaza-do-f1a05</code> <em>(ejemplo real, base <code>(default)</code>)</em> | <code>DO</code> | <code>pati-plaza-rd</code> |</p>
+    <p>| Uruguay | Mismo repositorio maestro | <code>main</code> | <code>pati-plaza-uy</code> <em>(nuevo)</em> | <code>UY</code> | <code>pati-plaza-uy</code> |</p>
+    <p>| México | Mismo repositorio maestro | <code>main</code> | <code>pati-plaza-mx</code> <em>(nuevo)</em> | <code>MX</code> | <code>pati-plaza-mx</code> |</p>
+    <p><em>(En el móvil, si el navegador interno te oculta botones de Firebase o Render, toca <strong><code>⋮ → Abrir en Chrome / Open in Chrome</code></strong>. En PC usa la barra lateral izquierda de cada consola.)</em></p>
     <hr />
-    <h2>2. Cómo Lanzar un País Nuevo con el Asistente Fácil (3 Pasos)</h2>
-    <p>No necesitas programar ni editar archivos de código. Todo se prepara desde el <strong>Panel Maestro</strong> en tu app:</p>
+    <h2>2. Cómo Lanzar un País Nuevo con el Asistente de 4 Pasos (Bilingüe)</h2>
+    <p>No necesitas programar ni editar archivos de código. Todo está escrito con los nombres exactos de botones tal como aparecen en <strong>Firebase</strong> y <strong>Render</strong> (inglés / español):</p>
     <ol>
     <li>Entra a <strong>Panel → Panel Maestro</strong>.</li>
-    <li>Pulsa el botón <strong>Asistente Nuevo País</strong> (o <strong>Preparar para Render</strong> en la tarjeta de República Dominicana o Uruguay).</li>
-    <li>Sigue los <strong>3 pasos guiados</strong> dentro del asistente:</li>
+    <li>Pulsa el botón verde <strong><code>Asistente Nuevo País</code></strong> (o <strong><code>Preparar para Render</code></strong> en la tarjeta de República Dominicana o Uruguay).</li>
+    <li>Sigue los <strong>4 pasos guiados</strong>:</li>
     </ol>
-    <h3>Paso 1 — Crear la Base de Datos Propia (Firebase Console)</h3>
-    <ol>
-    <li>Abre Firebase Console y crea un proyecto <strong>nuevo</strong> (por ejemplo <code>pati-rd-prod</code>). <strong>Nunca</strong> uses el proyecto original de Cuba (<code>woven-stacker-3cf5x</code>).</li>
-    <li>Activa <strong>Firestore Database</strong> en modo producción (elige una región cercana, como <code>us-east1</code> para el Caribe o <code>southamerica-east1</code> para el Cono Sur).</li>
-    <li>Activa <strong>Authentication → Sign-in method → Google</strong>.</li>
-    <li>En <strong>Configuración del proyecto → Tus apps → Web</strong>, registra una app web y copia el bloque <code>firebaseConfig</code>.</li>
-    <li>Pégalo en el <strong>Asistente Nuevo País</strong>: el sistema valida automáticamente los campos y te alerta en rojo si accidentalmente pegaste la base de PaTí Cuba.</li>
-    </ol>
-    <h3>Paso 2 — Pegar las Reglas de Seguridad (<code>firestore.rules</code>)</h3>
+    <h3>Paso 1 — País</h3>
     <ul>
-    <li>En el mismo asistente, pulsa <strong>Copiar reglas de seguridad</strong>.</li>
-    <li>En tu nuevo proyecto de Firebase, ve a <strong>Firestore Database → Reglas</strong>, pega las reglas y pulsa <strong>Publicar</strong>.</li>
-    <li>Sin este paso, los usuarios verán el error <code>Missing or insufficient permissions</code>.</li>
+    <li>Elige el país (por ejemplo <strong>República Dominicana <code>DO</code></strong>) y el nombre comercial de la Plaza.</li>
+    <li>El asistente sugiere automáticamente la sigla oficial del servicio en Render (<strong><code>pati-plaza-rd</code></strong>, <strong><code>pati-plaza-uy</code></strong>, etc.), mientras mantiene <code>VITE_COUNTRY_CODE=DO</code> para la configuración regional interna.</li>
     </ul>
-    <h3>Paso 3 — Crear el Servicio en Render con un Solo Bloque <code>.env</code></h3>
+    <h3>Paso 2 — Firebase (Base de datos aislada + Reglas)</h3>
     <ol>
-    <li>En <strong>Render</strong>, haz clic en <strong>New + → Web Service</strong> y selecciona <strong>el mismo repositorio maestro</strong> de PaTí (rama <code>main</code>).</li>
-    <li>Configura:</li>
+    <li>Abre <strong>Firebase Console</strong> (<code>console.firebase.google.com</code>) y pulsa <strong>Create a project / Crear un proyecto</strong> (apaga Google Analytics si quieres ir más rápido). <strong>Nunca</strong> uses el proyecto original de Cuba (<code>woven-stacker-3cf5x</code>).</li>
+    <li><strong>Authentication / Autenticación:</strong> en <strong>Build / Compilación → Authentication → Get started → Sign-in method → Google</strong>, enciende <strong>Enable / Habilitar</strong>, elige tu correo Gmail de soporte y guarda. <em>(No toques <strong>App Check</strong>; dejarlo sin activar evita bloqueos inesperados al iniciar.)</em></li>
+    <li><strong>Firestore Database:</strong> en <strong>Build / Compilación → Firestore Database → Create database</strong>, elige <strong>Standard edition</strong>, deja el nombre <strong><code>(default)</code></strong> (es completamente normal y correcto en proyectos nuevos), ubicación recomendada <strong><code>us-east1</code></strong> o <strong><code>nam5</code></strong>, y <strong>Start in production mode / Comenzar en modo producción</strong>.</li>
+    <li><strong>App Web (<code>firebaseConfig</code>):</strong> en <strong>⚙️ Project settings / Configuración del proyecto → Your apps / Tus apps → <code>&lt;/&gt;</code></strong>, registra la app web <strong>sin</strong> marcar <em>Firebase Hosting</em>. Copia todo el bloque <code>const firebaseConfig = { ... };</code>.</li>
+    <li>Pégalo en el <strong>Asistente Nuevo País</strong>: el sistema separa y valida los campos en memoria en tu navegador y te alerta si accidentalmente pegaste la base de PaTí Cuba.</li>
+    <li>Pulsa <strong><code>Copiar reglas</code></strong>. En Firebase ve a <strong>Firestore Database → Rules / Reglas</strong>, <strong>borra todo el texto de fábrica</strong>, pega nuestras reglas y pulsa <strong>Publish / Publicar</strong>. <em>(Sin este paso verás <code>Missing or insufficient permissions</code>.)</em></li>
+    </ol>
+    <h3>Paso 3 — Render (1 solo bloque <code>.env</code>)</h3>
+    <ol>
+    <li>En <strong>Render</strong> (<code>dashboard.render.com</code>), haz clic en <strong>New + → Web Service</strong> y selecciona <strong>el mismo repositorio maestro</strong> de PaTí (rama <strong><code>main</code></strong>).</li>
+    <li>Configura exactamente así (cada campo tiene botón de copiar en el asistente):</li>
     </ol>
     <ul>
-    <li><strong>Runtime:</strong> <code>Node</code></li>
+    <li><strong>Name / Nombre:</strong> <code>pati-plaza-rd</code> <em>(o la sigla del país)</em></li>
+    <li><strong>Language / Runtime:</strong> <code>Node</code></li>
+    <li><strong>Branch / Rama:</strong> <code>main</code></li>
     <li><strong>Build Command:</strong> <code>npm install &amp;&amp; npm run build</code></li>
     <li><strong>Start Command:</strong> <code>npm start</code></li>
     <li><strong>Health Check Path:</strong> <code>/api/health</code></li>
+    <li><em>(Nota <code>bun</code> vs <code>npm</code>: si tu servicio antiguo de Cuba aparece con comandos de <strong><code>bun</code></strong>, puedes mantenerlo si compila sin error o cambiarlo gradualmente a <code>npm install &amp;&amp; npm run build</code> y <code>npm start</code> para unificar todos los países bajo el mismo estándar.)</em></li>
     </ul>
     <ol>
-    <li>En la pestaña <strong>Environment</strong>, usa <strong>Add from .env</strong> y pega <strong>de una sola vez</strong> el bloque que generó el <strong>Asistente Nuevo País</strong> (incluye moneda, país, credenciales Firebase del nuevo país, <code>NODE_ENV=production</code> y un <code>MASTER_HUB_TOKEN</code> seguro de 48 caracteres ya generado).</li>
-    <li>Si usas funciones de IA o alertas SMS/WhatsApp, agrega también <code>GEMINI_API_KEY</code> o las claves de Twilio.</li>
-    <li>Pulsa <strong>Create Web Service</strong> y espera a que el estado sea <strong>Live</strong>.</li>
+    <li>En el asistente (opcional), escribe tu <code>GEMINI_API_KEY</code> si quieres activar funciones de IA desde el primer día (no se guarda en Firestore; si la dejas vacía no se agrega una línea falsa).</li>
+    <li>Pulsa <strong><code>Copiar todo</code></strong> (o descarga el <code>.env</code>).</li>
+    <li>En Render ve a <strong>Environment Variables</strong> <em>(al crear el servicio puede aparecer dentro de <strong>Advanced</strong>; si el servicio ya existe, entra por el menú izquierdo <strong>Environment</strong>)</em>, pulsa <strong><code>Add from .env</code></strong>, pega todo de una sola vez y guarda.</li>
+    </ol>
+    <ul>
+    <li>Verifica que incluya <strong><code>VITE_COUNTRY_CODE=DO</code></strong> (o el código del país) y <strong><code>MASTER_HUB_TOKEN</code></strong>.</li>
+    </ul>
+    <ol>
+    <li>Pulsa <strong>Create Web Service / Deploy Web Service</strong> y espera a que aparezca <strong><code>Live</code></strong>.</li>
+    <li><strong>Muy importante al editar variables <code>VITE_<em></code>:</strong> cada vez que cambies <code>VITE_COUNTRY_CODE</code> o <code>VITE_FIREBASE_</em></code> después del primer despliegue, pulsa arriba a la derecha <strong><code>Manual Deploy → Clear build cache &amp; deploy</code></strong>. <em>(Sin limpiar la caché, Vite conserva los valores antiguos.)</em></li>
+    </ol>
+    <h3>Paso 4 — Activar acceso (Dominios autorizados + Panel Maestro)</h3>
+    <ol>
+    <li>Arriba a la izquierda en Render verás tu URL pública (ejemplo: <code>https://pati-plaza-rd.onrender.com</code>).</li>
+    <li>Copia <strong>solo el dominio limpio</strong> (sin <code>https://</code> y sin <code>/</code> final), por ejemplo <strong><code>pati-plaza-rd.onrender.com</code></strong>.</li>
+    <li>Ve a <strong>Firebase Console</strong> (del <strong>nuevo</strong> proyecto del país):</li>
+    </ol>
+    <ul>
+    <li><strong>Build / Compilación → Authentication → pestaña Settings / Configuración → Authorized domains / Dominios autorizados → Add domain / Agregar dominio</strong>.</li>
+    <li>Pega <code>pati-plaza-rd.onrender.com</code> y pulsa <strong>Add / Agregar</strong>.</li>
+    <li>Si luego conectas un dominio propio (ej. <code>patird.com</code>), agrégalo también ahí.</li>
+    <li><em>(El dominio de Cuba <code>plaza-pati.onrender.com</code> ya debe estar agregado en <code>woven-stacker-3cf5x</code>.)</em></li>
+    </ul>
+    <ol>
+    <li>Pega la URL en el <strong>Paso 4</strong> del asistente y guarda el país en tu <strong>Panel Maestro</strong>.</li>
     </ol>
     <hr />
-    <h2>3. Paso Obligatorio Post-Despliegue (Google Sign-In)</h2>
-    <p>Para que el inicio de sesión con Google funcione en el nuevo país:</p>
+    <h2>3. Sincronizar el Panel Maestro (<code>MASTER_HUB_TOKEN</code>)</h2>
+    <p>Para que el <strong>Panel Maestro</strong> en Cuba lea los totales consolidados del país nuevo (sin mezclar bases de datos):</p>
     <ol>
-    <li>Entra a <strong>Firebase Console</strong> (del <strong>nuevo</strong> proyecto del país).</li>
-    <li>Ve a <strong>Authentication → Settings → Authorized domains</strong>.</li>
-    <li>Pulsa <strong>Add domain</strong> y agrega el dominio de Render <strong>sin</strong> <code>https://</code> (ejemplo: <code>pati-plaza-rd.onrender.com</code>).</li>
-    <li>Si conectas un dominio propio (ejemplo: <code>patird.com</code>), agrégalo también ahí.</li>
+    <li>Abre <strong>Render → servicio de Cuba (<code>plaza-pati</code>) → menú izquierdo <code>Environment</code></strong> y busca la variable <strong><code>MASTER_HUB_TOKEN</code></strong> (si no existe, crea una nueva).</li>
+    <li>Copia exactamente ese mismo valor (o el generado por el asistente) y pégalo como <strong><code>MASTER_HUB_TOKEN</code></strong> en el servicio de Render del país nuevo (por ejemplo <code>pati-plaza-rd</code>).</li>
+    <li>Guarda cambios y pulsa <strong>Actualizar Todo</strong> en el <strong>Panel Maestro</strong>.</li>
     </ol>
     <hr />
     <h2>4. Verificación Rápida Antes de Abrir al Público</h2>
     <ol>
     <li>Abre <code>https://TU-SERVICIO.onrender.com/api/health</code> y confirma respuesta <code>200 OK</code>.</li>
-    <li>Inicia sesión en la nueva app con tu correo de propietario y entra a <strong>Panel → Configuración</strong>.</li>
+    <li>Abre <code>https://TU-SERVICIO.onrender.com</code> y confirma que abre directo con la <strong>bandera, moneda local y prefijo telefónico del país</strong> (ej. <code>DOP</code>, <code>+1 809/829/849</code>), sin textos ni métodos de pago de Cuba.</li>
+    <li>Inicia sesión con tu correo de propietario y entra a <strong>Panel → Configuración</strong>.</li>
     <li>Verifica que el indicador de base de datos aparezca en <strong>verde</strong> (<code>Base de datos independiente de PaTí Cuba</code>).</li>
-    <li>Comprueba que la moneda local del país (<code>DOP</code>, <code>UYU</code>, <code>MXN</code>, etc.), el prefijo telefónico y la bandera correspondan al país, y que <strong>Transfermóvil</strong>, <strong>EnZona</strong> y <strong>MLC</strong> estén ocultos fuera de Cuba.</li>
-    <li>Configura las tasas de cambio <strong>USD</strong> y <strong>EUR</strong> respecto a la moneda local, la <strong>Cuenta USD del Administrador</strong> (si aplica) y los <strong>métodos de pago locales</strong>.</li>
-    <li>Si operas con socio local, registra el perfil en <strong>Panel → Accionistas</strong> (solo lectura para el socio).</li>
-    <li>Registra el nuevo país en tu <strong>Panel Maestro</strong> con el mismo <code>MASTER_HUB_TOKEN</code> para monitorear ventas, tiendas y balances en un solo lugar.</li>
+    <li>Ajusta las tasas de cambio <strong>USD</strong> y <strong>EUR</strong> (verifica que se guardan correctamente), la <strong>Cuenta USD del Administrador</strong> y los <strong>métodos de pago locales</strong>.</li>
+    <li>Si operas con socio local, regístralo en <strong>Panel → Accionistas</strong> (solo lectura para el socio + sus redes sociales).</li>
     <li>Crea 1 tienda y 1 pedido de prueba y confirma en <strong>PaTí Cuba</strong> que no apareció allí.</li>
     </ol>
     <hr />
-    <h2>5. Cómo Cambiar de Repositorio en Render (Sin Perder la URL)</h2>
+    <h2>5. Solución Rápida de Problemas</h2>
+    <p>| Qué viste | Qué hacer |</p>
+    <p>|---|---|</p>
+    <p>| Error <code>auth/unauthorized-domain</code> al entrar con Google | Repite el <strong>Paso 4</strong>: agrega el dominio limpio (sin <code>https://</code>) en Firebase → Authentication → Settings → <strong>Authorized domains</strong>. |</p>
+    <p>| La página del país nuevo abrió en <strong>Cuba (<code>CUP</code>)</strong> | En Render revisa <strong><code>VITE_COUNTRY_CODE</code></strong> (ej. <code>DO</code>) y ejecuta <strong>Manual Deploy → Clear build cache &amp; deploy</strong>. |</p>
+    <p>| Error <code>permission-denied</code> o no guarda datos | En Firebase → Firestore Database → <strong>Rules / Reglas</strong>, borra todo, pega nuestras reglas y pulsa <strong>Publish / Publicar</strong>. |</p>
+    <p>| No encuentro <code>Add from .env</code> en Render | Al crear servicio abre <strong>Advanced / Environment Variables</strong>. Si ya existe, menú izquierdo <strong>Environment → Add from .env</strong>. |</p>
+    <p>| El Panel Maestro muestra advertencia o error <code>403/404</code> (<code>[PaTí Sync]</code>) | Asegúrate de que ambos servicios en Render (<code>plaza-pati</code> y el nuevo) tengan el <strong>mismo <code>MASTER_HUB_TOKEN</code></strong> y que ambos estén actualizados desde la rama <code>main</code>. |</p>
+    <p>| Un cambio hecho aquí aún no aparece en Render | Sincroniza primero con <strong>GitHub (<code>main</code>)</strong> para que Render compile la última versión. |</p>
+    <p>| Las funciones de IA no responden | En Render → <strong>Environment</strong> agrega <code>GEMINI_API_KEY</code> (la misma de Cuba) y guarda. |</p>
+    <hr />
+    <h2>6. Cómo Cambiar de Repositorio en Render (Sin Perder la URL)</h2>
     <p>Si en algún momento necesitas apuntar tu servicio existente de Cuba (<code>plaza-pati.onrender.com</code>) a otro repositorio de GitHub:</p>
     <ol>
     <li>Entra a <strong>dashboard.render.com</strong> y abre el servicio <code>plaza-pati</code>.</li>
@@ -198,11 +233,11 @@
     <li>La dirección pública <strong><code>plaza-pati.onrender.com</code></strong> y sus variables de entorno se mantienen exactamente iguales.</li>
     </ol>
     <hr />
-    <h2>6. Mantenimiento de Este Manual y la Documentación</h2>
+    <h2>7. Mantenimiento de Este Manual y la Documentación</h2>
     <p>Siempre que haya un cambio significativo en el proceso de despliegue, variables de entorno o Panel Maestro:</p>
     <ol>
     <li>Actualiza la versión y resumen en <code>src/data/platformDocsMeta.ts</code>.</li>
-    <li>Edita <code>MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md</code> (y, si aplica, <code>MANUAL_DE_OPERACIONES.md</code> o <code>MANUAL_ADMINISTRACION_PLAZA.md</code>).</li>
+    <li>Edita <code>MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md</code> (y, si aplica, <code>docs/guia-instalar-pais.md</code>, <code>MANUAL_DE_OPERACIONES.md</code> o <code>MANUAL_ADMINISTRACION_PLAZA.md</code>).</li>
     <li>Ejecuta <code>npm run docs:build</code> para regenerar automáticamente todos los PDF y versiones HTML imprimibles.</li>
     </ol>
   </main>

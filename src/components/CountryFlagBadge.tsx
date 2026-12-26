@@ -137,11 +137,41 @@ export default function CountryFlagBadge({
           </>
         )}
 
-        {countryCode === 'AR' && (
+        {countryCode === 'GY' && (
           <>
-            <rect width="30" height="20" fill="#74ACDF" />
-            <rect y="6.67" width="30" height="6.66" fill="#FFFFFF" />
-            <circle cx="15" cy="10" r="2.2" fill="#F6B40E" stroke="#85340A" strokeWidth="0.3" />
+            <rect width="30" height="20" fill="#009E49" />
+            <polygon points="0,0 30,10 0,20" fill="#FFFFFF" />
+            <polygon points="0,1.4 26.2,10 0,18.6" fill="#FCD116" />
+            <polygon points="0,0 15,10 0,20" fill="#000000" />
+            <polygon points="0,1.8 12.6,10 0,18.2" fill="#CE1126" />
+          </>
+        )}
+
+        {countryCode === 'US' && (
+          <>
+            <rect width="30" height="20" fill="#FFFFFF" />
+            <rect y="0" width="30" height="1.54" fill="#B22234" />
+            <rect y="3.08" width="30" height="1.54" fill="#B22234" />
+            <rect y="6.15" width="30" height="1.54" fill="#B22234" />
+            <rect y="9.23" width="30" height="1.54" fill="#B22234" />
+            <rect y="12.31" width="30" height="1.54" fill="#B22234" />
+            <rect y="15.38" width="30" height="1.54" fill="#B22234" />
+            <rect y="18.46" width="30" height="1.54" fill="#B22234" />
+            <rect width="12.5" height="10.77" fill="#3C3B6E" />
+            <circle cx="2.5" cy="2.3" r="0.55" fill="#FFFFFF" />
+            <circle cx="5.2" cy="2.3" r="0.55" fill="#FFFFFF" />
+            <circle cx="7.9" cy="2.3" r="0.55" fill="#FFFFFF" />
+            <circle cx="10.5" cy="2.3" r="0.55" fill="#FFFFFF" />
+            <circle cx="3.85" cy="4.4" r="0.55" fill="#FFFFFF" />
+            <circle cx="6.55" cy="4.4" r="0.55" fill="#FFFFFF" />
+            <circle cx="9.2" cy="4.4" r="0.55" fill="#FFFFFF" />
+            <circle cx="2.5" cy="6.5" r="0.55" fill="#FFFFFF" />
+            <circle cx="5.2" cy="6.5" r="0.55" fill="#FFFFFF" />
+            <circle cx="7.9" cy="6.5" r="0.55" fill="#FFFFFF" />
+            <circle cx="10.5" cy="6.5" r="0.55" fill="#FFFFFF" />
+            <circle cx="3.85" cy="8.6" r="0.55" fill="#FFFFFF" />
+            <circle cx="6.55" cy="8.6" r="0.55" fill="#FFFFFF" />
+            <circle cx="9.2" cy="8.6" r="0.55" fill="#FFFFFF" />
           </>
         )}
 

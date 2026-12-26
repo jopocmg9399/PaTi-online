@@ -10,7 +10,7 @@
 endobj
 4 0 obj
 <<
-/Length 7255
+/Length 7227
 >>
 stream
 0.5670000000000001 w
@@ -26,7 +26,7 @@ BT
 9.7749999999999986 TL
 0.886 0.91 0.941 rg
 45.354330708661422 757.9842519685039406 Td
-(PaTí Plaza Digital  |  Versión 1.2.0  |  24 de diciembre de 2026) Tj
+(PaTí Plaza Digital  |  Versión 1.3.0  |  25 de diciembre de 2026) Tj
 ET
 BT
 /F2 16 Tf
@@ -40,7 +40,7 @@ BT
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
 45.354330708661422 653.1023622047243862 Td
-(Arquitectura Unificada PaTí Plaza Digital \(v1.2.0\)) Tj
+(Arquitectura Unificada PaTí Plaza Digital \(v1.3.0\)) Tj
 ET
 0.06 0.46 0.43 RG
 1.7007874015748032 w
@@ -52,14 +52,14 @@ BT
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 627.0236220472440891 Td
-(Versión: 1.2.0) Tj
+(Versión: 1.3.0) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 610.5826771653543119 Td
-(Actualizado: 24 de diciembre de 2026) Tj
+(Actualizado: 25 de diciembre de 2026) Tj
 ET
 BT
 /F1 9.3 Tf
@@ -142,8 +142,8 @@ BT
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
 53.8582677165354369 390.3307086614172476 Td
-(- Cada país tiene su propia base de datos Firebase y sus propias variables de entorno en Render, por lo que nunca se) Tj
-T* (mezclan tiendas, usuarios, pedidos ni balances.) Tj
+(- Cada país tiene su propia base de datos Firebase y sus propias variables de entorno en Render \(incluyendo) Tj
+T* (VITE_COUNTRY_CODE\), por lo que nunca se mezclan tiendas, usuarios, pedidos ni balances.) Tj
 ET
 BT
 /F1 9.2 Tf
@@ -158,101 +158,90 @@ BT
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 330.8031496062991437 Td
-(Ejemplo de organización:) Tj
+(Ejemplo real de organización con siglas oficiales por país:) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 308.1259842519684184 Td
-(| País | Repositorio GitHub | Rama | Proyecto Firebase | Servicio en Render |) Tj
+(| País | Repositorio GitHub | Rama | Proyecto Firebase | VITE_COUNTRY_CODE | Servicio en Render |) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 291.6850393700785844 Td
-(|---|---|---|---|---|) Tj
+(|---|---|---|---|---|---|) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 275.2440944881888072 Td
-(| Cuba \(original - no tocar\) | Repositorio maestro PaTí | main | woven-stacker-3cf5x | plaza-pati |) Tj
+(| Cuba \(original - no tocar\) | Repositorio maestro PaTí | main | woven-stacker-3cf5x | CU | plaza-pati |) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 258.80314960629903 Td
-(| República Dominicana | Mismo repositorio maestro | main | pati-rd-prod \(nuevo\) | pati-plaza-rd |) Tj
+(| República Dominicana | Mismo repositorio maestro | main | pati-plaza-do-f1a05 \(ejemplo real, base \(default\)\) | DO |) Tj
+T* (pati-plaza-rd |) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 242.3622047244092528 Td
-(| Uruguay | Mismo repositorio maestro | main | pati-uy-prod \(nuevo\) | pati-plaza-uy |) Tj
+45.354330708661422 230.4566929133856092 Td
+(| Uruguay | Mismo repositorio maestro | main | pati-plaza-uy \(nuevo\) | UY | pati-plaza-uy |) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 225.9212598425193619 Td
-(| México | Mismo repositorio maestro | main | pati-mx-prod \(nuevo\) | pati-plaza-mx |) Tj
+45.354330708661422 214.015748031495832 Td
+(| México | Mismo repositorio maestro | main | pati-plaza-mx \(nuevo\) | MX | pati-plaza-mx |) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 191.3385826771651637 Td
+(\(En el móvil, si el navegador interno te oculta botones de Firebase o Render, toca  -> Abrir en Chrome / Open in Chrome. En) Tj
+T* (PC usa la barra lateral izquierda de cada consola.\)) Tj
 ET
 0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 203.2440944881887219 m
-566.6456692913385496 203.2440944881887219 l
+45.354330708661422 156.7559055118108233 m
+566.6456692913385496 156.7559055118108233 l
 S
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 177.1653543307083964 Td
-(2. Cómo Lanzar un País Nuevo con el Asistente Fácil \(3 Pasos\)) Tj
+45.354330708661422 130.6771653543305547 Td
+(2. Cómo Lanzar un País Nuevo con el Asistente de 4 Pasos \(Bilingüe\)) Tj
 ET
 0.06 0.46 0.43 RG
 1.7007874015748032 w
-45.354330708661422 171.4960629921257578 m
-566.6456692913385496 171.4960629921257578 l
+45.354330708661422 125.0078740157478734 m
+566.6456692913385496 125.0078740157478734 l
 S
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 151.0866141732280994 Td
-(No necesitas programar ni editar archivos de código. Todo se prepara desde el Panel Maestro en tu app:) Tj
+45.354330708661422 104.5984251968502576 Td
+(No necesitas programar ni editar archivos de código. Todo está escrito con los nombres exactos de botones tal como aparecen) Tj
+T* (en Firebase y Render \(inglés / español\):) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 128.409448818897431 Td
+53.8582677165354369 70.0157480314959457 Td
 (1. Entra a Panel -> Panel Maestro.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 113.3858267716533419 Td
-(2. Pulsa el botón Asistente Nuevo País \(o Preparar para Render en la tarjeta de República Dominicana o Uruguay\).) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 98.3622047244091391 Td
-(3. Sigue los 3 pasos guiados dentro del asistente:) Tj
-ET
-BT
-/F2 10.2 Tf
-11.7299999999999986 TL
-0.059 0.463 0.431 rg
-45.354330708661422 72.8503937007870945 Td
-(Paso 1 - Crear la Base de Datos Propia \(Firebase Console\)) Tj
 ET
 0.89 0.91 0.94 RG
 0.7086614173228347 w
@@ -264,14 +253,14 @@ BT
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 45.354330708661422 19.8425196850394059 Td
-(Guía Multi-País · v1.2.0 · PaTí Plaza Digital) Tj
+(Guía Multi-País · v1.3.0 · PaTí Plaza Digital) Tj
 ET
 BT
 /F1 7.8 Tf
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 518.9096692913386732 19.8425196850394059 Td
-(Página 1 de 3) Tj
+(Página 1 de 4) Tj
 ET
 endstream
 endobj
@@ -285,7 +274,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Length 7346
+/Length 7914
 >>
 stream
 1.7007874015748032 w
@@ -295,251 +284,239 @@ BT
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
 53.8582677165354369 740.9763779527559109 Td
-(1. Abre Firebase Console y crea un proyecto nuevo \(por ejemplo pati-rd-prod\). Nunca uses el proyecto original de Cuba) Tj
-T* (\(woven-stacker-3cf5x\).) Tj
+(2. Pulsa el botón verde Asistente Nuevo País \(o Preparar para Render en la tarjeta de República Dominicana o Uruguay\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 714.3307086614173613 Td
-(2. Activa Firestore Database en modo producción \(elige una región cercana, como us-east1 para el Caribe o) Tj
-T* (southamerica-east1 para el Cono Sur\).) Tj
+53.8582677165354369 725.9527559055118218 Td
+(3. Sigue los 4 pasos guiados:) Tj
+ET
+BT
+/F2 10.2 Tf
+11.7299999999999986 TL
+0.059 0.463 0.431 rg
+45.354330708661422 700.4409448818897772 Td
+(Paso 1 - País) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
 53.8582677165354369 687.6850393700786981 Td
-(3. Activa Authentication -> Sign-in method -> Google.) Tj
+(- Elige el país \(por ejemplo República Dominicana DO\) y el nombre comercial de la Plaza.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
 53.8582677165354369 672.661417322834609 Td
-(4. En Configuración del proyecto -> Tus apps -> Web, registra una app web y copia el bloque firebaseConfig.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 657.6377952755905199 Td
-(5. Pégalo en el Asistente Nuevo País: el sistema valida automáticamente los campos y te alerta en rojo si accidentalmente) Tj
-T* (pegaste la base de PaTí Cuba.) Tj
+(- El asistente sugiere automáticamente la sigla oficial del servicio en Render \(pati-plaza-rd, pati-plaza-uy, etc.\), mientras) Tj
+T* (mantiene VITE_COUNTRY_CODE=DO para la configuración regional interna.) Tj
 ET
 BT
 /F2 10.2 Tf
 11.7299999999999986 TL
 0.059 0.463 0.431 rg
-45.354330708661422 620.5039370078740149 Td
-(Paso 2 - Pegar las Reglas de Seguridad \(firestore.rules\)) Tj
+45.354330708661422 635.527559055118104 Td
+(Paso 2 - Firebase \(Base de datos aislada + Reglas\)) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 607.7480314960629357 Td
-(- En el mismo asistente, pulsa Copiar reglas de seguridad.) Tj
+53.8582677165354369 622.7716535433071385 Td
+(1. Abre Firebase Console \(console.firebase.google.com\) y pulsa Create a project / Crear un proyecto \(apaga Google) Tj
+T* (Analytics si quieres ir más rápido\). Nunca uses el proyecto original de Cuba \(woven-stacker-3cf5x\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 592.7244094488188466 Td
-(- En tu nuevo proyecto de Firebase, ve a Firestore Database -> Reglas, pega las reglas y pulsa Publicar.) Tj
+53.8582677165354369 596.1259842519684753 Td
+(2. Authentication / Autenticación: en Build / Compilación -> Authentication -> Get started -> Sign-in method -> Google,) Tj
+T* (enciende Enable / Habilitar, elige tu correo Gmail de soporte y guarda. \(No toques App Check; dejarlo sin activar evita) Tj
+T* (bloqueos inesperados al iniciar.\)) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 577.7007874015747575 Td
-(- Sin este paso, los usuarios verán el error Missing or insufficient permissions.) Tj
+53.8582677165354369 557.8582677165354653 Td
+(3. Firestore Database: en Build / Compilación -> Firestore Database -> Create database, elige Standard edition, deja el) Tj
+T* (nombre \(default\) \(es completamente normal y correcto en proyectos nuevos\), ubicación recomendada us-east1 o nam5, y) Tj
+T* (Start in production mode / Comenzar en modo producción.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 519.5905511811023416 Td
+(4. App Web \(firebaseConfig\): en  Project settings / Configuración del proyecto -> Your apps / Tus apps -> </>, registra la app) Tj
+T* (web sin marcar Firebase Hosting. Copia todo el bloque const firebaseConfig = { ... };.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 492.9448818897637352 Td
+(5. Pégalo en el Asistente Nuevo País: el sistema separa y valida los campos en memoria en tu navegador y te alerta si) Tj
+T* (accidentalmente pegaste la base de PaTí Cuba.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 466.2992125984251288 Td
+(6. Pulsa Copiar reglas. En Firebase ve a Firestore Database -> Rules / Reglas, borra todo el texto de fábrica, pega nuestras) Tj
+T* (reglas y pulsa Publish / Publicar. \(Sin este paso verás Missing or insufficient permissions.\)) Tj
 ET
 BT
 /F2 10.2 Tf
 11.7299999999999986 TL
 0.059 0.463 0.431 rg
-45.354330708661422 552.1889763779527129 Td
-(Paso 3 - Crear el Servicio en Render con un Solo Bloque .env) Tj
+45.354330708661422 429.1653543307086238 Td
+(Paso 3 - Render \(1 solo bloque .env\)) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 539.4330708661417475 Td
-(1. En Render, haz clic en New + -> Web Service y selecciona el mismo repositorio maestro de PaTí \(rama main\).) Tj
+53.8582677165354369 416.4094488188976015 Td
+(1. En Render \(dashboard.render.com\), haz clic en New + -> Web Service y selecciona el mismo repositorio maestro de PaTí) Tj
+T* (\(rama main\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 524.4094488188976584 Td
-(2. Configura:) Tj
+53.8582677165354369 389.7637795275589951 Td
+(2. Configura exactamente así \(cada campo tiene botón de copiar en el asistente\):) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 509.3858267716535693 Td
-(- Runtime: Node) Tj
+53.8582677165354369 374.7401574803148492 Td
+(- Name / Nombre: pati-plaza-rd \(o la sigla del país\)) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 494.3622047244094801 Td
+53.8582677165354369 359.7165354330707601 Td
+(- Language / Runtime: Node) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 344.6929133858266141 Td
+(- Branch / Rama: main) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 329.6692913385824681 Td
 (- Build Command: npm install && npm run build) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 479.338582677165391 Td
+53.8582677165354369 314.645669291338379 Td
 (- Start Command: npm start) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 464.3149606299213019 Td
+53.8582677165354369 299.6220472440942331 Td
 (- Health Check Path: /api/health) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 449.2913385826772128 Td
-(3. En la pestaña Environment, usa Add from .env y pega de una sola vez el bloque que generó el Asistente Nuevo País) Tj
-T* (\(incluye moneda, país, credenciales Firebase del nuevo país, NODE_ENV=production y un MASTER_HUB_TOKEN seguro) Tj
-T* (de 48 caracteres ya generado\).) Tj
+53.8582677165354369 284.5984251968500871 Td
+(- \(Nota bun vs npm: si tu servicio antiguo de Cuba aparece con comandos de bun, puedes mantenerlo si compila sin error o) Tj
+T* (cambiarlo gradualmente a npm install && npm run build y npm start para unificar todos los países bajo el mismo estándar.\)) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 411.023622047244146 Td
-(4. Si usas funciones de IA o alertas SMS/WhatsApp, agrega también GEMINI_API_KEY o las claves de Twilio.) Tj
+53.8582677165354369 257.9527559055114807 Td
+(3. En el asistente \(opcional\), escribe tu GEMINI_API_KEY si quieres activar funciones de IA desde el primer día \(no se) Tj
+T* (guarda en Firestore; si la dejas vacía no se agrega una línea falsa\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 396. Td
-(5. Pulsa Create Web Service y espera a que el estado sea Live.) Tj
-ET
-0.89 0.91 0.94 RG
-0.9921259842519685 w
-45.354330708661422 374.7401574803149629 m
-566.6456692913385496 374.7401574803149629 l
-S
-BT
-/F2 12.5 Tf
-14.3749999999999982 TL
-0.059 0.09 0.165 rg
-45.354330708661422 348.6614173228346658 Td
-(3. Paso Obligatorio Post-Despliegue \(Google Sign-In\)) Tj
-ET
-0.06 0.46 0.43 RG
-1.7007874015748032 w
-45.354330708661422 342.9921259842520271 m
-566.6456692913385496 342.9921259842520271 l
-S
-BT
-/F1 9.3 Tf
-10.6950000000000003 TL
-0.118 0.161 0.231 rg
-45.354330708661422 322.5826771653543688 Td
-(Para que el inicio de sesión con Google funcione en el nuevo país:) Tj
+53.8582677165354369 231.3070866141729311 Td
+(4. Pulsa Copiar todo \(o descarga el .env\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 299.9055118110236435 Td
-(1. Entra a Firebase Console \(del nuevo proyecto del país\).) Tj
+53.8582677165354369 216.2834645669287283 Td
+(5. En Render ve a Environment Variables \(al crear el servicio puede aparecer dentro de Advanced; si el servicio ya existe,) Tj
+T* (entra por el menú izquierdo Environment\), pulsa Add from .env, pega todo de una sola vez y guarda.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 284.8818897637795544 Td
-(2. Ve a Authentication -> Settings -> Authorized domains.) Tj
+53.8582677165354369 189.6377952755901788 Td
+(- Verifica que incluya VITE_COUNTRY_CODE=DO \(o el código del país\) y MASTER_HUB_TOKEN.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 269.8582677165354653 Td
-(3. Pulsa Add domain y agrega el dominio de Render sin https:// \(ejemplo: pati-plaza-rd.onrender.com\).) Tj
+53.8582677165354369 174.6141732283460897 Td
+(6. Pulsa Create Web Service / Deploy Web Service y espera a que aparezca Live.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 254.8346456692912625 Td
-(4. Si conectas un dominio propio \(ejemplo: patird.com\), agrégalo también ahí.) Tj
+53.8582677165354369 159.5905511811018869 Td
+(7. Muy importante al editar variables VITE_: cada vez que cambies VITE_COUNTRY_CODE o VITE_FIREBASE_ después) Tj
+T* (del primer despliegue, pulsa arriba a la derecha Manual Deploy -> Clear build cache & deploy. \(Sin limpiar la caché, Vite) Tj
+T* (conserva los valores antiguos.\)) Tj
 ET
-0.89 0.91 0.94 RG
-0.9921259842519685 w
-45.354330708661422 233.5748031496062538 m
-566.6456692913385496 233.5748031496062538 l
-S
 BT
-/F2 12.5 Tf
-14.3749999999999982 TL
-0.059 0.09 0.165 rg
-45.354330708661422 207.4960629921259851 Td
-(4. Verificación Rápida Antes de Abrir al Público) Tj
-ET
-0.06 0.46 0.43 RG
-1.7007874015748032 w
-45.354330708661422 201.8267716535432896 m
-566.6456692913385496 201.8267716535432896 l
-S
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 181.4173228346456881 Td
-(1. Abre https://TU-SERVICIO.onrender.com/api/health y confirma respuesta 200 OK.) Tj
+/F2 10.2 Tf
+11.7299999999999986 TL
+0.059 0.463 0.431 rg
+45.354330708661422 110.8346456692909214 Td
+(Paso 4 - Activar acceso \(Dominios autorizados + Panel Maestro\)) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 166.393700787401599 Td
-(2. Inicia sesión en la nueva app con tu correo de propietario y entra a Panel -> Configuración.) Tj
+53.8582677165354369 98.0787401574798423 Td
+(1. Arriba a la izquierda en Render verás tu URL pública \(ejemplo: https://pati-plaza-rd.onrender.com\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 151.3700787401573962 Td
-(3. Verifica que el indicador de base de datos aparezca en verde \(Base de datos independiente de PaTí Cuba\).) Tj
+53.8582677165354369 83.0551181102357532 Td
+(2. Copia solo el dominio limpio \(sin https:// y sin / final\), por ejemplo pati-plaza-rd.onrender.com.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 136.3464566929133071 Td
-(4. Comprueba que la moneda local del país \(DOP, UYU, MXN, etc.\), el prefijo telefónico y la bandera correspondan al país, y) Tj
-T* (que Transfermóvil, EnZona y MLC estén ocultos fuera de Cuba.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 109.7007874015746438 Td
-(5. Configura las tasas de cambio USD y EUR respecto a la moneda local, la Cuenta USD del Administrador \(si aplica\) y los) Tj
-T* (métodos de pago locales.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 83.0551181102360943 Td
-(6. Si operas con socio local, registra el perfil en Panel -> Accionistas \(solo lectura para el socio\).) Tj
+53.8582677165354369 68.0314960629916641 Td
+(3. Ve a Firebase Console \(del nuevo proyecto del país\):) Tj
 ET
 0.89 0.91 0.94 RG
 0.7086614173228347 w
@@ -551,14 +528,14 @@ BT
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 45.354330708661422 19.8425196850394059 Td
-(Guía Multi-País · v1.2.0 · PaTí Plaza Digital) Tj
+(Guía Multi-País · v1.3.0 · PaTí Plaza Digital) Tj
 ET
 BT
 /F1 7.8 Tf
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 518.9096692913386732 19.8425196850394059 Td
-(Página 2 de 3) Tj
+(Página 2 de 4) Tj
 ET
 endstream
 endobj
@@ -572,7 +549,7 @@ endobj
 endobj
 8 0 obj
 <<
-/Length 3560
+/Length 7179
 >>
 stream
 1.7007874015748032 w
@@ -582,112 +559,370 @@ BT
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
 53.8582677165354369 740.9763779527559109 Td
-(7. Registra el nuevo país en tu Panel Maestro con el mismo MASTER_HUB_TOKEN para monitorear ventas, tiendas y) Tj
-T* (balances en un solo lugar.) Tj
+(- Build / Compilación -> Authentication -> pestaña Settings / Configuración -> Authorized domains / Dominios autorizados ->) Tj
+T* (Add domain / Agregar dominio.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
 53.8582677165354369 714.3307086614173613 Td
-(8. Crea 1 tienda y 1 pedido de prueba y confirma en PaTí Cuba que no apareció allí.) Tj
+(- Pega pati-plaza-rd.onrender.com y pulsa Add / Agregar.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 699.3070866141732722 Td
+(- Si luego conectas un dominio propio \(ej. patird.com\), agrégalo también ahí.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 684.2834645669291831 Td
+(- \(El dominio de Cuba plaza-pati.onrender.com ya debe estar agregado en woven-stacker-3cf5x.\)) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 669.259842519685094 Td
+(4. Pega la URL en el Paso 4 del asistente y guarda el país en tu Panel Maestro.) Tj
 ET
 0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 693.0708661417322674 m
-566.6456692913385496 693.0708661417322674 l
+45.354330708661422 648. m
+566.6456692913385496 648. l
 S
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 666.9921259842519703 Td
-(5. Cómo Cambiar de Repositorio en Render \(Sin Perder la URL\)) Tj
+45.354330708661422 621.9212598425197029 Td
+(3. Sincronizar el Panel Maestro \(MASTER_HUB_TOKEN\)) Tj
 ET
 0.06 0.46 0.43 RG
 1.7007874015748032 w
-45.354330708661422 661.3228346456693316 m
-566.6456692913385496 661.3228346456693316 l
+45.354330708661422 616.2519685039369506 m
+566.6456692913385496 616.2519685039369506 l
 S
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 640.9133858267716732 Td
-(Si en algún momento necesitas apuntar tu servicio existente de Cuba \(plaza-pati.onrender.com\) a otro repositorio de GitHub:) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 618.2362204724408912 Td
-(1. Entra a dashboard.render.com y abre el servicio plaza-pati.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 603.2125984251968021 Td
-(2. Ve a Settings -> Build & Deploy -> Repository -> Edit.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 588.1889763779527129 Td
-(3. Selecciona el nuevo repositorio y la rama main, y guarda cambios.) Tj
+45.354330708661422 595.8425196850394059 Td
+(Para que el Panel Maestro en Cuba lea los totales consolidados del país nuevo \(sin mezclar bases de datos\):) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
 53.8582677165354369 573.1653543307086238 Td
-(4. La dirección pública plaza-pati.onrender.com y sus variables de entorno se mantienen exactamente iguales.) Tj
+(1. Abre Render -> servicio de Cuba \(plaza-pati\) -> menú izquierdo Environment y busca la variable MASTER_HUB_TOKEN) Tj
+T* (\(si no existe, crea una nueva\).) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 546.5196850393700743 Td
+(2. Copia exactamente ese mismo valor \(o el generado por el asistente\) y pégalo como MASTER_HUB_TOKEN en el servicio) Tj
+T* (de Render del país nuevo \(por ejemplo pati-plaza-rd\).) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 519.8740157480315247 Td
+(3. Guarda cambios y pulsa Actualizar Todo en el Panel Maestro.) Tj
 ET
 0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 551.9055118110236435 m
-566.6456692913385496 551.9055118110236435 l
+45.354330708661422 498.6141732283464307 m
+566.6456692913385496 498.6141732283464307 l
 S
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 525.8267716535433465 Td
-(6. Mantenimiento de Este Manual y la Documentación) Tj
+45.354330708661422 472.5354330708660768 Td
+(4. Verificación Rápida Antes de Abrir al Público) Tj
 ET
 0.06 0.46 0.43 RG
 1.7007874015748032 w
-45.354330708661422 520.1574803149605941 m
-566.6456692913385496 520.1574803149605941 l
+45.354330708661422 466.866141732283495 m
+566.6456692913385496 466.866141732283495 l
+S
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 446.4566929133857798 Td
+(1. Abre https://TU-SERVICIO.onrender.com/api/health y confirma respuesta 200 OK.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 431.4330708661416907 Td
+(2. Abre https://TU-SERVICIO.onrender.com y confirma que abre directo con la bandera, moneda local y prefijo telefónico del) Tj
+T* (país \(ej. DOP, +1 809/829/849\), sin textos ni métodos de pago de Cuba.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 404.7874015748031411 Td
+(3. Inicia sesión con tu correo de propietario y entra a Panel -> Configuración.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 389.7637795275589951 Td
+(4. Verifica que el indicador de base de datos aparezca en verde \(Base de datos independiente de PaTí Cuba\).) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 374.7401574803148492 Td
+(5. Ajusta las tasas de cambio USD y EUR \(verifica que se guardan correctamente\), la Cuenta USD del Administrador y los) Tj
+T* (métodos de pago locales.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 348.0944881889762428 Td
+(6. Si operas con socio local, regístralo en Panel -> Accionistas \(solo lectura para el socio + sus redes sociales\).) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 333.0708661417321537 Td
+(7. Crea 1 tienda y 1 pedido de prueba y confirma en PaTí Cuba que no apareció allí.) Tj
+ET
+0.89 0.91 0.94 RG
+0.9921259842519685 w
+45.354330708661422 311.8110236220471165 m
+566.6456692913385496 311.8110236220471165 l
+S
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.059 0.09 0.165 rg
+45.354330708661422 285.7322834645668195 Td
+(5. Solución Rápida de Problemas) Tj
+ET
+0.06 0.46 0.43 RG
+1.7007874015748032 w
+45.354330708661422 280.062992125984124 m
+566.6456692913385496 280.062992125984124 l
 S
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 499.7480314960629357 Td
+45.354330708661422 259.6535433070865793 Td
+(| Qué viste | Qué hacer |) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 243.2125984251966884 Td
+(|---|---|) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 226.7716535433069112 Td
+(| Error auth/unauthorized-domain al entrar con Google | Repite el Paso 4: agrega el dominio limpio \(sin https://\) en Firebase ->) Tj
+T* (Authentication -> Settings -> Authorized domains. |) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 198.4251968503934904 Td
+(| La página del país nuevo abrió en Cuba \(CUP\) | En Render revisa VITE_COUNTRY_CODE \(ej. DO\) y ejecuta Manual Deploy) Tj
+T* (-> Clear build cache & deploy. |) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 170.0787401574801834 Td
+(| Error permission-denied o no guarda datos | En Firebase -> Firestore Database -> Rules / Reglas, borra todo, pega nuestras) Tj
+T* (reglas y pulsa Publish / Publicar. |) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 141.7322834645667626 Td
+(| No encuentro Add from .env en Render | Al crear servicio abre Advanced / Environment Variables. Si ya existe, menú) Tj
+T* (izquierdo Environment -> Add from .env. |) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 113.3858267716533419 Td
+(| El Panel Maestro muestra advertencia o error 403/404 \([PaTí Sync]\) | Asegúrate de que ambos servicios en Render) Tj
+T* (\(plaza-pati y el nuevo\) tengan el mismo MASTER_HUB_TOKEN y que ambos estén actualizados desde la rama main. |) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 85.0393700787400348 Td
+(| Un cambio hecho aquí aún no aparece en Render | Sincroniza primero con GitHub \(main\) para que Render compile la última) Tj
+T* (versión. |) Tj
+ET
+0.89 0.91 0.94 RG
+0.7086614173228347 w
+45.354330708661422 31.1811023622047259 m
+566.6456692913385496 31.1811023622047259 l
+S
+BT
+/F1 7.8 Tf
+8.9699999999999989 TL
+0.392 0.455 0.545 rg
+45.354330708661422 19.8425196850394059 Td
+(Guía Multi-País · v1.3.0 · PaTí Plaza Digital) Tj
+ET
+BT
+/F1 7.8 Tf
+8.9699999999999989 TL
+0.392 0.455 0.545 rg
+518.9096692913386732 19.8425196850394059 Td
+(Página 3 de 4) Tj
+ET
+endstream
+endobj
+9 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Contents 10 0 R
+>>
+endobj
+10 0 obj
+<<
+/Length 3363
+>>
+stream
+1.7007874015748032 w
+0.06 0.46 0.43 RG
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 740.9763779527559109 Td
+(| Las funciones de IA no responden | En Render -> Environment agrega GEMINI_API_KEY \(la misma de Cuba\) y guarda. |) Tj
+ET
+0.89 0.91 0.94 RG
+0.9921259842519685 w
+45.354330708661422 718.2992125984252425 m
+566.6456692913385496 718.2992125984252425 l
+S
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.059 0.09 0.165 rg
+45.354330708661422 692.2204724409448318 Td
+(6. Cómo Cambiar de Repositorio en Render \(Sin Perder la URL\)) Tj
+ET
+0.06 0.46 0.43 RG
+1.7007874015748032 w
+45.354330708661422 686.5511811023621931 m
+566.6456692913385496 686.5511811023621931 l
+S
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 666.1417322834645347 Td
+(Si en algún momento necesitas apuntar tu servicio existente de Cuba \(plaza-pati.onrender.com\) a otro repositorio de GitHub:) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 643.4645669291338663 Td
+(1. Entra a dashboard.render.com y abre el servicio plaza-pati.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 628.4409448818897772 Td
+(2. Ve a Settings -> Build & Deploy -> Repository -> Edit.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 613.4173228346456881 Td
+(3. Selecciona el nuevo repositorio y la rama main, y guarda cambios.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 598.393700787401599 Td
+(4. La dirección pública plaza-pati.onrender.com y sus variables de entorno se mantienen exactamente iguales.) Tj
+ET
+0.89 0.91 0.94 RG
+0.9921259842519685 w
+45.354330708661422 577.133858267716505 m
+566.6456692913385496 577.133858267716505 l
+S
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.059 0.09 0.165 rg
+45.354330708661422 551.0551181102362079 Td
+(7. Mantenimiento de Este Manual y la Documentación) Tj
+ET
+0.06 0.46 0.43 RG
+1.7007874015748032 w
+45.354330708661422 545.3858267716535693 m
+566.6456692913385496 545.3858267716535693 l
+S
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 524.9763779527559109 Td
 (Siempre que haya un cambio significativo en el proceso de despliegue, variables de entorno o Panel Maestro:) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 477.0708661417322105 Td
+53.8582677165354369 502.2992125984251857 Td
 (1. Actualiza la versión y resumen en src/data/platformDocsMeta.ts.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 462.0472440944881214 Td
-(2. Edita MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md \(y, si aplica, MANUAL_DE_OPERACIONES.md o) Tj
-T* (MANUAL_ADMINISTRACION_PLAZA.md\).) Tj
+53.8582677165354369 487.2755905511810965 Td
+(2. Edita MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md \(y, si aplica, docs/guia-instalar-pais.md,) Tj
+T* (MANUAL_DE_OPERACIONES.md o MANUAL_ADMINISTRACION_PLAZA.md\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 435.401574803149515 Td
+53.8582677165354369 460.6299212598424901 Td
 (3. Ejecuta npm run docs:build para regenerar automáticamente todos los PDF y versiones HTML imprimibles.) Tj
 ET
 0.89 0.91 0.94 RG
@@ -700,24 +935,24 @@ BT
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 45.354330708661422 19.8425196850394059 Td
-(Guía Multi-País · v1.2.0 · PaTí Plaza Digital) Tj
+(Guía Multi-País · v1.3.0 · PaTí Plaza Digital) Tj
 ET
 BT
 /F1 7.8 Tf
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 518.9096692913386732 19.8425196850394059 Td
-(Página 3 de 3) Tj
+(Página 4 de 4) Tj
 ET
 endstream
 endobj
 1 0 obj
 <</Type /Pages
-/Kids [3 0 R 5 0 R 7 0 R ]
-/Count 3
+/Kids [3 0 R 5 0 R 7 0 R 9 0 R ]
+/Count 4
 >>
 endobj
-9 0 obj
+11 0 obj
 <<
 /Type /Font
 /BaseFont /Helvetica
@@ -727,7 +962,7 @@ endobj
 /LastChar 255
 >>
 endobj
-10 0 obj
+12 0 obj
 <<
 /Type /Font
 /BaseFont /Helvetica-Bold
@@ -737,7 +972,7 @@ endobj
 /LastChar 255
 >>
 endobj
-11 0 obj
+13 0 obj
 <<
 /Type /Font
 /BaseFont /Helvetica-Oblique
@@ -747,7 +982,7 @@ endobj
 /LastChar 255
 >>
 endobj
-12 0 obj
+14 0 obj
 <<
 /Type /Font
 /BaseFont /Helvetica-BoldOblique
@@ -757,7 +992,7 @@ endobj
 /LastChar 255
 >>
 endobj
-13 0 obj
+15 0 obj
 <<
 /Type /Font
 /BaseFont /Courier
@@ -767,7 +1002,7 @@ endobj
 /LastChar 255
 >>
 endobj
-14 0 obj
+16 0 obj
 <<
 /Type /Font
 /BaseFont /Courier-Bold
@@ -777,7 +1012,7 @@ endobj
 /LastChar 255
 >>
 endobj
-15 0 obj
+17 0 obj
 <<
 /Type /Font
 /BaseFont /Courier-Oblique
@@ -787,7 +1022,7 @@ endobj
 /LastChar 255
 >>
 endobj
-16 0 obj
+18 0 obj
 <<
 /Type /Font
 /BaseFont /Courier-BoldOblique
@@ -797,7 +1032,7 @@ endobj
 /LastChar 255
 >>
 endobj
-17 0 obj
+19 0 obj
 <<
 /Type /Font
 /BaseFont /Times-Roman
@@ -807,7 +1042,7 @@ endobj
 /LastChar 255
 >>
 endobj
-18 0 obj
+20 0 obj
 <<
 /Type /Font
 /BaseFont /Times-Bold
@@ -817,7 +1052,7 @@ endobj
 /LastChar 255
 >>
 endobj
-19 0 obj
+21 0 obj
 <<
 /Type /Font
 /BaseFont /Times-Italic
@@ -827,7 +1062,7 @@ endobj
 /LastChar 255
 >>
 endobj
-20 0 obj
+22 0 obj
 <<
 /Type /Font
 /BaseFont /Times-BoldItalic
@@ -837,7 +1072,7 @@ endobj
 /LastChar 255
 >>
 endobj
-21 0 obj
+23 0 obj
 <<
 /Type /Font
 /BaseFont /ZapfDingbats
@@ -846,7 +1081,7 @@ endobj
 /LastChar 255
 >>
 endobj
-22 0 obj
+24 0 obj
 <<
 /Type /Font
 /BaseFont /Symbol
@@ -859,32 +1094,32 @@ endobj
 <<
 /ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
 /Font <<
-/F1 9 0 R
-/F2 10 0 R
-/F3 11 0 R
-/F4 12 0 R
-/F5 13 0 R
-/F6 14 0 R
-/F7 15 0 R
-/F8 16 0 R
-/F9 17 0 R
-/F10 18 0 R
-/F11 19 0 R
-/F12 20 0 R
-/F13 21 0 R
-/F14 22 0 R
+/F1 11 0 R
+/F2 12 0 R
+/F3 13 0 R
+/F4 14 0 R
+/F5 15 0 R
+/F6 16 0 R
+/F7 17 0 R
+/F8 18 0 R
+/F9 19 0 R
+/F10 20 0 R
+/F11 21 0 R
+/F12 22 0 R
+/F13 23 0 R
+/F14 24 0 R
 >>
 /XObject <<
 >>
 >>
 endobj
-23 0 obj
+25 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261224122124-00'00')
+/CreationDate (D:20261226082648-00'00')
 >>
 endobj
-24 0 obj
+26 0 obj
 <<
 /Type /Catalog
 /Pages 1 0 R
@@ -893,39 +1128,41 @@ endobj
 >>
 endobj
 xref
-0 25
+0 27
 0000000000 65535 f 
-0000018647 00000 n 
-0000020480 00000 n 
+0000026328 00000 n 
+0000028168 00000 n 
 0000000015 00000 n 
 0000000120 00000 n 
-0000007427 00000 n 
-0000007532 00000 n 
-0000014930 00000 n 
-0000015035 00000 n 
-0000018716 00000 n 
-0000018841 00000 n 
-0000018972 00000 n 
-0000019106 00000 n 
-0000019244 00000 n 
-0000019368 00000 n 
-0000019497 00000 n 
-0000019629 00000 n 
-0000019765 00000 n 
-0000019893 00000 n 
-0000020020 00000 n 
-0000020149 00000 n 
-0000020282 00000 n 
-0000020384 00000 n 
-0000020732 00000 n 
-0000020818 00000 n 
+0000007399 00000 n 
+0000007504 00000 n 
+0000015470 00000 n 
+0000015575 00000 n 
+0000022806 00000 n 
+0000022912 00000 n 
+0000026403 00000 n 
+0000026529 00000 n 
+0000026660 00000 n 
+0000026794 00000 n 
+0000026932 00000 n 
+0000027056 00000 n 
+0000027185 00000 n 
+0000027317 00000 n 
+0000027453 00000 n 
+0000027581 00000 n 
+0000027708 00000 n 
+0000027837 00000 n 
+0000027970 00000 n 
+0000028072 00000 n 
+0000028421 00000 n 
+0000028507 00000 n 
 trailer
 <<
-/Size 25
-/Root 24 0 R
-/Info 23 0 R
-/ID [ <ADE830D5F80418B7BFE9BE20B09BF7E7> <ADE830D5F80418B7BFE9BE20B09BF7E7> ]
+/Size 27
+/Root 26 0 R
+/Info 25 0 R
+/ID [ <93EBCDBC001D60015DEB6A5E772D0B3E> <93EBCDBC001D60015DEB6A5E772D0B3E> ]
 >>
 startxref
-20922
+28611
 %%EOF

@@ -153,11 +153,12 @@ const OFFICIAL_COUNTRY_ACRONYMS: Partial<Record<CountryCode, string>> = {
   CU: 'CU',
   DO: 'RD',
   UY: 'UY',
+  US: 'US',
+  GY: 'GY',
   MX: 'MX',
   CO: 'CO',
   ES: 'ES',
   PA: 'PA',
-  AR: 'AR',
 };
 
 /**

@@ -108,6 +108,17 @@ export const USER_ROLES_MANUAL: UserRoleManual[] = [
           "Los precios, la fecha límite de la oferta Fundador y los meses adicionales de bono Pro+IA son editables en tiempo real desde Administración Global > Configuración.",
           "La suscripción SaaS NO anula la comisión de ventas de la plaza (5%), la cual se liquida por separado según ventas confirmadas."
         ]
+      },
+      {
+        id: "marketing_kit_promo",
+        title: "Marketing Kit, Promoción en Redes y Rotación por Volumen",
+        summary: "Cómo promocionar la tienda y productos lentos con enlaces directos y textos listos para WhatsApp, Facebook, Instagram y Telegram.",
+        description: "Desde el menú Marketing Kit (/Dashboard/marketing), cada tienda puede copiar su enlace oficial y generar textos persuasivos enfocados en ahorro por volumen (cajas, paquetes y compras en grupo) para rotar inventario lento sin perder el margen protegido. En la vista de Administración Global, Marketing Kit incluye además 4 pestañas: Calendario y Guiones sincronizados con la fecha de lanzamiento (T0), Promotor Diario (1–2 productos/día con enlace al catálogo), Flyers e Imágenes (12 plantillas PNG editables y 6 ilustraciones oficiales separadas por país) y Generador IA de Textos.",
+        steps: [
+          "Abre Marketing Kit en el menú lateral del Panel.",
+          "En tiendas: selecciona productos lentos o de alto stock, elige red (WhatsApp, Facebook, Telegram o Instagram) y copia o envía el texto generado.",
+          "En Administración Global: revisa Calendario y Guiones, publica los 1–2 productos del día en Promotor Diario y descarga piezas en Flyers e Imágenes."
+        ]
       }
     ]
   },
@@ -246,8 +257,9 @@ export const SYSTEM_CORE_EXPLANATION = `
 6. LOGÍSTICA Y FLETE POR KM: Módulo interactivo con mapa para calcular automáticamente el costo de entrega según la distancia real en kilómetros (disponible en Pro + IA, Diáspora y Fundador).
 7. CIERRE DE CAJA DIARIO: Cuadre financiero integral de fin de jornada que desglosa ingresos en efectivo CUP, transferencias Transfermóvil, EnZona, MLC y Zelle, con exportación en PDF con sellos oficiales PaTí.
 8. MODO AHORRO DE DATOS (DATA SAVER), PWA OFFLINE Y PROXY TRANSPARENTE PARA CUBA: Compresión gzip/deflate, caché inmutable, Service Worker offline v12.3.0 y proxy transparente en la nube (us-east1) para imágenes y conexión estable en tiempo real desde Cuba sin cortes de 10 segundos.
-9. PLANES SAAS PaTí+ Y CONTROL DE MÓDULOS: Prueba Gratis 14 días, Plan Estándar permanente ($2,500 CUP/mes), Plan Fundador temporal ($1,900 CUP/mes con funciones Pro + IA y 3 meses extra Pro + IA pagando como Estándar al finalizar la oferta), Plan Pro + IA ($4,500 CUP/mes) y Plan Diáspora ($9 USD/mes vía Zelle). Precios y fechas configurables por el Admin Global y alertas de vencimiento por WhatsApp y SMS. La suscripción coexiste con la comisión del 5% sobre ventas de la plaza.
-10. SEO DINÁMICO E INDEXACIÓN IA: Metadatos por tienda/producto, sitemap dinámico, llms.txt y herramientas MCP para asistentes de compras sin exponer datos internos.
+9. PLANES SAAS PaTí+ Y CONTROL DE MÓDULOS: Prueba Gratis 14 días, Plan Estándar permanente ($2,500 CUP/mes), Plan Fundador temporal ($1,900 CUP/mes con funciones Pro + IA y 3 meses extra Pro + IA pagando como Estándar al finalizar la oferta), Plan Pro + IA ($4,500 CUP/mes) y Plan Diáspora ($9 USD/mes vía Zelle). Precios, fecha de inicio de la prueba (T0) y calendario de lanzamiento configurables por el Admin Global y alertas de vencimiento por WhatsApp y SMS. La suscripción coexiste con la comisión del 5% sobre ventas de la plaza.
+10. MARKETING KIT (PROMOCIÓN & REDES): Módulo accesible desde el menú lateral (/Dashboard/marketing) para preparar textos de rotación por volumen en tiendas y, para el propietario, Calendario y Guiones sincronizados con T0, Promotor Diario (1–2 productos/día con enlace directo), Flyers e Imágenes (12 plantillas PNG + 6 ilustraciones nuevas) y Generador IA de Textos.
+11. SEO DINÁMICO E INDEXACIÓN IA: Metadatos por tienda/producto, sitemap dinámico, llms.txt y herramientas MCP para asistentes de compras sin exponer datos internos.
 `;
 
 export const PROFIT_MARGIN_DETAILED_EXPLANATION = `
@@ -282,8 +294,9 @@ export const KEYWORDS_GLOSSARY = `
 - PWA: Progressive Web App, tecnología que permite usar la web de PaTí como una app nativa en el celular.
 - Moneda Local + USD + EUR: Todos los resúmenes financieros y de accionistas muestran simultáneamente la moneda base del país configurado (CUP, DOP, UYU, etc.) junto con sus equivalentes en USD y EUR según las tasas activas.
 - Cuenta USD del Administrador: Cuenta directa en dólares (denominada Tarjeta CLÁSICA en Cuba o cuenta USD/Zelle fuera de Cuba) configurada justo debajo de la cuenta local y visible en el Panel de Accionistas para liquidaciones.
-- Accionistas (Solo Lectura): Socios locales que aportan su cuenta bancaria receptora; visualizan estadísticas, reparto y pagos externos con respaldo sin obtener control técnico ni administrativo.
-- Panel Maestro Multi-País: Vista exclusiva del propietario (/Dashboard/master) para supervisar múltiples países desplegados desde un único repositorio maestro (rama main) con proyectos Firebase separados y el Asistente Nuevo País.
+- Accionistas / Socios (Tasa, Redes y Marketing Temporal): Socios locales que aportan su cuenta bancaria receptora; consultan estadísticas, reparto y pagos externos en solo lectura, editan sus propias redes sociales, pueden actualizar la tasa de cambio USD/EUR de su país (automática en vivo o manual) y tienen acceso temporal al Marketing Kit (Calendario y Guiones, Promotor Diario y Flyers con editor de texto en foto) mientras se integra el agente de automatización de publicaciones. El Administrador Global dispone de una plantilla imprimible y para WhatsApp/correo ("Plantilla para Socio") dentro de Accionistas. Los datos globales del administrador se heredan desde Cuba y solo los campos locales quedan vacíos por país.
+- Marketing Kit: Módulo de promoción y publicidad (/Dashboard/marketing) con enlaces de tienda y textos por volumen; para el propietario incluye Calendario y Guiones sincronizados con T0, Promotor Diario (1–2/día), Flyers e Imágenes (12 plantillas PNG + 6 ilustraciones), editor instantáneo para poner texto sobre la imagen propuesta y Generador IA de Textos. Los accionistas/socios acceden temporalmente al Calendario, Promotor Diario y Flyers desde su portal hasta activar el agente de automatización de publicaciones.
+- Panel Maestro Multi-País: Vista exclusiva del propietario (/Dashboard/master) para supervisar múltiples países desplegados desde un único repositorio maestro (rama main) con proyectos Firebase separados, Asistente Nuevo País de 4 pasos (VITE_COUNTRY_CODE, Authorized domains y MASTER_HUB_TOKEN), siglas oficiales como pati-plaza-rd y avisos claros si falla la lectura remota.
 `;
 
 function adaptManualTextForCountry(
