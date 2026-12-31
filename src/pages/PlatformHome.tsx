@@ -3060,8 +3060,11 @@ export default function PlatformHome() {
             <a href="/api/ai/catalog?format=markdown" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
               Feed Agentes
             </a>
-            <a href="/manual-procedimientos-pati.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
-              Manual PDF
+            <a href="/manual-clientes-pati.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+              Manual Clientes
+            </a>
+            <a href="/manual-vendedores-pati.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+              Manual Vendedores
             </a>
             <a href="https://www.facebook.com/VentasyMercadeo.PaTi?mibextid=ZbWKwL" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
               Facebook

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual para Clientes y Compradores (v1.0.0)</title>
+  <style>
+    :root { --accent: #059669; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      background: #f1f5f9;
+      line-height: 1.58;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+    }
+    .toolbar button, .toolbar a {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .toolbar a.secondary {
+      background: rgba(255,255,255,0.14);
+    }
+    main {
+      max-width: 860px;
+      margin: 24px auto;
+      background: #fff;
+      padding: 36px 42px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+    }
+    .meta-bar {
+      display: inline-flex;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 26px; margin: 4px 0 10px; color: #0f172a; }
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      color: #0f172a;
+    }
+    h3 { font-size: 15px; margin: 18px 0 6px; color: var(--accent); }
+    p { margin: 8px 0; font-size: 14px; }
+    ul, ol { margin: 6px 0 12px 22px; font-size: 14px; }
+    li { margin: 4px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      border-left: 4px solid var(--accent);
+      background: #f8fafc;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+    }
+    hr { border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0; }
+    @media print {
+      .toolbar { display: none !important; }
+      body { background: #fff; }
+      main { box-shadow: none; margin: 0; padding: 12px 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>Manual de Clientes</strong> · v1.0.0 · 31 de diciembre de 2026</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="secondary" href="/manual-clientes-pati.pdf" download="Manual-Clientes-PaTi-v1.0.pdf">Descargar PDF</a>
+      <button onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+  <main>
+    <div class="meta-bar">PaTí Plaza Digital · Versión 1.0.0 · 31 de diciembre de 2026</div>
+    <h1>Manual para Clientes y Compradores — PaTí Plaza Digital</h1>
+    <p><strong>Versión:</strong> 1.0.0</p>
+    <p><strong>Última actualización:</strong> 31 de diciembre de 2026</p>
+    <p><strong>Audiencia:</strong> Compradores finales y visitantes de <strong>PaTí Plaza Digital</strong>.</p>
+    <p><em>(Navegar, comparar precios, seguir pedidos y comprar por WhatsApp es <strong>100% gratuito</strong> para el cliente.)</em></p>
+    <hr />
+    <h2>1. ¿Cómo entrar a la Plaza desde la portada?</h2>
+    <p>Desde la página inicial de <strong>PaTí Plus</strong> tienes <strong>dos accesos directos</strong> para ingresar al catálogo de tiendas:</p>
+    <ul>
+    <li>Toca el título <strong>Plaza Digital</strong> en la esquina superior izquierda del encabezado.</li>
+    <li>O presiona el botón <strong>Entrar a la Plaza</strong> al final de la página.</li>
+    </ul>
+    <p>Además, puedes instalar <strong>PaTí</strong> como acceso directo en la pantalla de inicio de tu teléfono sin descargas pesadas, activar el modo <strong>Ahorro de Datos</strong> y consultar catálogos incluso cuando tu señal móvil sea débil.</p>
+    <hr />
+    <h2>2. Explorar la Plaza Central (<code>/plaza</code>)</h2>
+    <ol>
+    <li><strong>Buscador superior:</strong> escribe el nombre del producto o comercio que necesitas. Puedes filtrar por <em>Todo</em>, <em>Solo tiendas</em> o <em>Solo productos</em>.</li>
+    <li><strong>Filtro por ubicación local:</strong> selecciona la provincia, departamento, estado o ciudad de tu país, o pulsa <strong>Cerca de mí</strong> para ordenar los negocios usando el GPS de tu teléfono.</li>
+    <li><strong>Modos de vista:</strong></li>
+    </ol>
+    <ul>
+    <li><strong>Cuadrícula / Lista:</strong> muestra cada tienda con su logotipo, portada, ubicación, valoración y productos destacados.</li>
+    <li><strong>Mapa Interactivo:</strong> ubica los negocios reales sobre el mapa de tu país o ciudad.</li>
+    <li><strong>Comparador de Precios:</strong> compara artículos similares entre distintas tiendas para elegir la mejor opción.</li>
+    </ul>
+    <ol>
+    <li><strong>Ayuda guiada:</strong> toca <strong>Tutorial</strong> para iniciar un recorrido interactivo paso a paso dentro de la Plaza.</li>
+    </ol>
+    <blockquote><strong>Nota sobre tiendas de ejemplo:</strong> En cada país, la tienda de demostración oficial muestra nombres, monedas, teléfonos y direcciones locales de ese país para que puedas probar el recorrido de compra de forma realista.</blockquote>
+    <hr />
+    <h2>3. Navegar dentro de una Tienda</h2>
+    <ul>
+    <li><strong>Buscador tolerante a errores:</strong> aunque escribas una letra distinta, el catálogo te sugiere coincidencias y categorías relacionadas.</li>
+    <li><strong>Selector de moneda:</strong> cambia fácilmente entre la <strong>moneda local del país</strong> (por ejemplo <code>CUP</code>, <code>DOP</code>, <code>UYU</code>, <code>USD</code>, <code>GYD</code>, <code>MXN</code>, <code>COP</code>, <code>EUR</code>, <code>PAB</code>) y equivalentes en <strong>USD</strong> o <strong>EUR</strong> según lo que habilite cada tienda.</li>
+    <li><strong>Detalle o Mayoreo (ahorro por volumen):</strong> si el comercio vende en empaques completos (cajas, paquetes, fardos o sacos), en la ficha del producto verás el descuento automático por cantidad.</li>
+    <li><strong>Comparar y Reseñas:</strong> compara artículos lado a lado y revisa calificaciones reales de otros compradores antes de decidir.</li>
+    <li><strong>Menú de Opciones en la cabecera:</strong></li>
+    <li><strong>Instalar App Móvil</strong> en tu pantalla de inicio.</li>
+    <li><strong>Descargar Catálogo</strong> para consultarlo sin conexión.</li>
+    <li><strong>¿Cómo Comprar en PaTí?</strong> (recorrido guiado).</li>
+    <li><strong>Seguir mi Pedido</strong> y <strong>Compartir Tienda</strong>.</li>
+    <li><strong>Tema Claro / Oscuro</strong> y <strong>Mi Cuenta y Sesión</strong>.</li>
+    </ul>
+    <hr />
+    <h2>4. Usar el Carrito PaTí y Finalizar tu Compra</h2>
+    <p>El <strong>Carrito PaTí</strong> permanece siempre visible en la esquina superior derecha y conserva tus productos aunque pierdas conexión temporalmente.</p>
+    <ol>
+    <li>Selecciona la cantidad o empaque deseado y pulsa <strong>Agregar al Carrito</strong>.</li>
+    <li>Abre el <strong>Carrito PaTí</strong> para revisar productos, precios y la moneda seleccionada.</li>
+    <li>Si tienes un <strong>cupón de descuento</strong>, ingrésalo antes de confirmar.</li>
+    <li>Elige la modalidad de entrega:</li>
+    </ol>
+    <ul>
+    <li><strong>Recoger en tienda.</strong></li>
+    <li><strong>Entrega a domicilio:</strong> calculada por distancia GPS (fijando tu pin en el mapa o usando tu ubicación actual), por zonas, tarifa fija o envío gratis.</li>
+    </ul>
+    <ol>
+    <li>Completa tu <strong>nombre, teléfono, dirección exacta y punto de referencia</strong>.</li>
+    <li>Escoge un <strong>método de pago local disponible</strong> en la tienda (por ejemplo efectivo contra entrega, transferencia bancaria local o pago digital habilitado en tu país; en Cuba Transfermóvil / EnZona / MLC según acepte el negocio).</li>
+    <li>Confirma tu pedido:</li>
+    </ol>
+    <ul>
+    <li>El sistema genera un <strong>Código de orden único</strong> (ejemplo: <code>PATI-...</code>).</li>
+    <li>Pulsa <strong>Enviar Pedido por WhatsApp</strong> para mandar el resumen completo directamente a la tienda.</li>
+    <li>Si lo deseas, descarga o imprime tu comprobante en formato <strong>Ticket 58/80 mm</strong>.</li>
+    </ul>
+    <hr />
+    <h2>5. Seguir el Estado de tu Pedido</h2>
+    <p>En <strong>Seguir mi Pedido</strong> ingresa tu <strong>Código de orden</strong> y el <strong>teléfono</strong> que usaste al comprar. Verás en tiempo real en qué etapa se encuentra tu compra:</p>
+    <ol>
+    <li><strong>Recibido</strong> — la tienda ya registró tu orden.</li>
+    <li><strong>En preparación</strong> — están empacando y verificando tu pedido.</li>
+    <li><strong>En camino</strong> — el repartidor salió hacia tu dirección.</li>
+    <li><strong>Entregado</strong> — pedido finalizado.</li>
+    </ol>
+    <p><em>(Por privacidad, nunca se muestran datos de otros clientes.)</em></p>
+    <hr />
+    <h2>6. Reseñas, Chat y Uso Seguro en Equipos Compartidos</h2>
+    <ul>
+    <li>Puedes escribir consultas directas al comercio desde el <strong>Chat de la tienda</strong> o calificar tu compra con estrellas y comentario.</li>
+    <li>Si inicias sesión en un teléfono o computadora compartida, pulsa <strong>Cerrar Sesión</strong> al terminar.</li>
+    <li>Verifica siempre el número de orden, el monto exacto y los datos bancarios oficiales de la tienda antes de realizar cualquier transferencia.</li>
+    </ul>
+    <hr />
+    <h2>7. Soporte Oficial para Clientes</h2>
+    <ul>
+    <li>Si tienes dudas sobre cómo usar la Plaza o cómo ubicar una tienda, usa el botón <strong>Tutorial</strong> en el pie de página o escribe al WhatsApp de soporte visible en el pie de la Plaza de tu país.</li>
+    <li>Para saber cómo crear o administrar una tienda propia, consulta el <strong>Manual para Vendedores y Tiendas</strong>.</li>
+    </ul>
+  </main>
+</body>
+</html>

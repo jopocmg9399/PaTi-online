@@ -406,7 +406,10 @@ function buildManualFromMarkdown(
   console.log(`Generado: ${meta.shortTitle} (v${meta.version}) -> ${meta.pdfPublicPath} & ${meta.htmlPublicPath}`);
 }
 
-buildManualFromMarkdown(PLATFORM_DOCS_META.operations, '#0284c7', [2, 132, 199]);
+buildManualFromMarkdown(PLATFORM_DOCS_META.clients, '#059669', [5, 150, 105]);
+buildManualFromMarkdown(PLATFORM_DOCS_META.sellers, '#0284c7', [2, 132, 199]);
+buildManualFromMarkdown(PLATFORM_DOCS_META.shareholders, '#7c3aed', [124, 58, 237]);
+buildManualFromMarkdown(PLATFORM_DOCS_META.operations, '#475569', [71, 85, 105]);
 buildManualFromMarkdown(PLATFORM_DOCS_META.admin, '#b45309', [180, 83, 9]);
 buildManualFromMarkdown(PLATFORM_DOCS_META.multicountry, '#0f766e', [15, 118, 110]);
 console.log('Todos los manuales oficiales fueron actualizados correctamente.');

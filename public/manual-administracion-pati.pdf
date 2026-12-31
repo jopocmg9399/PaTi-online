@@ -10,7 +10,7 @@
 endobj
 4 0 obj
 <<
-/Length 6795
+/Length 6441
 >>
 stream
 0.5670000000000001 w
@@ -26,7 +26,7 @@ BT
 9.7749999999999986 TL
 0.886 0.91 0.941 rg
 45.354330708661422 757.9842519685039406 Td
-(PaTí Plaza Digital  |  Versión 1.2.0  |  25 de diciembre de 2026) Tj
+(PaTí Plaza Digital  |  Versión 1.3.0  |  31 de diciembre de 2026) Tj
 ET
 BT
 /F2 16 Tf
@@ -40,14 +40,14 @@ BT
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 655.3700787401573962 Td
-(Versión: 1.2.0) Tj
+(Versión: 1.3.0) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 638.9291338582677326 Td
-(Última actualización: 25 de diciembre de 2026) Tj
+(Última actualización: 31 de diciembre de 2026) Tj
 ET
 BT
 /F1 9.3 Tf
@@ -79,13 +79,14 @@ BT
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
 45.354330708661422 535.7480314960629357 Td
-(Para operar Cuba, República Dominicana, Uruguay y futuros países con el mínimo costo y mantenimiento:) Tj
+(Para operar Cuba, República Dominicana, Uruguay, Estados Unidos, Guyana y futuros países con el mínimo costo y) Tj
+T* (mantenimiento:) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 513.0708661417322674 Td
+53.8582677165354369 501.1653543307086238 Td
 (- 1 solo repositorio maestro en GitHub \(rama main\): cuando haces una mejora en AI Studio y sincronizas con main, todos los) Tj
 T* (países conectados se actualizan automáticamente sin repetir cambios en varios repositorios.) Tj
 ET
@@ -93,16 +94,17 @@ BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 486.425196850393661 Td
+53.8582677165354369 474.5196850393700743 Td
 (- 1 servicio Web en Render por país: cada servicio apunta a la misma rama main, conservando su URL fija y nomenclatura) Tj
 T* (oficial por país \(por ejemplo plaza-pati.onrender.com para Cuba, pati-plaza-rd.onrender.com para República Dominicana,) Tj
-T* (pati-plaza-uy.onrender.com para Uruguay\).) Tj
+T* (pati-plaza-uy.onrender.com para Uruguay, pati-plaza-us.onrender.com para Estados Unidos, pati-plaza-gy.onrender.com para) Tj
+T* (Guyana\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 448.1574803149605373 Td
+53.8582677165354369 424.6299212598424901 Td
 (- 1 proyecto Firebase independiente por país: garantiza aislamiento total de clientes, tiendas, pedidos, pagos y reglas de) Tj
 T* (seguridad. \(En proyectos nuevos, la base llamada \(default\) es la correcta.\)) Tj
 ET
@@ -110,107 +112,101 @@ BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 421.5118110236219877 Td
-(- 1 sola app publicada gratis en AI Studio: mantén esta versión multi-país como tu único taller/publicación en AI Studio y) Tj
-T* (reserva tu otro cupo gratuito para un proyecto distinto. Los clientes reales de cada país entran siempre por Render o dominio) Tj
-T* (propio.) Tj
+53.8582677165354369 397.9842519685038837 Td
+(- 1 sola app publicada gratis en AI Studio: mantén esta versión multi-país como tu único taller/publicación en AI Studio. Los) Tj
+T* (clientes reales de cada país entran siempre por Render o dominio propio.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 383.244094488188864 Td
-(- Control total del propietario: el propietario es siempre el único administrador global \(superadmin\). El Accionista solo tiene) Tj
-T* (acceso de lectura a estadísticas, balance de reparto, sus redes sociales y pagos documentados.) Tj
+53.8582677165354369 371.3385826771652773 Td
+(- Control total del propietario: el propietario es siempre el único administrador global \(superadmin\). El Accionista tiene acceso) Tj
+T* (de lectura a estadísticas, balance de reparto, sus redes sociales, actualización de tasas y Marketing Kit temporal.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 344.6929133858266709 Td
+(- Landing inicial -> Plaza Digital: tanto el título Plaza Digital del encabezado como el botón Entrar a la Plaza al final de la) Tj
+T* (portada llevan directamente a /plaza.) Tj
 ET
 0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 350.3622047244093665 m
-566.6456692913385496 350.3622047244093665 l
+45.354330708661422 311.8110236220471734 m
+566.6456692913385496 311.8110236220471734 l
 S
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 324.2834645669290694 Td
-(2. Módulos Exclusivos del Panel de Administración Global \(/Dashboard\)) Tj
+45.354330708661422 285.7322834645668763 Td
+(2. Separación Oficial de los 5 Manuales por Rol) Tj
 ET
 0.71 0.33 0.04 RG
 1.7007874015748032 w
-45.354330708661422 318.6141732283464307 m
-566.6456692913385496 318.6141732283464307 l
+45.354330708661422 280.0629921259842376 m
+566.6456692913385496 280.0629921259842376 l
 S
 BT
-/F2 10.2 Tf
-11.7299999999999986 TL
-0.706 0.325 0.035 rg
-45.354330708661422 293.9527559055117649 Td
-(2.1 Inicio \(Resumen Global\)) Tj
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 259.6535433070865793 Td
+(Desde esta versión, la documentación está dividida por perfil para que cada usuario reciba exactamente lo que necesita sin) Tj
+T* (mezclar datos privados:) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 225.0708661417322674 Td
+(1. Manual para Clientes y Compradores \(MANUAL_CLIENTES.md\): público en el pie de página de la Plaza y en Ayuda.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 210.0472440944881782 Td
+(2. Manual para Vendedores, Tiendas y Repartidores \(MANUAL_VENDEDORES.md\): público en el pie de página de la Plaza) Tj
+T* (y en Ayuda.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 183.4015748031496287 Td
+(3. Manual del Accionista o Socio Local \(MANUAL_ACCIONISTA_SOCIO.md\): visible en Accionistas y en Manual y Ayuda) Tj
+T* (para socios y propietario.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 156.7559055118109654 Td
+(4. Manual de Administración Global \(MANUAL_ADMINISTRACION_PLAZA.md\): exclusivo del propietario.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 141.7322834645668763 Td
+(5. Guía de Despliegue Multi-País \(MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md\): exclusivo del propietario.) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 281.1968503937007426 Td
-(Muestra en tiempo real tiendas, pedidos, ventas en red, comisiones acumuladas, pendientes e ingresos de hoy. Todas las) Tj
-T* (cifras monetarias muestran simultáneamente la moneda local del país + USD + EUR según las tasas configuradas. La) Tj
-T* (cabecera superior se adapta automáticamente en escritorio y móvil para evitar solapamientos entre accesos rápidos y Guía) Tj
-T* (Admin.) Tj
+45.354330708661422 120.4724409448817823 Td
+(\(El archivo histórico MANUAL_DE_OPERACIONES.md se mantiene actualizado y compilado como respaldo para no romper) Tj
+T* (enlaces antiguos ya compartidos en producción.\)) Tj
 ET
-BT
-/F2 10.2 Tf
-11.7299999999999986 TL
-0.706 0.325 0.035 rg
-45.354330708661422 218.5511811023621931 Td
-(2.2 Panel Maestro Multi-País \(/Dashboard/master\)) Tj
-ET
-BT
-/F1 9.3 Tf
-10.6950000000000003 TL
-0.118 0.161 0.231 rg
-45.354330708661422 205.795275590551114 Td
-(Centro de mando único para supervisar todos los países desplegados:) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 189.3543307086613368 Td
-(- KPIs consolidados en USD y EUR: tiendas activas, ingresos mensuales estimados, comisiones y saldo pendiente por) Tj
-T* (liquidar con accionistas.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 162.7086614173227872 Td
-(- Alertas claras ante errores de lectura: si alguna lectura de red o de Firestore falla, se muestra un aviso ámbar con el botón) Tj
-T* (Reintentar \(nunca ceros silenciosos engañosos\).) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 136.062992125984124 Td
-(- Instancia actual en vivo: detecta automáticamente si la instancia apunta a la base original de PaTí Cuba) Tj
-T* (\(woven-stacker-3cf5x\) y te advierte si un país distinto intenta usar la misma base.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 109.4173228346455744 Td
-(- Plantillas y accesos rápidos \(pati-plaza-rd, pati-plaza-uy\): permiten simular localmente cómo se verá cada país, anotarlo en) Tj
-T* (el panel, abrir Render \(Abrir Render / Copiar enlace Render\) o lanzar el Asistente Nuevo País.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 82.7716535433069112 Td
-(- Registro y verificación remota: guarda el directorio de países en /master_instances \(acceso exclusivo del propietario\) y) Tj
-T* (prueba salud/resumen agregado de cada país con MASTER_HUB_TOKEN, sin exponer datos personales de clientes.) Tj
-ET
+0.89 0.91 0.94 RG
+0.9921259842519685 w
+45.354330708661422 85.8897637795275131 m
+566.6456692913385496 85.8897637795275131 l
+S
 0.89 0.91 0.94 RG
 0.7086614173228347 w
 45.354330708661422 31.1811023622047259 m
@@ -221,7 +217,7 @@ BT
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 45.354330708661422 19.8425196850394059 Td
-(Manual de Administración · v1.2.0 · PaTí Plaza Digital) Tj
+(Manual de Administración · v1.3.0 · PaTí Plaza Digital) Tj
 ET
 BT
 /F1 7.8 Tf
@@ -242,224 +238,234 @@ endobj
 endobj
 6 0 obj
 <<
-/Length 7402
+/Length 7294
 >>
 stream
-1.7007874015748032 w
+0.9921259842519685 w
+0.89 0.91 0.94 RG
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.059 0.09 0.165 rg
+45.354330708661422 732.472440944881896 Td
+(3. Módulos Exclusivos del Panel de Administración Global \(/Dashboard\)) Tj
+ET
 0.71 0.33 0.04 RG
+1.7007874015748032 w
+45.354330708661422 726.8031496062992574 m
+566.6456692913385496 726.8031496062992574 l
+S
 BT
 /F2 10.2 Tf
 11.7299999999999986 TL
 0.706 0.325 0.035 rg
-45.354330708661422 736.7244094488188466 Td
-(2.3 Finanzas & Liquidación y Comisiones Tiendas) Tj
+45.354330708661422 702.1417322834645347 Td
+(3.1 Inicio \(Resumen Global\)) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 689.3858267716535693 Td
+(Muestra en tiempo real tiendas, pedidos, ventas en red, comisiones acumuladas, pendientes e ingresos de hoy. Todas las) Tj
+T* (cifras monetarias muestran simultáneamente la moneda local del país + USD + EUR según las tasas configuradas.) Tj
+ET
+BT
+/F2 10.2 Tf
+11.7299999999999986 TL
+0.706 0.325 0.035 rg
+45.354330708661422 650.5511811023621931 Td
+(3.2 Panel Maestro Multi-País \(/Dashboard/master\)) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 637.795275590551114 Td
+(Centro de mando único para supervisar todos los países desplegados:) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 723.9685039370078812 Td
+53.8582677165354369 621.3543307086613368 Td
+(- KPIs consolidados en USD y EUR: tiendas activas, ingresos mensuales estimados, comisiones y saldo pendiente por) Tj
+T* (liquidar con accionistas.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 594.7086614173229009 Td
+(- Alertas claras ante errores de lectura: aviso ámbar con el botón Reintentar ante cualquier fallo de red o Firestore.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 579.6850393700788118 Td
+(- Instancia actual en vivo: detecta si la instancia apunta a la base original de PaTí Cuba \(woven-stacker-3cf5x\) y advierte si) Tj
+T* (otro país intenta reutilizarla.) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 553.0393700787401485 Td
+(- Países soportados: Cuba \(CU\), República Dominicana \(DO\), Uruguay \(UY\), Estados Unidos \(US\), Guyana \(GY\), México) Tj
+T* (\(MX\), Colombia \(CO\), España \(ES\), Panamá \(PA\) y Otros \(CUSTOM\).) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 526.393700787401599 Td
+(- Registro y verificación remota: guarda el directorio de países en /master_instances \(acceso exclusivo del propietario\) y) Tj
+T* (prueba salud/resumen agregado con MASTER_HUB_TOKEN.) Tj
+ET
+BT
+/F2 10.2 Tf
+11.7299999999999986 TL
+0.706 0.325 0.035 rg
+45.354330708661422 489.2598425196850371 Td
+(3.3 Finanzas & Liquidación y Comisiones Tiendas) Tj
+ET
+BT
+/F1 9.2 Tf
+10.5799999999999983 TL
+0.118 0.161 0.231 rg
+53.8582677165354369 476.5039370078740149 Td
 (- Finanzas & Liquidación: ingresos brutos, costo de mercancía, comisiones de plataforma, rentabilidad neta y liquidez por) Tj
-T* (canal \(efectivo, banca local y divisas\). Cada indicador y tarjeta de liquidez muestra moneda local + USD + EUR.) Tj
+T* (canal en moneda local + USD + EUR.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 697.3228346456693316 Td
+53.8582677165354369 449.8582677165354085 Td
 (- Comisiones Tiendas: ajuste de tasa por comercio, seguimiento de montos liquidados y alertas de cobro.) Tj
 ET
 BT
 /F2 10.2 Tf
 11.7299999999999986 TL
 0.706 0.325 0.035 rg
-45.354330708661422 671.8110236220472871 Td
-(2.4 Marketing Kit de la Plaza \(/Dashboard/marketing\)) Tj
+45.354330708661422 424.3464566929133639 Td
+(3.4 Marketing Kit de la Plaza \(/Dashboard/marketing\)) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 659.0551181102362079 Td
-(Centro de promoción y publicidad exclusivo del propietario \(accesible desde el menú izquierdo Marketing Kit\), con 4 pestañas:) Tj
+45.354330708661422 411.5905511811023416 Td
+(Centro de promoción y publicidad con pestañas:) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 642.6141732283464307 Td
-(1. Calendario y Guiones: programa maestro sincronizado automáticamente con tu fecha de lanzamiento T0 \(Inicio de la) Tj
-T* (prueba\), con vistas separadas para País Accionista y Cuba \(evita mezclar teléfonos o precios entre países\).) Tj
+53.8582677165354369 395.1496062992125644 Td
+(1. Calendario y Guiones: programa maestro sincronizado con T0 \(Inicio de la prueba\), con vistas separadas por país.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 615.9685039370078812 Td
-(2. Promotor Diario \(1-2/día\): selecciona cada día 1 o 2 productos distintos rotando entre tiendas activas, genera el texto listo) Tj
-T* (para copiar con enlace directo al producto, enlace al catálogo y tus redes al pie, permite descargar la foto y marcar cada) Tj
-T* (publicación como Publicado hoy.) Tj
+53.8582677165354369 380.1259842519684184 Td
+(2. Promotor Diario \(1-2/día\): selecciona 1-2 productos rotando entre tiendas activas, genera texto listo con enlace directo y) Tj
+T* (permite descargar la foto.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 577.7007874015747575 Td
-(3. Flyers e Imágenes: reúne las 6 nuevas ilustraciones oficiales \(1:1, 16:9 y 9:16, sin fechas ni precios fijos para reutilizar en) Tj
-T* (cualquier país\) y el Estudio de Flyers con 12 plantillas PNG editables \(5 para vendedores, 4 para clientes y 3 de) Tj
-T* (lanzamiento\) que se rellenan dinámicamente según el país activo.) Tj
+53.8582677165354369 353.480314960629812 Td
+(3. Flyers e Imágenes: ilustraciones oficiales + Estudio de Flyers con plantillas PNG editables por país.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 539.4330708661417475 Td
-(4. Generador IA de Textos: redacta anuncios persuasivos y campañas de ahorro por volumen adaptadas a WhatsApp,) Tj
-T* (Facebook, Instagram y Telegram.) Tj
+53.8582677165354369 338.4566929133857229 Td
+(4. Generador IA de Textos: anuncios persuasivos y campañas de ahorro por volumen para WhatsApp, Facebook, Instagram) Tj
+T* (y Telegram.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 512.7874015748031979 Td
-(5. Texto sobre la imagen propuesta \(Canvas\): tanto en Calendario y Guiones, Promotor Diario como en el banco visual) Tj
-T* (puedes abrir el editor integrado \(Poner texto en imagen / Texto en foto\), ajustar diseño, tema y formato \(1:1, 9:16, 16:9\) y) Tj
-T* (descargar el PNG listo para publicar.) Tj
-ET
-BT
-/F1 9.3 Tf
-10.6950000000000003 TL
-0.118 0.161 0.231 rg
-45.354330708661422 468.2834645669290694 Td
-(\(El respaldo imprimible del calendario y los guiones vive en docs/guion-redes-lanzamiento.md.\)) Tj
+53.8582677165354369 311.8110236220471165 Td
+(5. Texto sobre la imagen propuesta \(Canvas\): editor integrado \(Poner texto en imagen / Texto en foto\) en 1:1, 9:16 y 16:9) Tj
+T* (para descargar PNG listo para publicar.) Tj
 ET
 BT
 /F2 10.2 Tf
 11.7299999999999986 TL
 0.706 0.325 0.035 rg
-45.354330708661422 441.3543307086613936 Td
-(2.5 Negocios \(Gestión y Asistencia a Tiendas\)) Tj
+45.354330708661422 274.6771653543305547 Td
+(3.5 Tiendas de Ejemplo Localizadas por País) Tj
 ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 428.5984251968503713 Td
-(Revisa tiendas reales y de prueba, activa o suspende estados, controla suscripciones PaTí+ y entra a gestionar cualquier) Tj
-T* (comercio con un clic \(con botón Volver al Control Global\).) Tj
-ET
-BT
-/F2 10.2 Tf
-11.7299999999999986 TL
-0.706 0.325 0.035 rg
-45.354330708661422 389.763779527559052 Td
-(2.6 Categorías Maestras, Auditoría y Métricas) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 377.0078740157480297 Td
-(- Categorías: estandariza la taxonomía de la Plaza para el buscador global y el comparador.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 361.9842519685039406 Td
-(- Métricas: gráficas ejecutivas de evolución comercial.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 346.9606299212597946 Td
-(- Auditoría: trazabilidad de acciones críticas y respaldos.) Tj
+45.354330708661422 261.9212598425195893 Td
+(La tienda de demostración oficial conserva intactos los datos reales de Cuba en CU, y en cualquier otro país \(RD, Uruguay,) Tj
+T* (EE.UU., Guyana, México, Colombia, España, Panamá y Otros\) sustituye automáticamente nombre comercial, dirección,) Tj
+T* (ciudad, teléfono de muestra, moneda y zonas de entrega por referencias locales reales de ese país.) Tj
 ET
 0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 325.7007874015747575 m
-566.6456692913385496 325.7007874015747575 l
+45.354330708661422 215.4330708661416622 m
+566.6456692913385496 215.4330708661416622 l
 S
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 299.6220472440944604 Td
-(3. Configuración de la Plaza \(/Dashboard/platform-settings\)) Tj
+45.354330708661422 189.3543307086613368 Td
+(4. Configuración de la Plaza \(/Dashboard/platform-settings\)) Tj
 ET
 0.71 0.33 0.04 RG
 1.7007874015748032 w
-45.354330708661422 293.9527559055118218 m
-566.6456692913385496 293.9527559055118218 l
+45.354330708661422 183.6850393700786981 m
+566.6456692913385496 183.6850393700786981 l
 S
 BT
 /F2 10.2 Tf
 11.7299999999999986 TL
 0.706 0.325 0.035 rg
-45.354330708661422 269.2913385826772128 Td
-(3.1 Cuentas de Cobro y Cuenta USD del Administrador) Tj
+45.354330708661422 159.0236220472440891 Td
+(4.1 Plan Diáspora Opcional por País) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
+0.118 0.161 0.231 rg
+45.354330708661422 146.26771653543301 Td
+(Dentro de Planes y Precios SaaS encontrarás el interruptor Habilitar Plan Diáspora en [País]:) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 256.5354330708661337 Td
-(- Instrucciones de pago en moneda local / CUP: se ubica primero en el bloque de configuración general) Tj
-T* (\(Transfermóvil/EnZona en Cuba, o transferencias locales fuera de Cuba\).) Tj
+53.8582677165354369 129.8267716535432328 Td
+(- En Cuba \(CU\) permanece activo por defecto \(no altera nada de la operación en vivo\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 229.8897637795275841 Td
-(- Cuenta USD del Administrador \(justo debajo de la cuenta local\):) Tj
+53.8582677165354369 114.8031496062991437 Td
+(- En otros países viene desactivado por defecto y puedes encenderlo manualmente solo si en ese país tiene sentido ofrecer) Tj
+T* (suscripción Diáspora en USD/Zelle.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 214.8661417322833813 Td
-(- En Cuba se etiqueta por defecto como Tarjeta CLÁSICA \(USD\).) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 199.8425196850392922 Td
-(- Fuera de Cuba se adapta como Cuenta USD / Zelle \(Administrador\).) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 184.8188976377952031 Td
-(- Permite definir nombre comercial, banco/emisor, número de tarjeta/cuenta, titular, instrucciones, monedas aplicables \(USD,) Tj
-T* (ZELLE, EUR\) y en qué países es visible.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 158.1732283464565398 Td
-(- Visibilidad para Accionistas: cuando está activa, aparece también en el Panel de Accionistas con botón de copiar para) Tj
-T* (pagos y liquidaciones hacia el propietario.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 131.5275590551179903 Td
-(- Cuentas SaaS, tarifas editables y Calendario de Lanzamiento: define las cuentas de suscripción, WhatsApp oficial de) Tj
-T* (facturación, precios mensuales/anuales de los planes PaTí+, fecha T0 \(Inicio de la prueba\), duración de la oferta Fundador y) Tj
-T* (meses de bono Pro + IA. Todas las fechas del Marketing Kit se recalculan automáticamente.) Tj
-ET
-BT
-/F2 10.2 Tf
-11.7299999999999986 TL
-0.706 0.325 0.035 rg
-45.354330708661422 82.7716535433069112 Td
-(3.2 Mis Redes Sociales Oficiales \(Configurables\)) Tj
+53.8582677165354369 88.1574803149604804 Td
+(- Cuando está desactivado, se oculta automáticamente de la portada PaTí Plus, de las preguntas frecuentes y del selector) Tj
+T* (de planes de las tiendas.) Tj
 ET
 0.89 0.91 0.94 RG
 0.7086614173228347 w
@@ -471,7 +477,7 @@ BT
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 45.354330708661422 19.8425196850394059 Td
-(Manual de Administración · v1.2.0 · PaTí Plaza Digital) Tj
+(Manual de Administración · v1.3.0 · PaTí Plaza Digital) Tj
 ET
 BT
 /F1 7.8 Tf
@@ -492,211 +498,239 @@ endobj
 endobj
 8 0 obj
 <<
-/Length 7536
+/Length 7975
 >>
 stream
 1.7007874015748032 w
 0.71 0.33 0.04 RG
 BT
-/F1 9.2 Tf
-10.5799999999999983 TL
+/F2 10.2 Tf
+11.7299999999999986 TL
+0.706 0.325 0.035 rg
+45.354330708661422 736.7244094488188466 Td
+(4.2 La Responsabilidad Social y Comercial por País \(/nosotros\)) Tj
+ET
+BT
+/F1 9.3 Tf
+10.6950000000000003 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 740.9763779527559109 Td
-(- Desde Configuración -> Mis Redes Sociales Oficiales puedes cargar tus canales base \(Facebook, WhatsApp y feed RSS) Tj
-T* (de Podcast\) y añadir o quitar cualquier otra red \(Instagram, TikTok, Telegram, YouTube, X, LinkedIn, Threads, etc.\) para que) Tj
-T* (aparezcan al pie de tus campañas del Marketing Kit.) Tj
+45.354330708661422 723.9685039370078812 Td
+(En Configuración -> Página 'Nosotros', Misión y Contactos Oficiales dispones del botón Cargar texto sugerido \([País]\), que) Tj
+T* (rellena con 1 clic la Misión y la Historia / Responsabilidad Social y Comercial adaptadas al país activo \(solo cuando pulsas el) Tj
+T* (botón, sin sobrescribir jamás los datos en vivo de Cuba\).) Tj
 ET
 BT
 /F2 10.2 Tf
 11.7299999999999986 TL
 0.706 0.325 0.035 rg
-45.354330708661422 692.2204724409448318 Td
-(3.3 Herencia de Datos del Administrador, Tasas Automáticas y Despliegue Seguro) Tj
+45.354330708661422 673.2283464566928615 Td
+(4.3 Cuentas de Cobro, Cuenta USD del Administrador y Herencia desde Cuba) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 679.4645669291338663 Td
-(- Datos globales heredados desde Cuba: contacto/WhatsApp oficial \(+53 5466-1605\), correo, Telegram, comisiones base y) Tj
-T* (redes sociales oficiales del propietario se reutilizan automáticamente en cada nuevo país \(también puedes aplicarlos en 1) Tj
-T* (clic con Cargar datos base del Admin \(Cuba\)\).) Tj
+53.8582677165354369 660.472440944881896 Td
+(- Datos globales heredados desde Cuba: contacto/WhatsApp oficial, correo, Telegram, comisiones base y redes sociales) Tj
+T* (oficiales del propietario se reutilizan automáticamente en cada nuevo país \(botón Cargar datos base del Admin \(Cuba\)\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 641.1968503937007426 Td
+53.8582677165354369 633.8267716535433465 Td
 (- Campos locales vacíos por país: dirección/ciudad local, cuenta bancaria receptora del socio, instrucciones locales de) Tj
-T* (transferencia y datos fiscales del país quedan intencionalmente vacíos para no mezclar datos cubanos fuera de Cuba.) Tj
+T* (transferencia y datos fiscales quedan intencionalmente vacíos para llenarlos en cada país.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 614.5511811023621931 Td
-(- Modo Simulación Local en Navegador: elige cualquier país en el desplegable para revisar portada, plaza, mapa, monedas,) Tj
-T* (carrito, checkout y logos sin alterar la base de datos de PaTí Cuba.) Tj
+53.8582677165354369 607.1811023622046832 Td
+(- Cuenta USD del Administrador: Tarjeta CLÁSICA \(USD\) en Cuba o Cuenta USD / Zelle fuera de Cuba, visible en el Panel) Tj
+T* (de Accionistas para liquidaciones.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 587.9055118110236435 Td
-(- Indicador de base de datos: confirma al instante si estás usando la base original de Cuba o un proyecto Firebase) Tj
-T* (independiente cargado desde Variables de entorno \(Render\) \(VITE_COUNTRY_CODE\).) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 561.2598425196849803 Td
-(- Tasas globales USD y EUR \(automáticas en vivo + manual\): pulsa Actualizar en vivo para consultar el cambio real del país) Tj
-T* (desde servidor \(en Cuba CUP se muestra aviso de que es referencia bancaria internacional\). Tanto el Administrador Global) Tj
-T* (como el Accionista / Socio activo pueden actualizar y guardar la tasa de su país.) Tj
+53.8582677165354369 580.5354330708661337 Td
+(- Tasas globales USD y EUR: botón Actualizar en vivo \(servidor\) y edición manual permitida para Administrador Global y) Tj
+T* (Accionista activo.) Tj
 ET
 0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 516.7559055118109654 m
-566.6456692913385496 516.7559055118109654 l
+45.354330708661422 547.6535433070866929 m
+566.6456692913385496 547.6535433070866929 l
 S
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 490.6771653543306684 Td
-(4. Accionistas y Liquidación Externa \(/Dashboard/shareholders\)) Tj
+45.354330708661422 521.5748031496062822 Td
+(5. Accionistas y Activación de Correo \(/Dashboard/shareholders\)) Tj
 ET
 0.71 0.33 0.04 RG
 1.7007874015748032 w
-45.354330708661422 485.0078740157479729 m
-566.6456692913385496 485.0078740157479729 l
+45.354330708661422 515.9055118110236435 m
+566.6456692913385496 515.9055118110236435 l
 S
+BT
+/F2 10.2 Tf
+11.7299999999999986 TL
+0.706 0.325 0.035 rg
+45.354330708661422 491.2440944881889209 Td
+(5.1 ¿Cómo se activa el correo de un Accionista o Socio?) Tj
+ET
+0.97 0.98 0.99 rg
+49.6062992125984294 486.9921259842519135 m
+562.393700787401599 486.9921259842519135 l
+564.7419981488868643 486.9921259842519135 566.6456692913385496 485.0884548418002282 566.6456692913385496 482.740157480314906 c
+566.6456692913385496 465.7322834645668763 l
+566.6456692913385496 463.3839861030816678 564.2973719298532842 461.480314960629812 562.393700787401599 461.480314960629812 c
+49.6062992125984294 461.480314960629812 l
+47.2580018511131641 461.480314960629812 45.354330708661422 463.8286123221151911 45.354330708661422 465.7322834645668763 c
+45.354330708661422 482.740157480314906 l
+45.354330708661422 485.0884548418002282 47.7026280701466874 486.9921259842519135 49.6062992125984294 486.9921259842519135 c
+h
+f
+0.71 0.33 0.04 rg
+45.354330708661422 486.9921259842519135 5.6692913385826778 -25.5118110236220517 re
+f
+BT
+/F3 9 Tf
+10.3499999999999996 TL
+0.2 0.255 0.333 rg
+59.5275590551181182 475.6535433070865793 Td
+(Regla exacta: Llenar la Plantilla para Socio NO activa automáticamente el correo.) Tj
+ET
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 464.5984251968503145 Td
-(El módulo de Accionistas separa con precisión las responsabilidades de cada rol para operar en RD, Uruguay y otros países) Tj
-T* (sin perder nunca el control técnico ni administrativo:) Tj
+45.354330708661422 443.9055118110235298 Td
+(Para darle acceso real al Portal Accionista:) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 430.0157480314960026 Td
-(1. Administrador Global \(control total\): código, GitHub, Render, Firebase, datos globales heredados de Cuba, Cuenta USD) Tj
-T* (del Administrador, tarifas/fechas de lanzamiento, porcentajes de reparto, alta bancaria de socios, pagos externos y Panel) Tj
-T* (Maestro.) Tj
+53.8582677165354369 427.4645669291337526 Td
+(1. Envía la ficha desde Accionistas -> Plantilla para Socio \(formato WhatsApp/correo, .TXT, .HTML o PDF\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 391.7480314960628789 Td
-(2. Accionista / Socio \(Socio · Tasa y Redes\):) Tj
+53.8582677165354369 412.4409448818896067 Td
+(2. Cuando el socio te la devuelva completa, abre Accionistas -> Nuevo Accionista \(o Editar\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 376.7244094488187898 Td
-(- Consulta en solo lectura estadísticas de su país, reparto acordado, pagos externos documentados y la Cuenta USD del) Tj
-T* (Administrador para liquidaciones.) Tj
+53.8582677165354369 397.4173228346455176 Td
+(3. Escribe su correo Google exacto, datos bancarios locales, titular, porcentaje de reparto y redes sociales locales.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 350.0787401574801834 Td
-(- Edita sus propias redes sociales locales desde su ficha/portal sin tocar cuentas bancarias ni porcentajes.) Tj
+53.8582677165354369 382.3937007874013716 Td
+(4. Verifica que Accionista activo esté marcado y pulsa Guardar.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 335.0551181102360374 Td
-(- Actualiza la tasa de cambio \(USD / EUR\) de su país \(automática en vivo o manual\) mediante ruta verificada en servidor.) Tj
+53.8582677165354369 367.3700787401572256 Td
+(5. Al guardar, el sistema escribe automáticamente tanto su ficha \(shareholders/{id}\) como su permiso de acceso) Tj
+T* (\(shareholder_access/{correo} con active: true\). En ese momento el socio ya puede entrar con Google y verá su Portal) Tj
+T* (Accionista.) Tj
+ET
+BT
+/F2 10.2 Tf
+11.7299999999999986 TL
+0.706 0.325 0.035 rg
+45.354330708661422 318.6141732283462602 Td
+(5.2 Matriz de Roles) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 320.0314960629918914 Td
-(3. Matriz oficial visible en el panel: el propio módulo muestra una tabla clara con el área, el acceso del Administrador, el) Tj
-T* (acceso del Accionista y los campos que quedan vacíos por país.) Tj
+53.8582677165354369 305.8582677165352379 Td
+(1. Administrador Global: control total técnico, financiero, tarifas, planes, socios y Panel Maestro.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 293.3858267716533419 Td
-(4. Moneda triple permanente y pagos externos con respaldo: todos los KPIs, desgloses y liquidaciones muestran moneda) Tj
-T* (local del país + USD + EUR, junto con la referencia y documento de cada pago externo.) Tj
+53.8582677165354369 290.834645669291092 Td
+(2. Accionista / Socio: lectura de cifras en triple moneda + cuenta USD del Admin, edición de sus redes sociales locales,) Tj
+T* (actualización de tasa de cambio \(USD / EUR\) y acceso temporal al Marketing Kit \(Calendario, Promotor Diario y Flyers\).) Tj
 ET
 0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 260.5039370078738443 m
-566.6456692913385496 260.5039370078738443 l
+45.354330708661422 257.9527559055115944 m
+566.6456692913385496 257.9527559055115944 l
 S
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 234.4251968503934904 Td
-(5. Lanzar un Nuevo País de Forma Sencilla \(Asistente de 4 Pasos\)) Tj
+45.354330708661422 231.8740157480312973 Td
+(6. Lanzar un Nuevo País \(Asistente de 4 Pasos\)) Tj
 ET
 0.71 0.33 0.04 RG
 1.7007874015748032 w
-45.354330708661422 228.7559055118108517 m
-566.6456692913385496 228.7559055118108517 l
+45.354330708661422 226.2047244094486302 m
+566.6456692913385496 226.2047244094486302 l
 S
 BT
 /F1 9.3 Tf
 10.6950000000000003 TL
 0.118 0.161 0.231 rg
-45.354330708661422 208.3464566929131934 Td
-(Desde el Panel Maestro \(/Dashboard/master\), pulsa el botón verde Asistente Nuevo País \(o Preparar para Render en la tarjeta) Tj
-T* (de República Dominicana / Uruguay\):) Tj
+45.354330708661422 205.7952755905510003 Td
+(Desde Panel Maestro \(/Dashboard/master\) -> Asistente Nuevo País:) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 173.7637795275588815 Td
-(1. Paso 1 - País: elige el país y el nombre de la plataforma. El asistente sugiere la sigla oficial del servicio en Render \(ej.) Tj
-T* (pati-plaza-rd para DO, pati-plaza-uy para UY\).) Tj
+53.8582677165354369 189.3543307086612231 Td
+(1. Paso 1 - País: elige el país y nombre comercial \(ej. pati-plaza-rd, pati-plaza-uy, pati-plaza-us, pati-plaza-gy\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 147.1181102362203319 Td
-(2. Paso 2 - Firebase: crea un proyecto nuevo en Firebase Console, activa Authentication \(Google\) y Firestore Database) Tj
-T* (\(\(default\) es normal\), registra una app Web y pega el recuadro firebaseConfig.) Tj
+53.8582677165354369 174.330708661417134 Td
+(2. Paso 2 - Firebase: crea el proyecto nuevo, habilita Authentication \(Google\) y Firestore \(default\), pega firebaseConfig y) Tj
+T* (publica las reglas \(Copiar reglas\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 120.4724409448816687 Td
-(- El asistente separa y valida todo en memoria en tu navegador y te avisa si pegaste por error la base de PaTí Cuba.) Tj
+53.8582677165354369 147.6850393700784707 Td
+(3. Paso 3 - Render: descarga o copia el .env generado por el asistente \(Environment -> Add from .env en Render\), verifica) Tj
+T* (VITE_COUNTRY_CODE, MASTER_HUB_TOKEN, Build Command \(npm install && npm run build\) y Start Command \(npm) Tj
+T* (start\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 105.4488188976375795 Td
-(- Pulsa Copiar reglas y pégalas en Firebase -> Firestore -> Rules / Reglas -> Publicar.) Tj
+53.8582677165354369 109.4173228346454607 Td
+(4. Paso 4 - Activar acceso: añade el dominio limpio \(sin https://\) en Firebase Authorized domains y guarda la URL en el) Tj
+T* (Panel Maestro.) Tj
 ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 90.4251968503934904 Td
-(3. Paso 3 - Render: usa Copiar todo \(o descarga el .env\) y crea un Web Service en Render apuntando al mismo repositorio) Tj
-T* (maestro \(rama main\).) Tj
-ET
+0.89 0.91 0.94 RG
+0.9921259842519685 w
+45.354330708661422 76.5354330708659063 m
+566.6456692913385496 76.5354330708659063 l
+S
 0.89 0.91 0.94 RG
 0.7086614173228347 w
 45.354330708661422 31.1811023622047259 m
@@ -707,7 +741,7 @@ BT
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 45.354330708661422 19.8425196850394059 Td
-(Manual de Administración · v1.2.0 · PaTí Plaza Digital) Tj
+(Manual de Administración · v1.3.0 · PaTí Plaza Digital) Tj
 ET
 BT
 /F1 7.8 Tf
@@ -728,201 +762,59 @@ endobj
 endobj
 10 0 obj
 <<
-/Length 6265
+/Length 1771
 >>
 stream
-1.7007874015748032 w
-0.71 0.33 0.04 RG
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 740.9763779527559109 Td
-(- Incluye automáticamente VITE_COUNTRY_CODE \(por ejemplo DO\) para que la app abra directo en la moneda e idioma) Tj
-T* (local sin mezclar nada de Cuba, más un MASTER_HUB_TOKEN listo y GEMINI_API_KEY opcional.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 714.3307086614173613 Td
-(- En Render, usa Environment -> Add from .env y verifica Build Command \(npm install && npm run build\) y Start Command) Tj
-T* (\(npm start\). \(Si un servicio anterior usa bun en vez de npm, funciona mientras instale/compile correctamente, pero se) Tj
-T* (recomienda npm como estándar unificado en todos los países.\)) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 676.0629921259842376 Td
-(- Si cambias cualquier variable VITE_* después de desplegar, ejecuta Manual Deploy -> Clear build cache & deploy.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 661.0393700787401485 Td
-(4. Paso 4 - Activar acceso: copia el dominio limpio de Render sin https:// \(ej. pati-plaza-rd.onrender.com\), agrégalo en) Tj
-T* (Firebase -> Authentication -> Settings -> Authorized domains / Dominios autorizados, y registra la URL en el Panel Maestro.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 634.393700787401599 Td
-(- Para consolidar cifras en vivo entre países, configura la misma llave MASTER_HUB_TOKEN en el servicio de Cuba y en el) Tj
-T* (del país nuevo.) Tj
-ET
-BT
-/F2 10.2 Tf
-11.7299999999999986 TL
-0.706 0.325 0.035 rg
-45.354330708661422 597.2598425196849803 Td
-(Seguridad Aplicada en el Proceso) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 584.5039370078740149 Td
-(- El bloque de Firebase pegado en el asistente y la GEMINI_API_KEY opcional se procesan solo en la memoria de tu) Tj
-T* (navegador; no se guardan en Firestore.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 557.8582677165354653 Td
-(- La lectura de reglas \(/api/master/firestore-rules\) y la verificación de otros países \(/api/master/probe\) están restringidas) Tj
-T* (únicamente al propietario.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 531.2125984251968021 Td
-(- El resumen entre países \(/api/master/summary\) solo entrega totales agregados sin datos personales de clientes.) Tj
-ET
-0.89 0.91 0.94 RG
 0.9921259842519685 w
-45.354330708661422 509.9527559055118218 m
-566.6456692913385496 509.9527559055118218 l
-S
+0.89 0.91 0.94 RG
 BT
 /F2 12.5 Tf
 14.3749999999999982 TL
 0.059 0.09 0.165 rg
-45.354330708661422 483.8740157480314679 Td
-(6. Mantenimiento Vivo de Manuales y Ayuda Guiada) Tj
+45.354330708661422 732.472440944881896 Td
+(7. Mantenimiento Vivo de Manuales) Tj
 ET
 0.71 0.33 0.04 RG
 1.7007874015748032 w
-45.354330708661422 478.2047244094488292 m
-566.6456692913385496 478.2047244094488292 l
+45.354330708661422 726.8031496062992574 m
+566.6456692913385496 726.8031496062992574 l
 S
 BT
-/F1 9.3 Tf
-10.6950000000000003 TL
+/F1 9.2 Tf
+10.5799999999999983 TL
 0.118 0.161 0.231 rg
-45.354330708661422 457.795275590551114 Td
-(Para que la documentación y la ayuda dentro de la app nunca se desactualicen, cada cambio significativo debe seguir esta) Tj
-T* (lista de verificación:) Tj
+53.8582677165354369 706.393700787401599 Td
+(1. Actualiza versiones/fechas en src/data/platformDocsMeta.ts.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 423.2125984251968021 Td
-(1. Metadatos y versión: actualizar src/data/platformDocsMeta.ts \(única fuente de verdad para títulos, versiones, fechas y) Tj
-T* (resúmenes en la interfaz\).) Tj
+53.8582677165354369 691.3700787401575099 Td
+(2. Edita el Markdown correspondiente \(MANUAL_CLIENTES.md, MANUAL_VENDEDORES.md,) Tj
+T* (MANUAL_ACCIONISTA_SOCIO.md, MANUAL_ADMINISTRACION_PLAZA.md,) Tj
+T* (MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md\).) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 396.5669291338582525 Td
-(2. Fuentes Markdown:) Tj
+53.8582677165354369 653.1023622047243862 Td
+(3. Sincroniza src/data/userManualData.ts si cambió algún flujo.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 381.5433070866141065 Td
-(- Cambios para vendedores o clientes -> MANUAL_DE_OPERACIONES.md.) Tj
+53.8582677165354369 638.0787401574802971 Td
+(4. Ejecuta npm run docs:build para regenerar todos los PDF y HTML en public/.) Tj
 ET
 BT
 /F1 9.2 Tf
 10.5799999999999983 TL
 0.118 0.161 0.231 rg
-53.8582677165354369 366.5196850393699606 Td
-(- Cambios de administración global, Marketing Kit, tasas, accionistas o Panel Maestro ->) Tj
-T* (MANUAL_ADMINISTRACION_PLAZA.md.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 339.8740157480313542 Td
-(- Cambios de despliegue en GitHub / Render / Firebase -> MANUAL_DESPLIEGUE_MULTI_PAIS_GITHUB_RENDER.md \(y) Tj
-T* (docs/guia-instalar-pais.md si aplica\).) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 313.2283464566927478 Td
-(3. Ayuda guiada dentro de la app:) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 298.2047244094486587 Td
-(- Tour de propietario y vendedores -> src/components/dashboard/WelcomeTutorial.tsx.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 283.1811023622045127 Td
-(- Tours de comprador \(plaza, catálogo, carrito, checkout\) -> src/utils/shepherdTour.ts.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 268.1574803149603667 Td
-(- Base de conocimiento interna y asistente -> src/data/userManualData.ts.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 253.1338582677162776 Td
-(4. Regenerar todos los PDF y HTML en un solo comando:) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 238.1102362204720748 Td
-(- Ejecutar npm run docs:build para actualizar automáticamente los PDF y versiones imprimibles de los 3 manuales en) Tj
-T* (public/.) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 211.4645669291335253 Td
-(5. Sincronizar con GitHub \(main\):) Tj
-ET
-BT
-/F1 9.2 Tf
-10.5799999999999983 TL
-0.118 0.161 0.231 rg
-53.8582677165354369 196.4409448818894361 Td
-(- Recuerda publicar tus cambios en GitHub para que todos los servicios de Render \(Cuba, RD y futuros países\) reciban los) Tj
-T* (manuales, tutoriales y mejoras actualizados.) Tj
+53.8582677165354369 623.0551181102362079 Td
+(5. Recuerda sincronizar la rama main con GitHub para que Render actualice los países en vivo.) Tj
 ET
 0.89 0.91 0.94 RG
 0.7086614173228347 w
@@ -934,7 +826,7 @@ BT
 8.9699999999999989 TL
 0.392 0.455 0.545 rg
 45.354330708661422 19.8425196850394059 Td
-(Manual de Administración · v1.2.0 · PaTí Plaza Digital) Tj
+(Manual de Administración · v1.3.0 · PaTí Plaza Digital) Tj
 ET
 BT
 /F1 7.8 Tf
@@ -1115,7 +1007,7 @@ endobj
 25 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261226082648-00'00')
+/CreationDate (D:20261231125906-00'00')
 >>
 endobj
 26 0 obj
@@ -1129,39 +1021,39 @@ endobj
 xref
 0 27
 0000000000 65535 f 
-0000028643 00000 n 
-0000030483 00000 n 
+0000024126 00000 n 
+0000025966 00000 n 
 0000000015 00000 n 
 0000000120 00000 n 
-0000006967 00000 n 
-0000007072 00000 n 
-0000014526 00000 n 
-0000014631 00000 n 
-0000022219 00000 n 
-0000022325 00000 n 
-0000028718 00000 n 
-0000028844 00000 n 
-0000028975 00000 n 
-0000029109 00000 n 
-0000029247 00000 n 
-0000029371 00000 n 
-0000029500 00000 n 
-0000029632 00000 n 
-0000029768 00000 n 
-0000029896 00000 n 
-0000030023 00000 n 
-0000030152 00000 n 
-0000030285 00000 n 
-0000030387 00000 n 
-0000030736 00000 n 
-0000030822 00000 n 
+0000006613 00000 n 
+0000006718 00000 n 
+0000014064 00000 n 
+0000014169 00000 n 
+0000022196 00000 n 
+0000022302 00000 n 
+0000024201 00000 n 
+0000024327 00000 n 
+0000024458 00000 n 
+0000024592 00000 n 
+0000024730 00000 n 
+0000024854 00000 n 
+0000024983 00000 n 
+0000025115 00000 n 
+0000025251 00000 n 
+0000025379 00000 n 
+0000025506 00000 n 
+0000025635 00000 n 
+0000025768 00000 n 
+0000025870 00000 n 
+0000026219 00000 n 
+0000026305 00000 n 
 trailer
 <<
 /Size 27
 /Root 26 0 R
 /Info 25 0 R
-/ID [ <62F01D95CA65BFABC535D4AB3E94F3CC> <62F01D95CA65BFABC535D4AB3E94F3CC> ]
+/ID [ <29C3D34FFB11B0A155E6D90551760F39> <29C3D34FFB11B0A155E6D90551760F39> ]
 >>
 startxref
-30926
+26409
 %%EOF

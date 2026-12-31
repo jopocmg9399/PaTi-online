@@ -53,6 +53,7 @@ import { COUNTRY_LOCAL_EMPTY_FIELDS, ROLE_RESPONSIBILITY_MATRIX } from '../../co
 import { SocialProfilesEditor } from './SocialProfilesEditor';
 import PlatformCurrencyRatesCard from './PlatformCurrencyRatesCard';
 import { ShareholderOnboardingTemplateModal } from './ShareholderOnboardingTemplateModal';
+import { PLATFORM_DOCS_META } from '../../data/platformDocsMeta';
 import { getSocialNetworkOption, normalizeSocialProfiles, resolveSocialProfileHref } from '../../utils/socialProfiles';
 import {
   convertPlatformCurrency,
@@ -689,41 +690,74 @@ export default function ShareholderManager() {
           </p>
         </div>
 
-        {canManage && (
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={PLATFORM_DOCS_META.shareholders.pdfPublicPath}
+            download={PLATFORM_DOCS_META.shareholders.pdfDownloadName}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <Button
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => setShowTemplateModal(true)}
-              className="h-9 rounded-xl text-xs font-black gap-1.5 border-sky-500/40 text-sky-700 dark:text-sky-300"
+              className="h-9 rounded-xl text-xs font-bold gap-1.5 border-violet-500/40 text-violet-700 dark:text-violet-300"
             >
               <FileText className="w-3.5 h-3.5" />
-              Plantilla para Socio
+              Manual Socio (PDF)
             </Button>
+          </a>
+          <a
+            href={PLATFORM_DOCS_META.shareholders.htmlPublicPath}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <Button
               type="button"
               size="sm"
-              onClick={openCreateShareholder}
-              className="h-9 rounded-xl text-xs font-black gap-1.5"
+              variant="outline"
+              className="h-9 rounded-xl text-xs font-bold gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
-              Nuevo Accionista
+              <ExternalLink className="w-3.5 h-3.5" />
+              Guía Web
             </Button>
-            {selectedShareholder && (
+          </a>
+          {canManage && (
+            <>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => setShowPayoutForm(true)}
-                className="h-9 rounded-xl text-xs font-bold gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                onClick={() => setShowTemplateModal(true)}
+                className="h-9 rounded-xl text-xs font-black gap-1.5 border-sky-500/40 text-sky-700 dark:text-sky-300"
               >
-                <Receipt className="w-3.5 h-3.5" />
-                Registrar Pago Externo
+                <FileText className="w-3.5 h-3.5" />
+                Plantilla para Socio
               </Button>
-            )}
-          </div>
-        )}
+              <Button
+                type="button"
+                size="sm"
+                onClick={openCreateShareholder}
+                className="h-9 rounded-xl text-xs font-black gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Nuevo Accionista
+              </Button>
+              {selectedShareholder && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowPayoutForm(true)}
+                  className="h-9 rounded-xl text-xs font-bold gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                >
+                  <Receipt className="w-3.5 h-3.5" />
+                  Registrar Pago Externo
+                </Button>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {/* Platform Read-Only Stats Row (Base + USD + EUR) */}

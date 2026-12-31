@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual para Vendedores, Tiendas y Repartidores (v1.0.0)</title>
+  <style>
+    :root { --accent: #0284c7; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      background: #f1f5f9;
+      line-height: 1.58;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+    }
+    .toolbar button, .toolbar a {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .toolbar a.secondary {
+      background: rgba(255,255,255,0.14);
+    }
+    main {
+      max-width: 860px;
+      margin: 24px auto;
+      background: #fff;
+      padding: 36px 42px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+    }
+    .meta-bar {
+      display: inline-flex;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 26px; margin: 4px 0 10px; color: #0f172a; }
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      color: #0f172a;
+    }
+    h3 { font-size: 15px; margin: 18px 0 6px; color: var(--accent); }
+    p { margin: 8px 0; font-size: 14px; }
+    ul, ol { margin: 6px 0 12px 22px; font-size: 14px; }
+    li { margin: 4px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      border-left: 4px solid var(--accent);
+      background: #f8fafc;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+    }
+    hr { border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0; }
+    @media print {
+      .toolbar { display: none !important; }
+      body { background: #fff; }
+      main { box-shadow: none; margin: 0; padding: 12px 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>Manual de Vendedores</strong> · v1.0.0 · 31 de diciembre de 2026</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="secondary" href="/manual-vendedores-pati.pdf" download="Manual-Vendedores-PaTi-v1.0.pdf">Descargar PDF</a>
+      <button onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+  <main>
+    <div class="meta-bar">PaTí Plaza Digital · Versión 1.0.0 · 31 de diciembre de 2026</div>
+    <h1>Manual para Vendedores, Tiendas y Repartidores — PaTí Plaza Digital</h1>
+    <p><strong>Versión:</strong> 1.0.0</p>
+    <p><strong>Última actualización:</strong> 31 de diciembre de 2026</p>
+    <p><strong>Audiencia:</strong> Dueños de tiendas, MIPYMES, emprendedores, vendedores, personal de almacén y repartidores.</p>
+    <hr />
+    <h2>1. Crear tu Cuenta y tu Tienda</h2>
+    <ol>
+    <li>Ingresa desde <strong>PaTí Plaza Digital</strong> y pulsa <strong>Crear Tienda</strong> o <strong>Iniciar Sesión</strong> con tu cuenta de <strong>Google</strong>.</li>
+    <li>Completa los datos básicos de tu negocio:</li>
+    </ol>
+    <ul>
+    <li>Nombre comercial y descripción clara.</li>
+    <li>Teléfono / WhatsApp de atención al cliente.</li>
+    <li>Región, provincia, departamento o ciudad de tu país.</li>
+    <li><strong>Ubicación GPS (opcional):</strong> si estás en el local, pulsa <strong>Fijar GPS Actual</strong> para que los clientes puedan ubicarte y calcular el costo de envío con exactitud.</li>
+    </ul>
+    <ol>
+    <li>Elige tu modalidad:</li>
+    </ol>
+    <ul>
+    <li><strong>Tienda de Prueba (14 Días):</strong> ideal para practicar catálogos, precios, entregas y escaneo antes de abrir al público.</li>
+    <li><strong>Tienda Oficial Directa:</strong> tu vitrina real visible en la Plaza.</li>
+    </ul>
+    <ol>
+    <li>Al publicar, copia tu enlace oficial y compártelo por WhatsApp y redes sociales.</li>
+    </ol>
+    <blockquote><strong>En equipos compartidos:</strong> al terminar tu turno usa siempre <strong>Cerrar Sesión</strong> o <strong>Cambiar Cuenta</strong> desde la cabecera del panel.</blockquote>
+    <hr />
+    <h2>2. Recorrido del Panel de Tienda (<code>/Dashboard</code>)</h2>
+    <p>Al ingresar por primera vez se activa la <strong>Guía Admin</strong> interactiva. Puedes repetirla cuando lo necesites desde el botón superior <strong>Guía Admin</strong>.</p>
+    <h3>2.1 Inicio (Resumen)</h3>
+    <p>Consulta pedidos activos, ventas del día, alertas de stock bajo y reporte PDF diario. Todas las cifras muestran la <strong>moneda local de tu país + USD + EUR</strong> según las tasas activas.</p>
+    <h3>2.2 Finanzas &amp; Cuadre y Rentabilidad</h3>
+    <ul>
+    <li>Revisa ingresos brutos, costos, rentabilidad neta y liquidez separada por canal (efectivo, banca local y divisas).</li>
+    <li>Analiza el margen de cada producto para mejorar tus precios sin arriesgar tu ganancia.</li>
+    </ul>
+    <h3>2.3 Catálogo &amp; Empaques (Productos)</h3>
+    <ol>
+    <li>Ve a <strong>Catálogo → Nuevo Producto</strong>.</li>
+    <li>Agrega nombre, categoría, descripción, fotografía, <strong>costo de adquisición</strong>, <strong>precio de venta</strong>, moneda y existencias.</li>
+    <li><strong>Códigos QR y barras:</strong> escanea con la cámara o genera un SKU automático para imprimir etiquetas por unidad o lote.</li>
+    <li><strong>Venta al por mayor:</strong> habilita empaques enteros (cajas, paquetes, sacos, blíster) y escalas de descuento por volumen.</li>
+    </ol>
+    <h3>2.4 Margen de Ganancia Protegido (Confidencial)</h3>
+    <p>El <strong>Margen Mínimo de Seguridad</strong> protege tu capital:</p>
+    <ul>
+    <li>Ningún cupón, oferta (2x1, 3x2, rebajas flash) ni escala mayorista puede bajar el precio por debajo del suelo calculado sobre tu costo.</li>
+    <li>Tus <strong>costos de adquisición y márgenes son estrictamente confidenciales</strong> y nunca son visibles para los compradores.</li>
+    </ul>
+    <h3>2.5 Categorías, Cupones, Promociones y Marketing Kit</h3>
+    <ul>
+    <li><strong>Categorías:</strong> alinea tus secciones con las categorías oficiales de la Plaza.</li>
+    <li><strong>Cupones y Promociones:</strong> crea códigos o campañas temporales respetando siempre tu margen protegido.</li>
+    <li><strong>Marketing Kit (Promoción &amp; Redes):</strong></li>
+    <li>Copia el enlace oficial de tu vitrina para enviarlo por WhatsApp o publicarlo en redes.</li>
+    <li>Selecciona productos lentos o de alto inventario para preparar textos enfocados en <strong>ahorro por volumen</strong> (cajas, paquetes, compras en grupo).</li>
+    <li>Genera textos listos para <strong>WhatsApp, Facebook, Telegram e Instagram</strong> (con herramientas de IA disponibles en planes <strong>Pro + IA</strong>, <strong>Fundador</strong> y <strong>Diáspora</strong> cuando esté habilitado en tu país).</li>
+    </ul>
+    <hr />
+    <h2>3. Almacén, Lotes y Cierre de Día</h2>
+    <h3>3.1 Almacén (Escáner QR y Códigos de Barras)</h3>
+    <ul>
+    <li>Escanea con la <strong>cámara</strong> del teléfono/tableta o con un lector <strong>USB</strong>.</li>
+    <li>Usa ajustes rápidos (<code>-5</code>, <code>-1</code>, <code>+1</code>, <code>+5</code>) o ingresa el conteo exacto.</li>
+    <li>Vincula códigos de fábrica desconocidos a productos ya creados.</li>
+    <li>Imprime etiquetas QR en rollo térmico de <strong>58 mm</strong> o en hoja adhesiva.</li>
+    </ul>
+    <h3>3.2 Lotes &amp; Fletes</h3>
+    <p>Registra entradas de mercancía, gastos de flete e inventario en consignación para llevar un costo real por lote.</p>
+    <h3>3.3 Cierre de Día</h3>
+    <p>Al finalizar la jornada, realiza el arqueo por método de pago (efectivo, banca local y divisas) y descarga el <strong>comprobante oficial en PDF</strong>.</p>
+    <hr />
+    <h2>4. Pedidos, Despacho GPS y Tiques Térmicos (58/80 mm)</h2>
+    <h3>4.1 Ciclo de Vida del Pedido</h3>
+    <ol>
+    <li><strong>Pendiente:</strong> el cliente envía la orden desde el carrito a tu panel y WhatsApp.</li>
+    <li><strong>Confirmado:</strong> verificas el pago (efectivo, transferencia local o divisa) y reservas el inventario.</li>
+    <li><strong>En camino:</strong> asignas repartidor o mensajero.</li>
+    <li><strong>Entregado:</strong> el comprador recibe su pedido y cierras el cobro.</li>
+    </ol>
+    <h3>4.2 Tiques y Comprobantes</h3>
+    <p>Desde cada pedido pulsa <strong>Ticket</strong> para elegir entre <strong>5 opciones</strong>:</p>
+    <ul>
+    <li>Impresión USB térmica (<strong>58 mm</strong> u <strong>80 mm</strong>).</li>
+    <li><strong>Bluetooth Directo</strong>.</li>
+    <li><strong>RawBT Android</strong>.</li>
+    <li><strong>Copiar para WhatsApp</strong>.</li>
+    <li><strong>Descargar .TXT</strong>.</li>
+    </ul>
+    <h3>4.3 Guía Rápida para Repartidores (Despacho)</h3>
+    <ul>
+    <li>Abre la sección <strong>Despacho</strong> para ver órdenes organizadas en <em>Pendientes / En tránsito / Entregados</em>.</li>
+    <li>Pulsa <strong>Ver GPS en Mapa</strong> o <strong>Ruta GPS</strong> para ir directo al pin del cliente.</li>
+    <li>Al despachar, el sistema descuenta automáticamente el stock correspondiente.</li>
+    </ul>
+    <hr />
+    <h2>5. Configuración de tu Tienda</h2>
+    <p>En <strong>Configuración</strong> personaliza:</p>
+    <ul>
+    <li><strong>Identidad visual:</strong> Logo (<code>400 × 400 px</code>), Banner panorámico (<code>1200 × 500 px</code>) y Foto de portada (<code>800 × 600 px</code>).</li>
+    <li><strong>Monedas y tasas de cambio:</strong> moneda local de tu país y equivalencias <strong>USD / EUR</strong>.</li>
+    <li><strong>Métodos de pago:</strong> activa únicamente los que tu negocio acepta realmente.</li>
+    <li><strong>Ubicación y GPS exacto:</strong> municipio/ciudad local y punto en el mapa.</li>
+    <li><strong>Envíos:</strong> por distancia en kilómetros (<code>Tarifa base + costo por km</code>), por zonas, tarifa fija (o <code>$0</code> gratis) o a consultar.</li>
+    <li><strong>Impresora térmica:</strong> ancho <code>58 mm</code> u <code>80 mm</code>, datos fiscales y mensaje de pie de ticket.</li>
+    <li><strong>Chat Clientes, Afiliados, Proveedores, Reseñas y Multimedia:</strong> administra atención, colaboradores, abastecedores, opiniones y tu galería reutilizable.</li>
+    </ul>
+    <hr />
+    <h2>6. Planes PaTí+, Cobros y Comisiones</h2>
+    <ul>
+    <li><strong>Prueba Gratis (14 días):</strong> catálogo público, carrito y pedidos por WhatsApp.</li>
+    <li><strong>Plan Estándar:</strong> habilita permanentemente margen protegido, almacén QR/barras, finanzas, cierre diario y tickets 58/80 mm.</li>
+    <li><strong>Plan Pro + IA:</strong> desbloquea Lotes/Consignación, Afiliados, Despacho GPS y herramientas inteligentes de promoción.</li>
+    <li><strong>Plan Fundador (oferta temporal cuando está activa):</strong> acceso Pro + IA desde el día 1 y bono adicional antes de pasar a tarifa Estándar.</li>
+    <li><strong>Plan Diáspora (opcional según país):</strong> plan enfocado en cobros internacionales USD/Zelle únicamente en los países donde la administración lo active.</li>
+    <li><strong>Comisión por ventas:</strong> la suscripción <strong>PaTí+</strong> es independiente de la comisión de ventas de la Plaza. Reporta tus comprobantes con número de referencia dentro de <strong>Configuración → Suscripción PaTí+</strong>.</li>
+    <li><strong>Alertas de vencimiento:</strong> cuando faltan 5 días o menos recibirás recordatorios con monto y cuenta receptora oficial de tu país.</li>
+    </ul>
+    <hr />
+    <h2>7. Seguridad y Privacidad</h2>
+    <ul>
+    <li>Solo tu cuenta Google verificada (o la administración general) puede editar tu tienda.</li>
+    <li>Pedidos, clientes, proveedores, lotes, cierres de caja y reportes financieros están aislados por negocio.</li>
+    <li>Los compradores únicamente pueden rastrear su propio pedido ingresando código de orden y teléfono.</li>
+    </ul>
+    <hr />
+    <h2>8. Ayuda y Soporte</h2>
+    <p>En <strong>Manual y Ayuda</strong> dentro del Panel encontrarás el botón <strong>Guía Admin</strong>, los canales directos de soporte por WhatsApp y correo, y la descarga de este manual en <strong>PDF</strong> o versión <strong>Web / Imprimir</strong>.</p>
+  </main>
+</body>
+</html>

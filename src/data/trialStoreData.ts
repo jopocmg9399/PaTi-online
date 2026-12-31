@@ -1,4 +1,5 @@
 import { Store, Category, Product } from '../types';
+import { applyCountryDemoStoreLocalization } from '../config/countryDemoStores';
 
 export const TRIAL_STORE_ID = 'tienda-prueba-bodega-vedado';
 export const TRIAL_STORE_SLUG = 'bodega-criolla-vedado-prueba';
@@ -109,7 +110,7 @@ export function normalizeOfficialDemoStore(store: Store): Store {
       ? Array.from(new Set(ids.map((id) => LEGACY_DEMO_PRODUCT_ID_MAP[id] || id)))
       : ids;
 
-  return {
+  const localizedBase: Store = {
     ...store,
     name: normalizedName,
     isVerified: false,
@@ -127,6 +128,8 @@ export function normalizeOfficialDemoStore(store: Store): Store {
         }
       : store.settings
   };
+
+  return applyCountryDemoStoreLocalization(localizedBase);
 }
 
 export const SEEDED_TRIAL_STORE: Store = {

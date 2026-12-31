@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual del Accionista o Socio Local (v1.0.0)</title>
+  <style>
+    :root { --accent: #7c3aed; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      background: #f1f5f9;
+      line-height: 1.58;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+    }
+    .toolbar button, .toolbar a {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .toolbar a.secondary {
+      background: rgba(255,255,255,0.14);
+    }
+    main {
+      max-width: 860px;
+      margin: 24px auto;
+      background: #fff;
+      padding: 36px 42px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+    }
+    .meta-bar {
+      display: inline-flex;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 26px; margin: 4px 0 10px; color: #0f172a; }
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      color: #0f172a;
+    }
+    h3 { font-size: 15px; margin: 18px 0 6px; color: var(--accent); }
+    p { margin: 8px 0; font-size: 14px; }
+    ul, ol { margin: 6px 0 12px 22px; font-size: 14px; }
+    li { margin: 4px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      border-left: 4px solid var(--accent);
+      background: #f8fafc;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+    }
+    hr { border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0; }
+    @media print {
+      .toolbar { display: none !important; }
+      body { background: #fff; }
+      main { box-shadow: none; margin: 0; padding: 12px 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>Manual del Accionista</strong> · v1.0.0 · 31 de diciembre de 2026</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="secondary" href="/manual-accionista-socio-pati.pdf" download="Manual-Accionista-Socio-PaTi-v1.0.pdf">Descargar PDF</a>
+      <button onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+  <main>
+    <div class="meta-bar">PaTí Plaza Digital · Versión 1.0.0 · 31 de diciembre de 2026</div>
+    <h1>Manual del Accionista o Socio Local — PaTí Plaza Digital</h1>
+    <p><strong>Versión:</strong> 1.0.0</p>
+    <p><strong>Última actualización:</strong> 31 de diciembre de 2026</p>
+    <p><strong>Audiencia:</strong> Accionistas y socios locales registrados en cada país donde opera <strong>PaTí Plaza Digital</strong>.</p>
+    <hr />
+    <h2>1. ¿Cuál es el rol del Accionista o Socio Local?</h2>
+    <p>Cada país opera de forma independiente bajo un acuerdo claro entre el <strong>Administrador Global (propietario de la plataforma)</strong> y el <strong>Accionista o Socio Local</strong>:</p>
+    <ul>
+    <li><strong>Lo que aporta y gestiona el Socio Local:</strong> su cuenta bancaria receptora en la moneda del país, la verificación local de depósitos, la atención comercial en el país, sus <strong>redes sociales locales</strong>, la actualización de la <strong>tasa de cambio (USD / EUR)</strong> cuando lo necesite y la difusión temporal usando el <strong>Marketing Kit</strong>.</li>
+    <li><strong>Lo que conserva y gestiona el Administrador Global:</strong> código fuente, GitHub, Render, Firebase, reglas de seguridad, precios y calendario de planes, porcentajes de reparto, alta/baja de socios y <strong>Panel Maestro Multi-País</strong>.</li>
+    </ul>
+    <hr />
+    <h2>2. ¿Cómo se activa tu correo para entrar al Portal Accionista?</h2>
+    <blockquote><strong>Importante:</strong> Llenar y devolver la <strong>Plantilla para Socio</strong> (por WhatsApp, correo o PDF) <strong>NO activa automáticamente tu acceso</strong>.</blockquote>
+    <p>El proceso exacto de activación es este:</p>
+    <ol>
+    <li>Recibes la <strong>Plantilla para Socio</strong> enviada por el Administrador Global.</li>
+    <li>Completas tus datos y la devuelves junto con tu <strong>correo de Google exacto</strong> (el mismo que usarás para iniciar sesión), datos de tu cuenta bancaria receptora local y tus redes sociales locales.</li>
+    <li>El Administrador Global te registra en <strong><code>Accionistas → Nuevo Accionista</code></strong> (o edita tu ficha), marca la casilla <strong><code>Accionista activo</code></strong> y pulsa <strong>Guardar</strong>.</li>
+    <li>En ese preciso instante el sistema habilita tu correo en la lista oficial de acceso autorizado (<code>shareholder_access</code>).</li>
+    <li>A partir de ese momento entras a la dirección web de tu país y pulsas <strong>Iniciar sesión con Google</strong> usando <strong>ese mismo correo</strong>. Automáticamente verás tu <strong>Portal Accionista</strong>.</li>
+    </ol>
+    <p><em>(Si al entrar no ves el Portal Accionista, pide al Administrador Global que verifique que tu correo no tenga errores de escritura y que tu ficha tenga marcada la opción <strong>Accionista activo</strong>.)</em></p>
+    <hr />
+    <h2>3. ¿Qué puedes hacer dentro del Portal Accionista?</h2>
+    <h3>3.1 Consultar cifras en solo lectura (Triple Moneda)</h3>
+    <p>Verás en tiempo real, siempre expresados en <strong>moneda local del país + USD + EUR</strong>:</p>
+    <ul>
+    <li>Tiendas activas y registradas.</li>
+    <li>Pedidos válidos acumulados.</li>
+    <li>Volumen de ventas de la Plaza.</li>
+    <li>Ingresos de plataforma (suscripciones <strong>PaTí+</strong> y comisiones).</li>
+    <li>Tu porcentaje de reparto acordado y los pagos externos ya documentados.</li>
+    <li><strong>Saldo pendiente por liquidar al Administrador Global.</strong></li>
+    </ul>
+    <h3>3.2 Ver la Cuenta USD del Administrador para liquidaciones</h3>
+    <p>Si está habilitada para tu país, verás visible en tu panel la <strong>Cuenta USD / Zelle del Administrador Global</strong> con botón de copiar, para registrar transferencias o liquidaciones acordadas con respaldo claro.</p>
+    <h3>3.3 Actualizar la Tasa de Cambio (<code>USD</code> y <code>EUR</code>) de tu país</h3>
+    <p>Dentro de tu panel puedes mantener actualizada la tasa oficial de tu país respecto al <strong>USD</strong> y <strong>EUR</strong>:</p>
+    <ol>
+    <li>Pulsa <strong>Actualizar en vivo</strong> para consultar la referencia automática desde servidor.</li>
+    <li>Si necesitas ajustar un valor manualmente (por ejemplo, tipo de cambio de mercado local o bancario), escribe la nueva tasa y pulsa <strong>Guardar tasa</strong>.</li>
+    <li>El cambio se aplica de forma segura únicamente a la instancia de tu país.</li>
+    </ol>
+    <h3>3.4 Editar tus Redes Sociales Locales</h3>
+    <p>Puedes actualizar tus enlaces locales (Facebook, Instagram, TikTok, WhatsApp, Telegram, YouTube, etc.) sin modificar cuentas bancarias ni porcentajes de reparto. Estos enlaces se utilizan en las campañas y publicaciones locales de tu Plaza.</p>
+    <h3>3.5 Acceso Temporal al Marketing Kit de tu País</h3>
+    <p>Mientras se incorpora el agente de automatización de publicaciones, dispones de acceso temporal a:</p>
+    <ul>
+    <li><strong>Calendario y Guiones:</strong> programa de publicaciones sincronizado con la fecha de inicio de la prueba (<strong><code>T0</code></strong>) de tu país.</li>
+    <li><strong>Promotor Diario (1–2 productos/día):</strong> selecciona productos de tiendas activas, genera texto listo con enlaces directos y descarga la foto.</li>
+    <li><strong>Flyers e Imágenes + Texto en Foto:</strong> plantillas adaptadas a tu país con editor integrado para colocar el texto propuesto sobre la imagen propuesta y descargar el PNG listo para publicar.</li>
+    </ul>
+    <p><em>(Nota: si también eres dueño de una tienda en la Plaza, encontrarás este módulo bajo <strong><code>Marketing País (Temp.)</code></strong> en tu menú lateral.)</em></p>
+    <hr />
+    <h2>4. Qué NO puedes modificar (por seguridad)</h2>
+    <p>Para proteger la integridad legal, técnica y financiera de ambos socios, desde el perfil de Accionista <strong>no</strong> es posible:</p>
+    <ul>
+    <li>Cambiar porcentajes de reparto ni cuentas bancarias receptoras (cualquier ajuste se acuerda con el Administrador Global).</li>
+    <li>Editar precios de planes, fecha de lanzamiento <code>T0</code> ni activar/desactivar el <strong>Plan Diáspora</strong>.</li>
+    <li>Eliminar tiendas, ver costos confidenciales o márgenes internos de los vendedores.</li>
+    <li>Acceder al Panel Maestro de otros países ni a variables técnicas de Firebase/Render.</li>
+    </ul>
+    <hr />
+    <h2>5. Buenas Prácticas de Operación y Cierre</h2>
+    <ul>
+    <li><strong>Verifica cada depósito</strong> de tiendas (plan SaaS o comisión) en tu banco antes de confirmar su conciliación con el Administrador.</li>
+    <li><strong>Guarda siempre el comprobante</strong> (captura, número de referencia y fecha) de cada pago externo o liquidación enviada al Administrador.</li>
+    <li><strong>Revisa tu tasa de cambio</strong> al menos una vez por semana para que los equivalentes en USD y EUR reflejen la realidad de tu país.</li>
+    <li><strong>Cierra sesión</strong> si consultas el Portal Accionista desde un dispositivo compartido.</li>
+    </ul>
+    <hr />
+    <h2>6. Soporte Directo</h2>
+    <p>Si necesitas actualizar tu cuenta bancaria, cambiar tu correo autorizado o coordinar una liquidación, comunícate directamente con el <strong>Administrador Global</strong> por los canales oficiales indicados en la ficha de tu país.</p>
+  </main>
+</body>
+</html>

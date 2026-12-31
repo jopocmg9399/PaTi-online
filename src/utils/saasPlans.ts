@@ -562,7 +562,7 @@ export function normalizeSaasPlanPricingOverrides(
   };
   estandar: { monthlyPriceCUP: number; annualPriceCUP: number };
   pro: { monthlyPriceCUP: number; annualPriceCUP: number };
-  diaspora: { monthlyPriceUSD: number; annualPriceUSD: number };
+  diaspora: { enabled?: boolean; monthlyPriceUSD: number; annualPriceUSD: number };
   launchSchedule: Required<SaasLaunchSchedule>;
   launchCampaigns: SaasLaunchCampaign[];
 }> {
@@ -620,6 +620,9 @@ export function normalizeSaasPlanPricingOverrides(
       ),
     },
     diaspora: {
+      ...(typeof overrides?.diaspora?.enabled === 'boolean'
+        ? { enabled: overrides.diaspora.enabled }
+        : {}),
       monthlyPriceUSD: sanitizePositivePrice(
         overrides?.diaspora?.monthlyPriceUSD,
         DEFAULT_SAAS_PLAN_PRICING.diaspora.monthlyPriceUSD
@@ -694,6 +697,20 @@ export function isStoreFounderMember(store?: Partial<Store> | null): boolean {
   return false;
 }
 
+export function isDiasporaPlanEnabled(
+  overrides?: SaasPlanPricingOverrides | null,
+  platformSettings?: Partial<PlatformSettings> | null
+): boolean {
+  if (typeof overrides?.diaspora?.enabled === 'boolean') {
+    return overrides.diaspora.enabled;
+  }
+  if (typeof platformSettings?.saasPlanPricing?.diaspora?.enabled === 'boolean') {
+    return platformSettings.saasPlanPricing.diaspora.enabled;
+  }
+  const profile = resolveActiveCountryProfile(platformSettings);
+  return profile.code === 'CU';
+}
+
 export function getSaasPlans(
   overrides?: SaasPlanPricingOverrides | null,
   platformSettings?: Partial<PlatformSettings> | null
@@ -702,6 +719,7 @@ export function getSaasPlans(
   const bonusMonths = norm.fundador.bonusMonths;
   const profile = resolveActiveCountryProfile(platformSettings);
   const isCuba = profile.code === 'CU';
+  const diasporaEnabled = isDiasporaPlanEnabled(overrides, platformSettings);
   const baseCur = resolvePlatformBaseCurrency(platformSettings, profile);
   const paymentNote = isCuba
     ? 'Transfermóvil o EnZona'
@@ -718,7 +736,7 @@ export function getSaasPlans(
     return out;
   };
 
-  return SAAS_PLANS.map((plan) => {
+  return SAAS_PLANS.filter((plan) => plan.id !== 'diaspora' || diasporaEnabled).map((plan) => {
     if (plan.id === 'fundador') {
       return {
         ...plan,

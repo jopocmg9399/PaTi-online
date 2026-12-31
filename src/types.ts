@@ -62,6 +62,7 @@ export interface SaasPlanPricingOverrides {
     annualPriceCUP?: number;
   };
   diaspora?: {
+    enabled?: boolean;
     monthlyPriceUSD?: number;
     annualPriceUSD?: number;
   };

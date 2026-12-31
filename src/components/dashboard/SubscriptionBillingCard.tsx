@@ -12,6 +12,7 @@ import {
 import {
   getSaasPlans,
   getFundadorOfferStatus,
+  isDiasporaPlanEnabled,
   SaasBillingCycle,
   SaasPlanId,
   computeSaasPlanAmount,
@@ -224,7 +225,10 @@ export default function SubscriptionBillingCard({ store, onStoreUpdated }: Subsc
     if (selectedPlan === 'fundador' && !fundadorOffer.isAvailable) {
       setSelectedPlan('estandar');
     }
-  }, [selectedPlan, fundadorOffer.isAvailable]);
+    if (selectedPlan === 'diaspora' && !isDiasporaPlanEnabled(saasPlanPricing, platformSettingsState)) {
+      setSelectedPlan(fundadorOffer.isAvailable ? 'fundador' : 'estandar');
+    }
+  }, [selectedPlan, fundadorOffer.isAvailable, saasPlanPricing, platformSettingsState]);
 
   const activeProfile = resolveActiveCountryProfile(platformSettingsState);
   const rates = resolvePlatformExchangeRates(platformSettingsState, activeProfile);
@@ -640,7 +644,7 @@ export default function SubscriptionBillingCard({ store, onStoreUpdated }: Subsc
         )}
 
         {/* Tarjetas de Planes Pagos */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${saasPlans.filter((p) => p.id !== 'trial').length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'} gap-3`}>
           {saasPlans.filter((p) => p.id !== 'trial').map((plan) => {
             const isFundadorCard = plan.id === 'fundador';
             const isFundadorClosed = isFundadorCard && !fundadorOffer.isAvailable;

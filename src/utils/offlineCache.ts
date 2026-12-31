@@ -270,7 +270,8 @@ export function saveAllStoresToOfflineCache(stores: Store[]) {
 
     // 1. Keep default trial store ONLY if it hasn't been explicitly deleted
     if (!isStoreDeleted(SEEDED_TRIAL_STORE)) {
-      mergedMap.set(SEEDED_TRIAL_STORE.id, SEEDED_TRIAL_STORE);
+      const localizedDemo = normalizeOfficialDemoStore(SEEDED_TRIAL_STORE);
+      mergedMap.set(localizedDemo.id, localizedDemo);
     }
 
     // 2. Keep existing cached stores (unless deleted)
@@ -320,7 +321,7 @@ export function getLocalUserStores(userId?: string): Store[] {
 
     // Only ensure seeded trial store if it has NOT been deleted by admin
     if (!isStoreDeleted(SEEDED_TRIAL_STORE) && !stores.some(s => s.id === TRIAL_STORE_ID || s.slug === TRIAL_STORE_SLUG)) {
-      stores = [SEEDED_TRIAL_STORE, ...stores];
+      stores = [normalizeOfficialDemoStore(SEEDED_TRIAL_STORE), ...stores];
       try {
         localStorage.setItem(LOCAL_USER_STORES_KEY, JSON.stringify(stores));
       } catch (err) {}
@@ -332,13 +333,13 @@ export function getLocalUserStores(userId?: string): Store[] {
 
     const userMatches = stores.filter(s => s.ownerId === userId);
     if (userId === TRIAL_OWNER_UID && !isStoreDeleted(SEEDED_TRIAL_STORE) && !userMatches.some(s => s.id === TRIAL_STORE_ID || s.slug === TRIAL_STORE_SLUG)) {
-      return deduplicateStores([...userMatches, SEEDED_TRIAL_STORE]);
+      return deduplicateStores([...userMatches, normalizeOfficialDemoStore(SEEDED_TRIAL_STORE)]);
     }
     return deduplicateStores(userMatches);
   } catch (e) {
     console.warn('Error reading local user stores:', e);
     if (userId && userId !== TRIAL_OWNER_UID) return [];
-    return isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [SEEDED_TRIAL_STORE];
+    return isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [normalizeOfficialDemoStore(SEEDED_TRIAL_STORE)];
   }
 }
 
@@ -354,7 +355,7 @@ export function saveUserStoreLocally(store: Store) {
     const raw = localStorage.getItem(LOCAL_USER_STORES_KEY);
     const current: Store[] = raw
       ? JSON.parse(raw)
-      : (isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [SEEDED_TRIAL_STORE]);
+      : (isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [normalizeOfficialDemoStore(SEEDED_TRIAL_STORE)]);
     const existingIndex = current.findIndex(s => s.id === store.id || (s.slug && s.slug === store.slug));
     if (existingIndex >= 0) {
       current[existingIndex] = { ...current[existingIndex], ...store };
@@ -367,7 +368,7 @@ export function saveUserStoreLocally(store: Store) {
     const allRaw = localStorage.getItem(ALL_STORES_CACHE_KEY);
     const all: Store[] = allRaw
       ? JSON.parse(allRaw)
-      : (isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [SEEDED_TRIAL_STORE]);
+      : (isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [normalizeOfficialDemoStore(SEEDED_TRIAL_STORE)]);
     const allIdx = all.findIndex(s => s.id === store.id || (s.slug && s.slug === store.slug));
     if (allIdx >= 0) {
       all[allIdx] = { ...all[allIdx], ...store };
@@ -671,7 +672,7 @@ export function getAllStoresFromOfflineCache(): Store[] {
     return deduplicateStores([activeTrial, ...stores]);
   } catch (e) {
     console.warn('Error reading all stores from offline cache:', e);
-    return isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [SEEDED_TRIAL_STORE];
+    return isStoreDeleted(SEEDED_TRIAL_STORE) ? [] : [normalizeOfficialDemoStore(SEEDED_TRIAL_STORE)];
   }
 }
 
@@ -781,7 +782,7 @@ export function getDemoOrTrialStore(slugOrId: string): Store {
     }
   } catch (e) {}
 
-  return SEEDED_TRIAL_STORE;
+  return normalizeOfficialDemoStore(SEEDED_TRIAL_STORE);
 }
 
 /**

@@ -247,7 +247,9 @@ export default function PatiPlusLanding() {
     {
       q: '¿Cómo se paga?',
       a: isCuba
-        ? 'Por Transfermóvil o EnZona, por adelantado del mes (y vía Zelle para quienes patrocinan o pagan desde el exterior con el Plan Diáspora). No hace falta tarjeta internacional ni contrato.'
+        ? diasporaPlan
+          ? 'Por Transfermóvil o EnZona, por adelantado del mes (y vía Zelle para quienes patrocinan o pagan desde el exterior con el Plan Diáspora). No hace falta tarjeta internacional ni contrato.'
+          : 'Por Transfermóvil o EnZona, por adelantado del mes. No hace falta tarjeta internacional ni contrato.'
         : `Mediante ${activeCountry.paymentLabels.transferSubtitle}, ${activeCountry.paymentLabels.digitalLabel} o ${activeCountry.paymentLabels.cashLabel} (${activeCountry.defaultCurrency}). Sin contrato obligatorio.`,
     },
     {
@@ -282,8 +284,9 @@ export default function PatiPlusLanding() {
       <header className="sticky top-0 z-50 h-16 bg-[#F9F4E8]/95 dark:bg-slate-900/95 backdrop-blur-md border-b-2 border-[#FDE68A] dark:border-amber-500/25">
         <div className="max-w-3xl mx-auto px-4 sm:px-5 h-full flex items-center justify-between gap-3">
           <Link
-            to="/"
-            aria-label="PaTí Plaza Digital"
+            to="/plaza"
+            aria-label="Entrar a PaTí Plaza Digital"
+            title="Entrar a la Plaza"
             className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg"
           >
             <PlatformLogo variant="compact" size="md" to="" showSubtitle={false} />

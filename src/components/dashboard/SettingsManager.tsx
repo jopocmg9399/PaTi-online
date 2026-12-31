@@ -22,6 +22,7 @@ import { processAndUploadImage, IMAGE_TARGET_SPECS } from '../../utils/imageOpti
 import { CUBAN_PROVINCES_MUNICIPALITIES } from '../../data/cubanLocations';
 import { getEffectivePlatformSettings, getEnvDefaultCountryCode, isCubaProfile, resolveActiveCountryProfile } from '../../config/countryProfiles';
 import { applyGlobalAdminDefaults, GLOBAL_ADMIN_DEFAULTS } from '../../config/globalAdminDefaults';
+import { getCountrySocialResponsibilityCopy } from '../../config/countrySocialResponsibility';
 import MultiCountrySettingsCard from './MultiCountrySettingsCard';
 import PlatformCurrencyRatesCard from './PlatformCurrencyRatesCard';
 import AdminUsdCommissionAccountCard from './AdminUsdCommissionAccountCard';
@@ -35,6 +36,7 @@ import {
   DEFAULT_COMMISSION_MAX_DAYS,
   DEFAULT_COMMISSION_ALERT_THRESHOLD_CUP,
   getFundadorOfferStatus,
+  isDiasporaPlanEnabled,
   normalizeSaasPlanPricingOverrides,
 } from '../../utils/saasPlans';
 import SubscriptionBillingCard from './SubscriptionBillingCard';
@@ -2403,14 +2405,42 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
             {/* SECCIÓN DE NOSOTROS Y CANALES OFICIALES DE LA PLATAFORMA (MODO PLAZA) */}
             {platformMode && (
               <div className="pt-5 border-t border-border space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                     <Users className="w-4 h-4 text-amber-500" />
                     Página 'Nosotros', Misión y Contactos Oficiales
                   </h3>
-                  <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30">
-                    Visible en /nosotros
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const copy = getCountrySocialResponsibilityCopy(activeCountryProfile.code);
+                        const fullStory = [
+                          copy.storyAndValues,
+                          '',
+                          'Compromiso Social:',
+                          ...copy.socialCommitments.map((i) => `• ${i}`),
+                          '',
+                          'Compromiso Comercial:',
+                          ...copy.commercialCommitments.map((i) => `• ${i}`),
+                        ].join('\n');
+                        setFormData((prev: any) => ({
+                          ...prev,
+                          aboutMission: copy.mission,
+                          aboutStory: fullStory,
+                        }));
+                        toast.success(`Textos sugeridos de Responsabilidad Social y Comercial cargados para ${activeCountryProfile.name}. Revísalos y pulsa Guardar.`);
+                      }}
+                      className="h-7 rounded-xl text-[11px] font-bold border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                    >
+                      Cargar texto sugerido ({activeCountryProfile.name})
+                    </Button>
+                    <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30">
+                      Visible en /nosotros
+                    </Badge>
+                  </div>
                 </div>
 
                 <div>
@@ -2883,57 +2913,90 @@ export default function SettingsManager({ platformMode = false, storeId }: Setti
                       </p>
                     </div>
 
-                    {/* Plan Diáspora */}
-                    <div className="p-3.5 rounded-2xl bg-muted/40 border border-border space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-black text-foreground">Plan Diáspora</span>
-                        <Badge className="bg-emerald-600 text-white text-[9px] font-black">Tarifa Intl · USD</Badge>
-                      </div>
-                      <div>
-                        <label className="text-[11px] font-bold text-muted-foreground block">Mensual (USD)</label>
-                        <Input
-                          type="number"
-                          min={0}
-                          step={1}
-                          value={formData.saasPlanPricing?.diaspora?.monthlyPriceUSD ?? 9}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              saasPlanPricing: {
-                                ...formData.saasPlanPricing,
-                                diaspora: {
-                                  ...formData.saasPlanPricing.diaspora,
-                                  monthlyPriceUSD: Math.max(0, Number(e.target.value) || 0),
-                                },
-                              },
-                            })
-                          }
-                          className="mt-1 h-9 rounded-xl font-black text-xs tabular-nums"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[11px] font-bold text-muted-foreground block">Anual (USD)</label>
-                        <Input
-                          type="number"
-                          min={0}
-                          step={1}
-                          value={formData.saasPlanPricing?.diaspora?.annualPriceUSD ?? 90}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              saasPlanPricing: {
-                                ...formData.saasPlanPricing,
-                                diaspora: {
-                                  ...formData.saasPlanPricing.diaspora,
-                                  annualPriceUSD: Math.max(0, Number(e.target.value) || 0),
-                                },
-                              },
-                            })
-                          }
-                          className="mt-1 h-9 rounded-xl font-black text-xs tabular-nums"
-                        />
-                      </div>
-                    </div>
+                    {/* Plan Diáspora (opcional por país) */}
+                    {(() => {
+                      const diasporaOn = isDiasporaPlanEnabled(formData.saasPlanPricing, {
+                        countryCode: activeCountryProfile.code,
+                      });
+                      return (
+                        <div className={`p-3.5 rounded-2xl border space-y-2.5 transition-opacity ${diasporaOn ? 'bg-muted/40 border-border' : 'bg-muted/20 border-dashed border-border opacity-80'}`}>
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="text-xs font-black text-foreground">Plan Diáspora</span>
+                            <Badge className={diasporaOn ? 'bg-emerald-600 text-white text-[9px] font-black' : 'bg-muted text-muted-foreground text-[9px] font-black'}>
+                              {diasporaOn ? 'Activo · USD' : 'Opcional · Oculto'}
+                            </Badge>
+                          </div>
+                          <label className="flex items-center gap-2 text-[11px] font-bold text-foreground cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={diasporaOn}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  saasPlanPricing: {
+                                    ...formData.saasPlanPricing,
+                                    diaspora: {
+                                      ...formData.saasPlanPricing?.diaspora,
+                                      enabled: e.target.checked,
+                                    },
+                                  },
+                                })
+                              }
+                            />
+                            Habilitar Plan Diáspora en {activeCountryProfile.name}
+                          </label>
+                          <div>
+                            <label className="text-[11px] font-bold text-muted-foreground block">Mensual (USD)</label>
+                            <Input
+                              type="number"
+                              min={0}
+                              step={1}
+                              disabled={!diasporaOn}
+                              value={formData.saasPlanPricing?.diaspora?.monthlyPriceUSD ?? 9}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  saasPlanPricing: {
+                                    ...formData.saasPlanPricing,
+                                    diaspora: {
+                                      ...formData.saasPlanPricing.diaspora,
+                                      monthlyPriceUSD: Math.max(0, Number(e.target.value) || 0),
+                                    },
+                                  },
+                                })
+                              }
+                              className="mt-1 h-9 rounded-xl font-black text-xs tabular-nums"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[11px] font-bold text-muted-foreground block">Anual (USD)</label>
+                            <Input
+                              type="number"
+                              min={0}
+                              step={1}
+                              disabled={!diasporaOn}
+                              value={formData.saasPlanPricing?.diaspora?.annualPriceUSD ?? 90}
+                              onChange={(e) =>
+                                setFormData({
+                                  ...formData,
+                                  saasPlanPricing: {
+                                    ...formData.saasPlanPricing,
+                                    diaspora: {
+                                      ...formData.saasPlanPricing.diaspora,
+                                      annualPriceUSD: Math.max(0, Number(e.target.value) || 0),
+                                    },
+                                  },
+                                })
+                              }
+                              className="mt-1 h-9 rounded-xl font-black text-xs tabular-nums"
+                            />
+                          </div>
+                          <p className="text-[10px] text-muted-foreground leading-snug">
+                            Opcional según el país. Activo por defecto en Cuba y oculto fuera de Cuba hasta que lo habilites.
+                          </p>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
 
