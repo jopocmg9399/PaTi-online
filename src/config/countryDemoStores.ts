@@ -1,4 +1,4 @@
-import { CountryCode, Currency, Store } from '../types';
+import { CountryCode, Currency, Product, Store } from '../types';
 import { CountryProfile, getCachedActiveCountryProfile, isCubaProfile } from './countryProfiles';
 
 export interface CountryDemoStoreBlueprint {
@@ -312,6 +312,10 @@ export function applyCountryDemoStoreLocalization(
           homeDeliveryZones: bp.zones,
           mainCurrency: baseCur,
           enabledCurrencies,
+          exchangeRates: {
+            ...(store.settings.exchangeRates || {}),
+            [baseCur]: 1,
+          },
           activePaymentMethods: ['cash', 'transfer'],
           cupPaymentInstructions: transferText,
           mlcPaymentInstructions: '',
@@ -325,5 +329,36 @@ export function applyCountryDemoStoreLocalization(
           },
         }
       : store.settings,
+  };
+}
+
+/**
+ * Adapta la moneda de un producto de TIENDA DEMO / EJEMPLO a la moneda principal del país
+ * configurado cuando NO es Cuba. Nunca modifica productos de Cuba ni tiendas reales.
+ */
+export function applyCountryDemoProductLocalization(
+  product: Product,
+  countryProfile?: CountryProfile | null
+): Product {
+  if (!product) return product;
+  const profile = countryProfile || getCachedActiveCountryProfile();
+  if (isCubaProfile(profile)) return product;
+
+  const baseCur = profile.defaultCurrency;
+  const shouldReplace = (cur?: string) => !cur || cur === 'CUP' || cur === 'MLC';
+  const nextCurrency: Currency = shouldReplace(product.currency) ? baseCur : product.currency;
+
+  const nextPackaging = Array.isArray(product.packagingOptions)
+    ? product.packagingOptions.map((pkg) => {
+        const pkgAny = pkg as any;
+        const pkgCur = shouldReplace(pkgAny?.currency) ? baseCur : pkgAny?.currency;
+        return pkgCur !== pkgAny?.currency ? { ...pkg, currency: pkgCur } : pkg;
+      })
+    : product.packagingOptions;
+
+  return {
+    ...product,
+    currency: nextCurrency,
+    packagingOptions: nextPackaging,
   };
 }

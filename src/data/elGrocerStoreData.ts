@@ -3,6 +3,7 @@ import {
   SEEDED_TRIAL_CATEGORIES, 
   SEEDED_TRIAL_PRODUCTS 
 } from './trialStoreData';
+import { applyCountryDemoProductLocalization } from '../config/countryDemoStores';
 
 export const EL_GROCER_STORE_ID = 'store-el-grocer';
 export const EL_GROCER_STORE_SLUG = 'el-grocer';
@@ -63,7 +64,7 @@ export function getElGrocerCategories(): Category[] {
 }
 
 export function getElGrocerProducts(): Product[] {
-  return SEEDED_TRIAL_PRODUCTS.map(prod => ({
+  return SEEDED_TRIAL_PRODUCTS.map(prod => applyCountryDemoProductLocalization({
     ...prod,
     id: `prod-${prod.id.replace(/^prod-/, '')}-${EL_GROCER_STORE_ID}`,
     storeId: EL_GROCER_STORE_ID

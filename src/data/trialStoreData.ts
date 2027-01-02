@@ -1,5 +1,5 @@
 import { Store, Category, Product } from '../types';
-import { applyCountryDemoStoreLocalization } from '../config/countryDemoStores';
+import { applyCountryDemoProductLocalization, applyCountryDemoStoreLocalization } from '../config/countryDemoStores';
 
 export const TRIAL_STORE_ID = 'tienda-prueba-bodega-vedado';
 export const TRIAL_STORE_SLUG = 'bodega-criolla-vedado-prueba';
@@ -706,14 +706,16 @@ export function normalizeOfficialDemoCatalogProducts(
   }
 
   // Ordenar productos demo canónicos 1..10 primero de forma estable
-  const demoValues = Array.from(byCanonicalId.values()).sort((a, b) => {
-    const idxA = SEEDED_TRIAL_PRODUCTS.findIndex((p) => p.id === a.id);
-    const idxB = SEEDED_TRIAL_PRODUCTS.findIndex((p) => p.id === b.id);
-    if (idxA >= 0 && idxB >= 0) return idxA - idxB;
-    if (idxA >= 0) return -1;
-    if (idxB >= 0) return 1;
-    return a.name.localeCompare(b.name);
-  });
+  const demoValues = Array.from(byCanonicalId.values())
+    .sort((a, b) => {
+      const idxA = SEEDED_TRIAL_PRODUCTS.findIndex((p) => p.id === a.id);
+      const idxB = SEEDED_TRIAL_PRODUCTS.findIndex((p) => p.id === b.id);
+      if (idxA >= 0 && idxB >= 0) return idxA - idxB;
+      if (idxA >= 0) return -1;
+      if (idxB >= 0) return 1;
+      return a.name.localeCompare(b.name);
+    })
+    .map((p) => applyCountryDemoProductLocalization(p));
 
   return [...demoValues, ...nonOfficialProducts];
 }

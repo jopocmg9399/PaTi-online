@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COUNTRY_PRESETS } from './countryProfiles';
-import { applyCountryDemoStoreLocalization } from './countryDemoStores';
-import { SEEDED_TRIAL_STORE } from '../data/trialStoreData';
+import { applyCountryDemoProductLocalization, applyCountryDemoStoreLocalization } from './countryDemoStores';
+import { SEEDED_TRIAL_PRODUCTS, SEEDED_TRIAL_STORE } from '../data/trialStoreData';
 
 test('Cuba demo store remains completely untouched', () => {
   const result = applyCountryDemoStoreLocalization(SEEDED_TRIAL_STORE, COUNTRY_PRESETS.CU);
@@ -31,4 +31,13 @@ test('Uruguay, USA, and Guyana demo stores show authentic local names and addres
   const gy = applyCountryDemoStoreLocalization(SEEDED_TRIAL_STORE, COUNTRY_PRESETS.GY);
   assert.match(gy.location?.address || '', /Georgetown/i);
   assert.equal(gy.settings?.mainCurrency, 'GYD');
+});
+
+test('demo products keep CUP in Cuba and use configured country currency elsewhere', () => {
+  const sample = SEEDED_TRIAL_PRODUCTS[0];
+  assert.equal(applyCountryDemoProductLocalization(sample, COUNTRY_PRESETS.CU).currency, 'CUP');
+  assert.equal(applyCountryDemoProductLocalization(sample, COUNTRY_PRESETS.DO).currency, 'DOP');
+  assert.equal(applyCountryDemoProductLocalization(sample, COUNTRY_PRESETS.UY).currency, 'UYU');
+  assert.equal(applyCountryDemoProductLocalization(sample, COUNTRY_PRESETS.US).currency, 'USD');
+  assert.equal(applyCountryDemoProductLocalization(sample, COUNTRY_PRESETS.GY).currency, 'GYD');
 });

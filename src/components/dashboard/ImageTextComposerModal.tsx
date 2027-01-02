@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Copy, Download, Loader2, Sparkles, Type, X } from 'lucide-react';
+import { AlignLeft, AlignRight, Copy, Download, Loader2, Sparkles, Type, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,10 +9,12 @@ import {
   ImageTextOverlayDraft,
   OverlayAspect,
   OverlayStylePreset,
+  OverlayTextPosition,
   OverlayTheme,
   getOverlayCanvasSize,
   renderImageWithTextCanvas,
   resolveCanvasSafeImageUrl,
+  resolveOverlayTextPosition,
 } from '../../utils/marketingImageOverlay';
 
 interface ImageTextComposerModalProps {
@@ -25,6 +27,7 @@ export function ImageTextComposerModal({ draft, onClose }: ImageTextComposerModa
   const [aspect, setAspect] = useState<OverlayAspect>('1:1');
   const [stylePreset, setStylePreset] = useState<OverlayStylePreset>('bottom_card');
   const [theme, setTheme] = useState<OverlayTheme>('dark');
+  const [textPosition, setTextPosition] = useState<OverlayTextPosition>('left');
   const [badge, setBadge] = useState('');
   const [headline, setHeadline] = useState('');
   const [subtitle, setSubtitle] = useState('');
@@ -38,6 +41,7 @@ export function ImageTextComposerModal({ draft, onClose }: ImageTextComposerModa
     setAspect(draft.aspect);
     setStylePreset(draft.stylePreset);
     setTheme(draft.theme);
+    setTextPosition(resolveOverlayTextPosition(draft.textPosition));
     setBadge(draft.badge);
     setHeadline(draft.headline);
     setSubtitle(draft.subtitle);
@@ -64,6 +68,7 @@ export function ImageTextComposerModal({ draft, onClose }: ImageTextComposerModa
       aspect,
       stylePreset,
       theme,
+      textPosition,
       badge,
       headline,
       subtitle,
@@ -96,7 +101,7 @@ export function ImageTextComposerModal({ draft, onClose }: ImageTextComposerModa
     return () => {
       cancelled = true;
     };
-  }, [draft, aspect, stylePreset, theme, badge, headline, subtitle, priceTag, ctaText, footerText]);
+  }, [draft, aspect, stylePreset, theme, textPosition, badge, headline, subtitle, priceTag, ctaText, footerText]);
 
   if (!draft) return null;
 
@@ -206,6 +211,7 @@ export function ImageTextComposerModal({ draft, onClose }: ImageTextComposerModa
                   <option value="bottom_card">Tarjeta inferior</option>
                   <option value="top_bottom">Arriba y abajo</option>
                   <option value="full_poster">Póster completo</option>
+                  <option value="side_panel">Panel lateral</option>
                 </select>
               </div>
               <div className="space-y-1">
@@ -218,6 +224,32 @@ export function ImageTextComposerModal({ draft, onClose }: ImageTextComposerModa
                   <option value="dark">Oscuro elegante</option>
                   <option value="light">Claro PaTí</option>
                 </select>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[11px] font-bold">Posición del texto</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant={textPosition === 'left' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setTextPosition('left')}
+                  className="h-9 rounded-xl text-xs font-bold gap-1.5"
+                >
+                  <AlignLeft className="w-3.5 h-3.5" />
+                  Izquierda
+                </Button>
+                <Button
+                  type="button"
+                  variant={textPosition === 'right' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setTextPosition('right')}
+                  className="h-9 rounded-xl text-xs font-bold gap-1.5"
+                >
+                  <AlignRight className="w-3.5 h-3.5" />
+                  Derecha
+                </Button>
               </div>
             </div>
 

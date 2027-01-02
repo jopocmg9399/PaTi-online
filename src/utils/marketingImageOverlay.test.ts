@@ -4,6 +4,7 @@ import {
   extractOverlayTextFromCopy,
   getOverlayCanvasSize,
   resolveCanvasSafeImageUrl,
+  resolveOverlayTextPosition,
 } from './marketingImageOverlay';
 
 test('extractOverlayTextFromCopy removes URLs, hashtags, and markdown noise cleanly', () => {
@@ -42,4 +43,10 @@ test('getOverlayCanvasSize returns expected dimensions for 1:1, 16:9, and 9:16',
   assert.deepEqual(getOverlayCanvasSize('1:1'), { w: 1080, h: 1080 });
   assert.deepEqual(getOverlayCanvasSize('16:9'), { w: 1600, h: 900 });
   assert.deepEqual(getOverlayCanvasSize('9:16'), { w: 1080, h: 1920 });
+});
+
+test('resolveOverlayTextPosition defaults to left and preserves right', () => {
+  assert.equal(resolveOverlayTextPosition(undefined), 'left');
+  assert.equal(resolveOverlayTextPosition('left'), 'left');
+  assert.equal(resolveOverlayTextPosition('right'), 'right');
 });

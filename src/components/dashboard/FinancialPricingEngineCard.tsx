@@ -322,7 +322,7 @@ export default function FinancialPricingEngineCard({
                   syncPackagingOptions(val, protectedMargin, ceilingPrice, specialOffer);
                 }}
                 placeholder="0"
-                className="h-10 pl-9 font-black text-base bg-black/40 border-white/15 text-white rounded-xl focus:ring-amber-500"
+                className="h-10 pl-9 pr-3 font-black text-base tabular-nums bg-black/40 border-white/15 text-white rounded-xl focus:ring-amber-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
             <p className="text-[10px] text-indigo-300/80">
@@ -350,7 +350,7 @@ export default function FinancialPricingEngineCard({
                 step={0.5}
                 value={protectedMargin || 15}
                 onChange={(e) => handleMarginInput(Number(e.target.value))}
-                className="h-10 pl-9 font-black text-base bg-black/40 border-white/15 text-white rounded-xl focus:ring-emerald-500"
+                className="h-10 pl-9 pr-3 font-black text-base tabular-nums bg-black/40 border-white/15 text-white rounded-xl focus:ring-emerald-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
             {/* Quick Margin Presets */}
@@ -397,7 +397,7 @@ export default function FinancialPricingEngineCard({
                   syncPackagingOptions(cost, protectedMargin, val, specialOffer);
                 }}
                 placeholder={analysis.suggestedCeilingPrice.toString()}
-                className="h-10 pl-9 font-black text-base bg-black/40 border-white/15 text-white rounded-xl focus:ring-indigo-500"
+                className="h-10 pl-9 pr-3 font-black text-base tabular-nums bg-black/40 border-white/15 text-white rounded-xl focus:ring-indigo-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
             <div className="flex items-center justify-between text-[10px] text-indigo-300/80 pt-0.5">

@@ -1,12 +1,14 @@
 export type OverlayAspect = '1:1' | '16:9' | '9:16';
-export type OverlayStylePreset = 'bottom_card' | 'top_bottom' | 'full_poster';
+export type OverlayStylePreset = 'bottom_card' | 'top_bottom' | 'full_poster' | 'side_panel';
 export type OverlayTheme = 'dark' | 'light';
+export type OverlayTextPosition = 'left' | 'right';
 
 export interface ImageTextOverlayDraft {
   imageUrl: string;
   aspect: OverlayAspect;
   stylePreset: OverlayStylePreset;
   theme: OverlayTheme;
+  textPosition?: OverlayTextPosition;
   brandName: string;
   badge: string;
   headline: string;
@@ -22,6 +24,13 @@ export function getOverlayCanvasSize(aspect: OverlayAspect): { w: number; h: num
   if (aspect === '16:9') return { w: 1600, h: 900 };
   if (aspect === '9:16') return { w: 1080, h: 1920 };
   return { w: 1080, h: 1080 };
+}
+
+/**
+ * Calcula la alineación efectiva del bloque de texto (por defecto 'left').
+ */
+export function resolveOverlayTextPosition(position?: OverlayTextPosition): OverlayTextPosition {
+  return position === 'right' ? 'right' : 'left';
 }
 
 /**
@@ -41,7 +50,6 @@ export function extractOverlayTextFromCopy(rawCopy: string, maxChars = 155): str
     )
     .filter((line) => {
       if (!line) return false;
-      // Omite líneas que son únicamente encabezados de redes o separadores
       if (/^(whatsapp|facebook|instagram|telegram|tiktok|podcast|síguenos|siguenos|enlace|catálogo|catalogo)\s*:?\s*$/i.test(line)) {
         return false;
       }
@@ -51,7 +59,6 @@ export function extractOverlayTextFromCopy(rawCopy: string, maxChars = 155): str
 
   if (cleanedLines.length === 0) return '';
 
-  // Si la primera línea suele ser el gancho o título, priorizarla + siguiente idea corta
   let combined = cleanedLines[0];
   if (combined.length < 70 && cleanedLines[1]) {
     combined = `${combined} · ${cleanedLines[1]}`;
@@ -159,7 +166,11 @@ export function renderImageWithTextCanvas(
   const isDark = draft.theme === 'dark';
   const isWide = draft.aspect === '16:9';
   const isTall = draft.aspect === '9:16';
+  const isRight = resolveOverlayTextPosition(draft.textPosition) === 'right';
   const fontSans = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+  ctx.save();
+  ctx.textAlign = 'left';
 
   // Fondo base elegante
   const baseGrad = ctx.createLinearGradient(0, 0, width, height);
@@ -188,20 +199,158 @@ export function renderImageWithTextCanvas(
   const accentText = '#0F172A';
   const brandColor = isDark ? '#FCD34D' : '#065F46';
 
-  if (draft.stylePreset === 'full_poster') {
-    const wash = ctx.createLinearGradient(0, 0, 0, height);
+  const drawAlignedText = (text: string, y: number, leftX: number, rightX: number) => {
+    ctx.textAlign = isRight ? 'right' : 'left';
+    ctx.fillText(text, isRight ? rightX : leftX, y);
+    ctx.textAlign = 'left';
+  };
+
+  const getBoxX = (boxW: number, leftX: number, rightX: number) => (isRight ? rightX - boxW : leftX);
+
+  // Diseño nuevo: PANEL LATERAL (izquierda o derecha dejando la otra mitad de la foto libre)
+  if (draft.stylePreset === 'side_panel') {
+    const panelW = isWide ? Math.round(width * 0.46) : isTall ? Math.round(width * 0.64) : Math.round(width * 0.56);
+    const panelX = isRight ? width - panelW - cardMargin : cardMargin;
+    const panelY = cardMargin;
+    const panelH = height - cardMargin * 2;
+    const innerPad = isWide ? 42 : 34;
+    const innerLeft = panelX + innerPad;
+    const innerRight = panelX + panelW - innerPad;
+    const innerMaxW = panelW - innerPad * 2;
+
+    // Degradado suave hacia el lado del panel para legibilidad manteniendo la foto viva del otro lado
+    const sideGrad = isRight
+      ? ctx.createLinearGradient(width, 0, width * 0.25, 0)
+      : ctx.createLinearGradient(0, 0, width * 0.75, 0);
     if (isDark) {
-      wash.addColorStop(0, 'rgba(15, 23, 42, 0.72)');
-      wash.addColorStop(0.45, 'rgba(15, 23, 42, 0.62)');
-      wash.addColorStop(1, 'rgba(15, 23, 42, 0.92)');
+      sideGrad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+      sideGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
     } else {
-      wash.addColorStop(0, 'rgba(255, 253, 247, 0.80)');
+      sideGrad.addColorStop(0, 'rgba(255, 253, 247, 0.85)');
+      sideGrad.addColorStop(1, 'rgba(255, 253, 247, 0)');
+    }
+    ctx.fillStyle = sideGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.28)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 253, 247, 0.94)';
+    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 32);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.45)' : 'rgba(217, 119, 6, 0.35)';
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, panelX, panelY, panelW, panelH, 32);
+    ctx.stroke();
+
+    const headlineSize = isWide ? 44 : isTall ? 54 : 46;
+    const subSize = isWide ? 24 : isTall ? 30 : 26;
+    ctx.font = `900 ${headlineSize}px ${fontSans}`;
+    const hLines = wrapCanvasText(ctx, draft.headline, innerMaxW).slice(0, 4);
+    ctx.font = `600 ${subSize}px ${fontSans}`;
+    const sLines = wrapCanvasText(ctx, draft.subtitle, innerMaxW).slice(0, 6);
+
+    let y = panelY + (isWide ? 64 : isTall ? 110 : 74);
+
+    if (draft.brandName.trim()) {
+      ctx.fillStyle = brandColor;
+      ctx.font = `900 ${isWide ? 22 : 24}px ${fontSans}`;
+      drawAlignedText(draft.brandName.trim().toUpperCase(), y, innerLeft, innerRight);
+      y += isWide ? 36 : 44;
+    }
+
+    if (draft.badge.trim()) {
+      ctx.font = `900 ${isWide ? 18 : 20}px ${fontSans}`;
+      const bLabel = draft.badge.trim().toUpperCase();
+      const bw = Math.min(innerMaxW, ctx.measureText(bLabel).width + 38);
+      const bx = getBoxX(bw, innerLeft, innerRight);
+      ctx.fillStyle = accentBg;
+      drawRoundedRect(ctx, bx, y, bw, 42, 21);
+      ctx.fill();
+      ctx.fillStyle = accentText;
+      ctx.textAlign = 'left';
+      ctx.fillText(bLabel, bx + 19, y + 28);
+      y += 72;
+    }
+
+    ctx.fillStyle = primaryText;
+    ctx.font = `900 ${headlineSize}px ${fontSans}`;
+    hLines.forEach((line) => {
+      drawAlignedText(line, y, innerLeft, innerRight);
+      y += headlineSize * 1.15;
+    });
+
+    if (draft.priceTag?.trim()) {
+      y += 14;
+      const pSize = isWide ? 36 : 42;
+      ctx.font = `900 ${pSize}px ${fontSans}`;
+      const pText = draft.priceTag.trim();
+      const pw = Math.min(innerMaxW, ctx.measureText(pText).width + 44);
+      const px = getBoxX(pw, innerLeft, innerRight);
+      ctx.fillStyle = '#059669';
+      drawRoundedRect(ctx, px, y - pSize * 0.8, pw, pSize * 1.25, 20);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'left';
+      ctx.fillText(pText, px + 22, y + pSize * 0.08);
+      y += pSize * 1.05;
+    }
+
+    if (sLines.length > 0) {
+      y += 12;
+      ctx.fillStyle = mutedText;
+      ctx.font = `600 ${subSize}px ${fontSans}`;
+      sLines.forEach((line) => {
+        drawAlignedText(line, y, innerLeft, innerRight);
+        y += subSize * 1.3;
+      });
+    }
+
+    const footerBottom = panelY + panelH - innerPad;
+    if (draft.ctaText.trim()) {
+      ctx.font = `900 ${isWide ? 22 : 24}px ${fontSans}`;
+      const cText = draft.ctaText.trim();
+      const cw = Math.min(innerMaxW, ctx.measureText(cText).width + 48);
+      const cx = getBoxX(cw, innerLeft, innerRight);
+      ctx.fillStyle = '#059669';
+      drawRoundedRect(ctx, cx, footerBottom - (draft.footerText.trim() ? 98 : 54), cw, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'left';
+      ctx.fillText(cText, cx + 24, footerBottom - (draft.footerText.trim() ? 62 : 18));
+    }
+
+    if (draft.footerText.trim()) {
+      ctx.fillStyle = mutedText;
+      ctx.font = `700 ${isWide ? 19 : 21}px ${fontSans}`;
+      drawAlignedText(draft.footerText.trim().slice(0, 42), footerBottom - 6, innerLeft, innerRight);
+    }
+
+    ctx.restore();
+    return;
+  }
+
+  if (draft.stylePreset === 'full_poster') {
+    const wash = isRight
+      ? ctx.createLinearGradient(width, 0, 0, height)
+      : ctx.createLinearGradient(0, 0, 0, height);
+    if (isDark) {
+      wash.addColorStop(0, 'rgba(15, 23, 42, 0.86)');
+      wash.addColorStop(0.5, 'rgba(15, 23, 42, 0.65)');
+      wash.addColorStop(1, 'rgba(15, 23, 42, 0.90)');
+    } else {
+      wash.addColorStop(0, 'rgba(255, 253, 247, 0.88)');
       wash.addColorStop(0.5, 'rgba(255, 248, 230, 0.76)');
       wash.addColorStop(1, 'rgba(246, 230, 198, 0.94)');
     }
     ctx.fillStyle = wash;
     ctx.fillRect(0, 0, width, height);
 
+    const leftX = padX;
+    const rightX = width - padX;
     const headlineSize = isWide ? 56 : isTall ? 72 : 62;
     const subSize = isWide ? 30 : isTall ? 38 : 34;
 
@@ -214,25 +363,28 @@ export function renderImageWithTextCanvas(
     if (draft.brandName.trim()) {
       ctx.fillStyle = brandColor;
       ctx.font = `900 ${isWide ? 26 : 30}px ${fontSans}`;
-      ctx.fillText(draft.brandName.trim().toUpperCase(), padX, y);
+      drawAlignedText(draft.brandName.trim().toUpperCase(), y, leftX, rightX);
       y += isWide ? 42 : 52;
     }
 
     if (draft.badge.trim()) {
       ctx.font = `900 ${isWide ? 20 : 24}px ${fontSans}`;
-      const bw = Math.min(textMaxW, ctx.measureText(draft.badge.trim().toUpperCase()).width + 44);
+      const bLabel = draft.badge.trim().toUpperCase();
+      const bw = Math.min(textMaxW, ctx.measureText(bLabel).width + 44);
+      const bx = getBoxX(bw, leftX, rightX);
       ctx.fillStyle = accentBg;
-      drawRoundedRect(ctx, padX, y, bw, isWide ? 44 : 50, 25);
+      drawRoundedRect(ctx, bx, y, bw, isWide ? 44 : 50, 25);
       ctx.fill();
       ctx.fillStyle = accentText;
-      ctx.fillText(draft.badge.trim().toUpperCase(), padX + 22, y + (isWide ? 29 : 33));
+      ctx.textAlign = 'left';
+      ctx.fillText(bLabel, bx + 22, y + (isWide ? 29 : 33));
       y += isWide ? 88 : 104;
     }
 
     ctx.fillStyle = primaryText;
     ctx.font = `900 ${headlineSize}px ${fontSans}`;
     hLines.forEach((line) => {
-      ctx.fillText(line, padX, y);
+      drawAlignedText(line, y, leftX, rightX);
       y += headlineSize * 1.15;
     });
 
@@ -240,12 +392,15 @@ export function renderImageWithTextCanvas(
       y += 14;
       const pSize = isWide ? 44 : 54;
       ctx.font = `900 ${pSize}px ${fontSans}`;
-      const pw = Math.min(textMaxW, ctx.measureText(draft.priceTag.trim()).width + 52);
+      const pText = draft.priceTag.trim();
+      const pw = Math.min(textMaxW, ctx.measureText(pText).width + 52);
+      const px = getBoxX(pw, leftX, rightX);
       ctx.fillStyle = '#059669';
-      drawRoundedRect(ctx, padX, y - pSize * 0.85, pw, pSize * 1.25, 22);
+      drawRoundedRect(ctx, px, y - pSize * 0.85, pw, pSize * 1.25, 22);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(draft.priceTag.trim(), padX + 26, y + pSize * 0.08);
+      ctx.textAlign = 'left';
+      ctx.fillText(pText, px + 26, y + pSize * 0.08);
       y += pSize * 0.95;
     }
 
@@ -253,30 +408,35 @@ export function renderImageWithTextCanvas(
     ctx.fillStyle = mutedText;
     ctx.font = `600 ${subSize}px ${fontSans}`;
     sLines.forEach((line) => {
-      ctx.fillText(line, padX, y);
+      drawAlignedText(line, y, leftX, rightX);
       y += subSize * 1.3;
     });
 
     const footerY = height - (isWide ? 105 : 130);
     if (draft.ctaText.trim()) {
       ctx.font = `900 ${isWide ? 24 : 28}px ${fontSans}`;
-      const ctaW = Math.min(textMaxW, ctx.measureText(draft.ctaText.trim()).width + 56);
+      const cText = draft.ctaText.trim();
+      const ctaW = Math.min(textMaxW, ctx.measureText(cText).width + 56);
+      const cx = getBoxX(ctaW, leftX, rightX);
       ctx.fillStyle = '#059669';
-      drawRoundedRect(ctx, padX, footerY - 56, ctaW, 64, 32);
+      drawRoundedRect(ctx, cx, footerY - 56, ctaW, 64, 32);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(draft.ctaText.trim(), padX + 28, footerY - 15);
+      ctx.textAlign = 'left';
+      ctx.fillText(cText, cx + 28, footerY - 15);
     }
 
     if (draft.footerText.trim()) {
       ctx.fillStyle = mutedText;
       ctx.font = `700 ${isWide ? 22 : 24}px ${fontSans}`;
-      ctx.fillText(draft.footerText.trim().slice(0, 72), padX, height - (isWide ? 42 : 52));
+      drawAlignedText(draft.footerText.trim().slice(0, 72), height - (isWide ? 42 : 52), leftX, rightX);
     }
+
+    ctx.restore();
     return;
   }
 
-  // Para 'bottom_card' y 'top_bottom': dejamos la foto protagonista y usamos degradado superior/inferior
+  // Para 'bottom_card' y 'top_bottom': dejamos la foto protagonista y alineamos izquierda/derecha
   const topShade = ctx.createLinearGradient(0, 0, 0, height * 0.28);
   topShade.addColorStop(0, isDark ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 253, 247, 0.78)');
   topShade.addColorStop(1, 'rgba(0,0,0,0)');
@@ -287,12 +447,14 @@ export function renderImageWithTextCanvas(
   if (draft.stylePreset === 'top_bottom') {
     if (draft.badge.trim()) {
       ctx.font = `900 ${isWide ? 20 : 24}px ${fontSans}`;
-      const bw = Math.min(textMaxW * 0.7, ctx.measureText(draft.badge.trim().toUpperCase()).width + 44);
+      const bLabel = draft.badge.trim().toUpperCase();
+      const bw = Math.min(textMaxW * 0.7, ctx.measureText(bLabel).width + 44);
+      const bx = isRight ? width - cardMargin - bw : cardMargin;
       ctx.fillStyle = accentBg;
-      drawRoundedRect(ctx, cardMargin, topY, bw, isWide ? 44 : 52, 26);
+      drawRoundedRect(ctx, bx, topY, bw, isWide ? 44 : 52, 26);
       ctx.fill();
       ctx.fillStyle = accentText;
-      ctx.fillText(draft.badge.trim().toUpperCase(), cardMargin + 22, topY + (isWide ? 29 : 34));
+      ctx.fillText(bLabel, bx + 22, topY + (isWide ? 29 : 34));
     }
 
     if (draft.priceTag?.trim()) {
@@ -300,7 +462,7 @@ export function renderImageWithTextCanvas(
       ctx.font = `900 ${pSize}px ${fontSans}`;
       const pText = draft.priceTag.trim();
       const pw = Math.min(textMaxW * 0.5, ctx.measureText(pText).width + 48);
-      const px = width - cardMargin - pw;
+      const px = isRight ? cardMargin : width - cardMargin - pw;
       ctx.fillStyle = '#059669';
       drawRoundedRect(ctx, px, topY - 4, pw, pSize + 24, 24);
       ctx.fill();
@@ -311,11 +473,12 @@ export function renderImageWithTextCanvas(
     ctx.font = `900 ${isWide ? 20 : 22}px ${fontSans}`;
     const bText = draft.brandName.trim().toUpperCase();
     const bw = Math.min(textMaxW, ctx.measureText(bText).width + 40);
+    const bx = isRight ? width - cardMargin - bw : cardMargin;
     ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(255, 253, 247, 0.90)';
-    drawRoundedRect(ctx, cardMargin, topY, bw, 44, 22);
+    drawRoundedRect(ctx, bx, topY, bw, 44, 22);
     ctx.fill();
     ctx.fillStyle = brandColor;
-    ctx.fillText(bText, cardMargin + 20, topY + 29);
+    ctx.fillText(bText, bx + 20, topY + 29);
   }
 
   // Cálculo dinámico de altura de la tarjeta inferior
@@ -330,7 +493,7 @@ export function renderImageWithTextCanvas(
   const showInlinePrice = draft.stylePreset === 'bottom_card' && Boolean(draft.priceTag?.trim());
   const showCtaFooter = Boolean(draft.ctaText.trim() || draft.footerText.trim());
 
-  let cardH = isWide ? 60 : 68; // padding top + bottom
+  let cardH = isWide ? 60 : 68;
   if (showInlineBadge || showInlinePrice) cardH += isWide ? 52 : 60;
   cardH += hLines.length * (headlineSize * 1.16);
   if (sLines.length > 0) cardH += 14 + sLines.length * (subSize * 1.28);
@@ -339,7 +502,6 @@ export function renderImageWithTextCanvas(
   const cardX = cardMargin;
   const cardY = height - cardMargin - cardH;
 
-  // Sombra sutil y fondo de tarjeta
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.28)';
   ctx.shadowBlur = 28;
@@ -349,30 +511,33 @@ export function renderImageWithTextCanvas(
   ctx.fill();
   ctx.restore();
 
-  // Borde fino de marca
   ctx.strokeStyle = isDark ? 'rgba(251, 191, 36, 0.45)' : 'rgba(217, 119, 6, 0.35)';
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 32);
   ctx.stroke();
 
   let cy = cardY + (isWide ? 36 : 42);
-  const innerX = cardX + (isWide ? 42 : 34);
+  const innerPad = isWide ? 42 : 34;
+  const innerLeft = cardX + innerPad;
+  const innerRight = cardX + cardW - innerPad;
 
   if (showInlineBadge || showInlinePrice) {
     if (showInlineBadge) {
       ctx.font = `900 ${isWide ? 18 : 20}px ${fontSans}`;
-      const bw = Math.min(textMaxW * 0.62, ctx.measureText(draft.badge.trim().toUpperCase()).width + 36);
+      const bLabel = draft.badge.trim().toUpperCase();
+      const bw = Math.min(textMaxW * 0.62, ctx.measureText(bLabel).width + 36);
+      const bx = isRight ? innerRight - bw : innerLeft;
       ctx.fillStyle = accentBg;
-      drawRoundedRect(ctx, innerX, cy - 22, bw, 38, 19);
+      drawRoundedRect(ctx, bx, cy - 22, bw, 38, 19);
       ctx.fill();
       ctx.fillStyle = accentText;
-      ctx.fillText(draft.badge.trim().toUpperCase(), innerX + 18, cy + 4);
+      ctx.fillText(bLabel, bx + 18, cy + 4);
     }
     if (showInlinePrice && draft.priceTag) {
       ctx.font = `900 ${isWide ? 28 : 34}px ${fontSans}`;
       const pText = draft.priceTag.trim();
       const pw = Math.min(textMaxW * 0.45, ctx.measureText(pText).width + 36);
-      const px = cardX + cardW - (isWide ? 42 : 34) - pw;
+      const px = isRight ? innerLeft : innerRight - pw;
       ctx.fillStyle = '#059669';
       drawRoundedRect(ctx, px, cy - 26, pw, 46, 18);
       ctx.fill();
@@ -385,7 +550,7 @@ export function renderImageWithTextCanvas(
   ctx.fillStyle = primaryText;
   ctx.font = `900 ${headlineSize}px ${fontSans}`;
   hLines.forEach((line) => {
-    ctx.fillText(line, innerX, cy + headlineSize * 0.45);
+    drawAlignedText(line, cy + headlineSize * 0.45, innerLeft, innerRight);
     cy += headlineSize * 1.16;
   });
 
@@ -394,7 +559,7 @@ export function renderImageWithTextCanvas(
     ctx.fillStyle = mutedText;
     ctx.font = `600 ${subSize}px ${fontSans}`;
     sLines.forEach((line) => {
-      ctx.fillText(line, innerX, cy + subSize * 0.45);
+      drawAlignedText(line, cy + subSize * 0.45, innerLeft, innerRight);
       cy += subSize * 1.28;
     });
   }
@@ -405,21 +570,26 @@ export function renderImageWithTextCanvas(
       ctx.font = `900 ${isWide ? 20 : 22}px ${fontSans}`;
       const cText = draft.ctaText.trim();
       const cw = Math.min(textMaxW * 0.56, ctx.measureText(cText).width + 44);
+      const cx = isRight ? innerRight - cw : innerLeft;
       ctx.fillStyle = '#059669';
-      drawRoundedRect(ctx, innerX, footY - 36, cw, 48, 24);
+      drawRoundedRect(ctx, cx, footY - 36, cw, 48, 24);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(cText, innerX + 22, footY - 4);
+      ctx.fillText(cText, cx + 22, footY - 4);
     }
     if (draft.footerText.trim()) {
       ctx.fillStyle = brandColor;
       ctx.font = `800 ${isWide ? 19 : 21}px ${fontSans}`;
       const fText = draft.footerText.trim().slice(0, 48);
       const fw = ctx.measureText(fText).width;
-      const fx = draft.ctaText.trim()
-        ? cardX + cardW - (isWide ? 42 : 34) - fw
-        : innerX;
-      ctx.fillText(fText, Math.max(innerX, fx), footY - 4);
+      const fx = isRight
+        ? innerLeft
+        : draft.ctaText.trim()
+        ? Math.max(innerLeft, innerRight - fw)
+        : innerLeft;
+      ctx.fillText(fText, fx, footY - 4);
     }
   }
+
+  ctx.restore();
 }

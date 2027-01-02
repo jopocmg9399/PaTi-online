@@ -15,12 +15,13 @@ import { Product, Store, PackagingOption } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../firebase';
 import { collection, query, where, getDocs, doc, setDoc } from 'firebase/firestore';
-import { 
-  getProductsFromOfflineCache, 
-  saveProductsToOfflineCache, 
-  getAllStoresFromOfflineCache, 
-  getLocalUserStores 
+import {
+  getProductsFromOfflineCache,
+  saveProductsToOfflineCache,
+  getAllStoresFromOfflineCache,
+  getLocalUserStores
 } from '../../utils/offlineCache';
+import { getCachedActiveCountryProfile, isCubaProfile } from '../../config/countryProfiles';
 import { 
   analyzeFinancialPricing, 
   clampProtectedMargin, 
@@ -80,6 +81,19 @@ export default function PricingManager({
   }, [userStores, effectiveStoreId]);
 
   const effectiveStoreName = currentStore?.name || propStoreName || 'Mi Negocio';
+  const activeCountry = useMemo(() => getCachedActiveCountryProfile(), []);
+  const isCuba = isCubaProfile(activeCountry);
+  const storeBaseCurrency =
+    currentStore?.settings?.mainCurrency && (isCuba || currentStore.settings.mainCurrency !== 'CUP')
+      ? currentStore.settings.mainCurrency
+      : activeCountry.defaultCurrency;
+  const resolveDisplayCurrency = (productCurrency?: string): string => {
+    if (!productCurrency) return storeBaseCurrency;
+    if (!isCuba && (productCurrency === 'CUP' || productCurrency === 'MLC')) {
+      return storeBaseCurrency;
+    }
+    return productCurrency;
+  };
 
   // Productos y estado de edición
   const [products, setProducts] = useState<Product[]>([]);
@@ -768,7 +782,7 @@ export default function PricingManager({
               {financialSummary.warningCount}
             </div>
             <div className="text-[10px] text-amber-700/80 dark:text-amber-300/80 font-medium">
-              Colchón de rebaja $\le$ $5.00
+              Colchón de rebaja ≤ $5.00
             </div>
           </CardContent>
         </Card>
@@ -861,7 +875,7 @@ export default function PricingManager({
                 max={50}
                 value={bulkMarginPercent}
                 onChange={(e) => setBulkMarginPercent(clampProtectedMargin(Number(e.target.value)))}
-                className="w-16 h-7 text-xs font-bold rounded-lg text-center bg-background"
+                className="w-16 min-w-[64px] h-7 text-xs font-bold tabular-nums rounded-lg text-center bg-background text-foreground [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <Button
                 type="button"
@@ -941,18 +955,18 @@ export default function PricingManager({
       {/* TABLA PRINCIPAL DE PRECIOS CON CÁLCULO ACTUARIAL EN TIEMPO REAL */}
       <Card className="rounded-2xl border-border bg-card shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[1140px] text-left text-xs">
             <thead className="bg-muted/50 border-b border-border text-muted-foreground font-black uppercase text-[10px] tracking-wider">
               <tr>
-                <th className="py-3 px-4">Producto</th>
-                <th className="py-3 px-3 w-28">1. Costo (C)</th>
-                <th className="py-3 px-3 w-32">2. Margen Prot.</th>
-                <th className="py-3 px-3 w-28">Piso Inviolable</th>
-                <th className="py-3 px-3 w-32">3. Propuesta Tope</th>
-                <th className="py-3 px-3">Margen al Tope</th>
-                <th className="py-3 px-3">Colchón Rebaja</th>
-                <th className="py-3 px-3">Salud Financiera</th>
-                <th className="py-3 px-4 text-right">Acciones</th>
+                <th className="py-3 px-3 min-w-[200px]">Producto</th>
+                <th className="py-3 px-2 min-w-[138px] w-[138px] whitespace-nowrap">1. Costo (C)</th>
+                <th className="py-3 px-2 min-w-[128px] w-[128px] whitespace-nowrap">2. Margen Prot.</th>
+                <th className="py-3 px-2 min-w-[118px] whitespace-nowrap">Piso Inviolable</th>
+                <th className="py-3 px-2 min-w-[144px] w-[144px] whitespace-nowrap">3. Propuesta Tope</th>
+                <th className="py-3 px-2 min-w-[96px] whitespace-nowrap">Margen Tope</th>
+                <th className="py-3 px-2 min-w-[92px] whitespace-nowrap">Colchón</th>
+                <th className="py-3 px-2 min-w-[106px] whitespace-nowrap">Salud</th>
+                <th className="py-3 px-3 min-w-[192px] text-right whitespace-nowrap">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -1033,9 +1047,11 @@ export default function PricingManager({
                       </td>
 
                       {/* 1. Costo (C) */}
-                      <td className="py-3 px-3">
-                        <div className="relative">
-                          <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                      <td className="py-3 px-2">
+                        <div className="relative w-full min-w-[122px]">
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-muted-foreground pointer-events-none">
+                            $
+                          </span>
                           <Input
                             type="number"
                             min={0}
@@ -1043,15 +1059,15 @@ export default function PricingManager({
                             value={state.cost || ''}
                             onChange={(e) => handleRowCostChange(product.id, Number(e.target.value))}
                             placeholder="0"
-                            className="h-8 pl-7 text-xs font-bold rounded-lg bg-background w-full"
+                            className="h-9 pl-6 pr-2 text-xs font-bold tabular-nums rounded-lg bg-background text-foreground w-full min-w-[122px] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           />
                         </div>
                       </td>
 
                       {/* 2. Margen Protegido (%) */}
-                      <td className="py-3 px-3">
-                        <div className="flex items-center gap-1">
-                          <div className="relative flex-1">
+                      <td className="py-3 px-2">
+                        <div className="flex items-center gap-1 min-w-[114px]">
+                          <div className="relative flex-1 min-w-[76px]">
                             <Input
                               type="number"
                               min={1}
@@ -1059,9 +1075,9 @@ export default function PricingManager({
                               step={0.5}
                               value={state.protectedMargin}
                               onChange={(e) => handleRowMarginChange(product.id, Number(e.target.value))}
-                              className="h-8 pr-6 text-xs font-bold rounded-lg bg-background w-full text-center"
+                              className="h-9 pl-2 pr-5 text-xs font-bold tabular-nums rounded-lg bg-background text-foreground w-full min-w-[76px] text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             />
-                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground font-bold">
+                            <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground font-bold pointer-events-none">
                               %
                             </span>
                           </div>
@@ -1070,7 +1086,7 @@ export default function PricingManager({
                             variant="ghost"
                             size="icon"
                             onClick={() => handleRowMarginChange(product.id, 20)}
-                            className="h-7 w-7 text-[10px] font-black rounded-md text-muted-foreground hover:text-foreground"
+                            className="h-7 w-7 shrink-0 text-[10px] font-black rounded-md text-muted-foreground hover:text-foreground"
                             title="Restablecer a 20%"
                           >
                             20
@@ -1079,14 +1095,14 @@ export default function PricingManager({
                       </td>
 
                       {/* Piso Protegido Inviolable */}
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-2 whitespace-nowrap">
                         {cost > 0 ? (
                           <div className="flex flex-col">
-                            <span className="font-black text-emerald-600 dark:text-emerald-400 text-xs">
-                              ${analysis.floorPrice.toLocaleString()} {product.currency || 'CUP'}
+                            <span className="font-black text-emerald-600 dark:text-emerald-400 text-xs tabular-nums">
+                              ${analysis.floorPrice.toLocaleString()} {resolveDisplayCurrency(product.currency)}
                             </span>
-                            <span className="text-[9px] text-muted-foreground">
-                              +$ {analysis.profitAtFloor.toLocaleString()} garant.
+                            <span className="text-[10px] text-muted-foreground tabular-nums">
+                              +${analysis.profitAtFloor.toLocaleString()} garant.
                             </span>
                           </div>
                         ) : (
@@ -1097,9 +1113,11 @@ export default function PricingManager({
                       </td>
 
                       {/* 3. Propuesta de Precio Tope */}
-                      <td className="py-3 px-3">
-                        <div className="relative">
-                          <DollarSign className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                      <td className="py-3 px-2">
+                        <div className="relative w-full min-w-[128px]">
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-muted-foreground pointer-events-none">
+                            $
+                          </span>
                           <Input
                             type="number"
                             min={0}
@@ -1108,7 +1126,7 @@ export default function PricingManager({
                             onChange={(e) => handleRowCeilingChange(product.id, Number(e.target.value))}
                             placeholder={analysis.suggestedCeilingPrice.toString()}
                             className={cn(
-                              "h-8 pl-7 text-xs font-bold rounded-lg bg-background w-full",
+                              "h-9 pl-6 pr-2 text-xs font-bold tabular-nums rounded-lg bg-background text-foreground w-full min-w-[128px] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
                               isDanger && "border-rose-500 text-rose-600 font-black ring-1 ring-rose-500/30"
                             )}
                           />
@@ -1116,13 +1134,13 @@ export default function PricingManager({
                       </td>
 
                       {/* Margen al Tope */}
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-2 whitespace-nowrap">
                         {ceilingPrice > 0 && cost > 0 ? (
                           <div className="flex flex-col">
                             <Badge 
                               variant="outline" 
                               className={cn(
-                                "w-fit text-[10px] font-black px-1.5 py-0",
+                                "w-fit text-[10px] font-black px-1.5 py-0 tabular-nums",
                                 isDanger ? "border-rose-500 text-rose-600 bg-rose-500/10" :
                                 isWarning ? "border-amber-500 text-amber-600 bg-amber-500/10" :
                                 "border-emerald-500 text-emerald-600 bg-emerald-500/10"
@@ -1130,8 +1148,8 @@ export default function PricingManager({
                             >
                               {analysis.ceilingMarginPercent}%
                             </Badge>
-                            <span className="text-[9px] text-muted-foreground mt-0.5">
-                              +$ {analysis.profitAtCeiling.toLocaleString()} neta
+                            <span className="text-[10px] text-muted-foreground mt-0.5 tabular-nums">
+                              +${analysis.profitAtCeiling.toLocaleString()} neta
                             </span>
                           </div>
                         ) : (
@@ -1140,18 +1158,18 @@ export default function PricingManager({
                       </td>
 
                       {/* Colchón de Rebaja (Delta P) */}
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-2 whitespace-nowrap">
                         {cost > 0 ? (
                           <div className="flex flex-col">
                             <span className={cn(
-                              "font-bold text-xs",
+                              "font-bold text-xs tabular-nums",
                               isDanger ? "text-rose-600" :
                               analysis.marginGap > 5 ? "text-emerald-600 dark:text-emerald-400" :
                               "text-amber-600 dark:text-amber-400"
                             )}>
                               {isDanger ? `-${Math.abs(analysis.marginGap)}` : `+$${analysis.marginGap.toLocaleString()}`}
                             </span>
-                            <span className="text-[9px] text-muted-foreground">
+                            <span className="text-[10px] text-muted-foreground">
                               {analysis.marginGap > 5 ? 'Para mayoreo' : analysis.marginGap === 0 ? 'Sin holgura' : 'Ajustado'}
                             </span>
                           </div>
@@ -1290,7 +1308,7 @@ export default function PricingManager({
                 cost={rowStates[advancedModalProduct.id]?.cost ?? (advancedModalProduct.cost || 0)}
                 protectedMargin={rowStates[advancedModalProduct.id]?.protectedMargin ?? (advancedModalProduct.protectedMargin || 20)}
                 ceilingPrice={rowStates[advancedModalProduct.id]?.ceilingPrice ?? (advancedModalProduct.ceilingPrice || advancedModalProduct.price || 0)}
-                currency={advancedModalProduct.currency || 'CUP'}
+                currency={resolveDisplayCurrency(advancedModalProduct.currency)}
                 storeDefaultCeilingMarginPercent={currentStore?.settings?.defaultCeilingMarginPercent || 40}
                 onCostChange={(newCost) => handleRowCostChange(advancedModalProduct.id, newCost)}
                 onProtectedMarginChange={(newMargin) => handleRowMarginChange(advancedModalProduct.id, newMargin)}

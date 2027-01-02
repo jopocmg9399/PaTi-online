@@ -12,6 +12,7 @@ import {
   normalizeOfficialDemoStore,
   normalizeOfficialDemoCatalogProducts
 } from '../data/trialStoreData';
+import { applyCountryDemoProductLocalization } from '../config/countryDemoStores';
 import { PLATFORM_CATEGORIES } from '../data/platformCategories';
 import { deduplicateProducts, deduplicateStores, normalizeProductName } from './productDeduplication';
 import { 
@@ -1259,12 +1260,12 @@ export function seedSampleProductsToStore(storeId: string): { products: Product[
       storeId
     }));
 
-    const sampleProducts: Product[] = deduplicateProducts(SEEDED_TRIAL_PRODUCTS.map((prod, idx) => sanitizeDemoProductData({
+    const sampleProducts: Product[] = deduplicateProducts(SEEDED_TRIAL_PRODUCTS.map((prod, idx) => applyCountryDemoProductLocalization(sanitizeDemoProductData({
       ...prod,
       id: `prod-${storeId}-${idx + 1}`,
       storeId,
       createdAt: Date.now()
-    })));
+    }))));
 
     saveCategoriesToOfflineCache(storeId, sampleCategories);
     saveProductsToOfflineCache(storeId, sampleProducts);
